@@ -1,3 +1,5 @@
+// FILE: frontend/app/login/page.tsx
+
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -100,14 +102,22 @@ export default function LoginPage() {
     "w-full border border-[#CCCACC] rounded-xl p-3.5 bg-white text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#213885]";
 
   return (
-    <main className="min-h-screen bg-[#ECDFD2] flex items-center justify-center p-4">
+    <main className="teacher-dashboard min-h-screen bg-[#F7F5FA] text-black flex items-center justify-center p-4">
 
       <div className="w-full max-w-md">
 
-        <div className="bg-white border border-[#CCCACC] rounded-3xl shadow-xl overflow-hidden">
+        <div className="bg-white border border-[#CCCACC] rounded-2xl shadow-lg overflow-hidden">
 
-          {/* Decorative header */}
-          <div className="h-3 bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172]" />
+          {/* Banner, as on the dashboard */}
+          <div className="px-7 md:px-9 py-7 bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172] text-white relative overflow-hidden">
+            <p className="text-white/80 text-sm font-semibold mb-2">
+              {hi ? "आपका शिक्षण साथी" : "YOUR TEACHING COMPANION"}
+            </p>
+            <p className="text-2xl font-bold text-white">
+              {hi ? "सीखें • लागू करें • आगे बढ़ें" : "Learn • Apply • Grow"}
+            </p>
+            <div className="absolute right-4 bottom-0 text-7xl opacity-20">🌱</div>
+          </div>
 
           <div className="p-7 md:p-9">
 
@@ -140,8 +150,6 @@ export default function LoginPage() {
 
             {/* Heading */}
             <div className="mb-7">
-              <div className="w-12 h-1 rounded-full bg-[#893172] mb-4" />
-
               <h2 className="text-2xl font-bold text-black mb-2">
                 {mode === "login"
                   ? hi ? "वापसी पर स्वागत है" : "Welcome Back"
@@ -230,7 +238,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#ECDFD2] border-2 border-[#213885] text-black rounded-xl p-3.5 font-bold hover:bg-[#CCCACC] disabled:opacity-50 transition"
+                className="w-full bg-[#893172] border border-[#893172] text-white hover:bg-[#5F3475] rounded-lg p-3.5 text-sm font-medium disabled:opacity-50 transition"
               >
                 {loading
                   ? hi

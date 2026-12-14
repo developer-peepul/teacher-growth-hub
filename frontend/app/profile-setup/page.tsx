@@ -1,7 +1,9 @@
+// FILE: frontend/app/profile-setup/page.tsx
+
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 
@@ -316,7 +318,7 @@ export default function ProfileSetup() {
 
   if (loading) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-[#ECDFD2] text-black">
+      <main className="teacher-dashboard min-h-screen flex items-center justify-center bg-[#F7F5FA] text-black">
         {hi ? "लोड हो रहा है..." : "Loading..."}
       </main>
     );
@@ -332,59 +334,31 @@ export default function ProfileSetup() {
     "w-4 h-4 accent-[#213885] shrink-0";
 
   return (
-    <main className="min-h-screen bg-[#ECDFD2] py-8 px-4 text-black">
-
+    <DashboardShell
+      language={language}
+      onToggleLanguage={() => {
+        setLanguage(hi ? "en" : "hi");
+        setMessage("");
+      }}
+      title={hi ? "शिक्षक प्रोफ़ाइल" : "Teacher Profile"}
+      activePath="/profile-setup"
+    >
       <div className="max-w-3xl mx-auto">
-
-        {/* HEADER */}
-
-        <div className="flex justify-between items-center mb-7 gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-black">
-              Teacher Growth Hub
-            </h1>
-            <p className="text-sm text-black mt-1">
-              {hi
-                ? "आपकी व्यक्तिगत शिक्षण यात्रा"
-                : "Your personalised teaching journey"}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setLanguage(hi ? "en" : "hi");
-              setMessage("");
-            }}
-            className="border border-[#213885] rounded-lg px-4 py-2 text-sm bg-white text-black hover:bg-[#CCCACC]"
-          >
-            {hi ? "English" : "हिन्दी"}
-          </button>
-        </div>
-
-        {/* INTRODUCTION */}
-
-        <section className="bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172] rounded-2xl p-7 mb-6">
-          <p className="text-sm text-black font-semibold mb-2">
-            {hi ? "आइए आपको जानें" : "LET'S GET TO KNOW YOU"}
-          </p>
-
-          <h2 className="text-2xl md:text-3xl font-bold text-black">
-            {hi ? "अपनी शिक्षक प्रोफ़ाइल बनाएँ" : "Set Up Your Teacher Profile"}
-          </h2>
-
-          <p className="text-sm text-black mt-3 leading-relaxed">
-            {hi
+        <PageBanner
+          eyebrow={hi ? "आइए आपको जानें" : "LET'S GET TO KNOW YOU"}
+          title={hi ? "अपनी शिक्षक प्रोफ़ाइल बनाएँ" : "Set Up Your Teacher Profile"}
+          text={
+            hi
               ? "कुछ सवालों के जवाब दें ताकि हम आपकी ज़रूरतों और रुचियों के अनुसार सीखने का अनुभव बना सकें।"
-              : "Answer a few questions so we can personalise your learning experience according to your teaching needs and interests."}
-          </p>
-        </section>
+              : "Answer a few questions so we can personalise your learning experience according to your teaching needs and interests."
+          }
+        />
 
         {/* FORM */}
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-2xl border border-[#CCCACC] p-6 md:p-8 space-y-8"
+          className="mt-6 bg-white rounded-xl border border-[#CCCACC] p-6 md:p-8 space-y-8"
         >
 
           {/* BASIC INFORMATION */}
@@ -617,7 +591,7 @@ export default function ProfileSetup() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full bg-[#ECDFD2] hover:bg-[#CCCACC] border border-[#213885] disabled:opacity-60 text-black rounded-xl py-3.5 font-semibold transition-colors"
+            className="w-full bg-[#893172] border border-[#893172] text-white hover:bg-[#5F3475] disabled:opacity-60 rounded-lg py-3.5 text-sm font-medium transition-colors"
           >
             {saving
               ? hi
@@ -635,8 +609,254 @@ export default function ProfileSetup() {
             ? "आप बाद में अपनी प्रोफ़ाइल अपडेट कर सकते हैं।"
             : "You can update your profile later."}
         </p>
+      </div>
+    </DashboardShell>
+  );
+}
 
+/* ---------- Dashboard layout: sidebar, header and footer ---------- */
+
+const navItems = [
+  { icon: "🏠", en: "Home", hi: "होम", path: "/" },
+  { icon: "📚", en: "Learn", hi: "सीखें", path: "/learn" },
+  { icon: "🤖", en: "AI Teaching Assistant", hi: "AI शिक्षण सहायक", path: null },
+  { icon: "🎬", en: "Teacher Shorts", hi: "शिक्षक शॉर्ट्स", path: null },
+  { icon: "👥", en: "Teacher Community", hi: "शिक्षक समुदाय", path: null },
+  { icon: "💡", en: "Innovation Lab", hi: "इनोवेशन लैब", path: null },
+  { icon: "🌱", en: "My Growth", hi: "मेरी प्रगति", path: "/my-growth" },
+];
+
+type ShellProps = {
+  language: "en" | "hi";
+  onToggleLanguage: () => void;
+  title: string;
+  activePath: string;
+  children: ReactNode;
+};
+
+function DashboardShell({
+  language,
+  onToggleLanguage,
+  title,
+  activePath,
+  children,
+}: ShellProps) {
+  const router = useRouter();
+  const [name, setName] = useState<string | null>(null);
+  const hi = language === "hi";
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadName() {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) return;
+
+      const user = data.session.user;
+
+      const { data: profile } = await supabase
+        .from("teacher_profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (active) {
+        setName(profile?.full_name || user.email || "Teacher");
+      }
+    }
+
+    loadName();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleLogout() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    router.replace("/login");
+  }
+
+  return (
+    <main className="teacher-dashboard min-h-screen bg-[#F7F5FA] text-black">
+      <div className="flex min-h-screen">
+
+        {/* SIDEBAR */}
+
+        <aside className="hidden lg:flex w-64 bg-white border-r border-[#CCCACC] flex-col fixed inset-y-0 left-0 z-20">
+          <div className="px-6 py-6 border-b border-[#CCCACC]">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-[#ECDFD2] border border-[#213885] text-black flex items-center justify-center text-xl font-bold">
+                TG
+              </div>
+
+              <div>
+                <p className="font-bold text-lg text-black">Teacher Growth</p>
+                <p className="text-xs text-black">
+                  {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-4 py-5 flex-1 overflow-y-auto">
+            <p className="text-xs uppercase tracking-wider text-black font-semibold px-3 mb-3">
+              {hi ? "मुख्य मेनू" : "MAIN MENU"}
+            </p>
+
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const isActive = item.path === activePath;
+
+                return (
+                  <button
+                    key={item.en}
+                    type="button"
+                    disabled={!item.path}
+                    onClick={() => item.path && router.push(item.path)}
+                    className={`w-full text-left flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-black transition-colors ${
+                      isActive
+                        ? "bg-[#ECDFD2] border-l-4 border-[#213885] font-semibold"
+                        : item.path
+                          ? "hover:bg-[#ECDFD2]"
+                          : "cursor-default"
+                    }`}
+                  >
+                    <span className="text-lg grayscale brightness-0">{item.icon}</span>
+                    <span>{hi ? item.hi : item.en}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="p-4 border-t border-[#CCCACC]">
+            <div className="bg-[#ECDFD2] border border-[#CCCACC] rounded-xl p-4">
+              <p className="text-sm font-semibold text-black">
+                {hi ? "सीखते रहें!" : "Keep Growing!"}
+              </p>
+              <p className="text-xs text-black mt-1">
+                {hi
+                  ? "हर दिन एक नया शिक्षण विचार खोजें।"
+                  : "Discover one new teaching idea every day."}
+              </p>
+            </div>
+          </div>
+        </aside>
+
+        {/* MAIN CONTENT */}
+
+        <div className="flex-1 lg:ml-64 min-w-0">
+          <header className="bg-white border-b border-[#CCCACC] sticky top-0 z-10">
+            <div className="px-5 md:px-8 py-4 flex justify-between items-center gap-3">
+              <div>
+                <p className="text-xs text-black lg:hidden">TEACHER GROWTH HUB</p>
+                <h2 className="font-semibold text-lg text-black">{title}</h2>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={onToggleLanguage}
+                  className="border border-[#213885] rounded-lg px-3 py-2 text-sm bg-[#ECDFD2] text-black hover:bg-[#CCCACC]"
+                >
+                  {hi ? "English" : "हिन्दी"}
+                </button>
+
+                {name && (
+                  <>
+                    <div className="hidden sm:flex items-center gap-2">
+                      <div className="w-9 h-9 rounded-full bg-[#ECDFD2] border border-[#213885] text-black flex items-center justify-center font-bold">
+                        {name.charAt(0).toUpperCase()}
+                      </div>
+                      <span className="text-sm font-medium max-w-36 truncate text-black">
+                        {name}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="text-sm text-black hover:bg-[#ECDFD2] rounded-lg px-3 py-2"
+                    >
+                      {hi ? "लॉगआउट" : "Logout"}
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Menu for phones and tablets, where the sidebar is hidden */}
+            <nav className="lg:hidden flex gap-2 overflow-x-auto px-5 pb-3">
+              {navItems
+                .filter((item) => item.path)
+                .map((item) => (
+                  <button
+                    key={item.en}
+                    type="button"
+                    onClick={() => router.push(item.path!)}
+                    className={`shrink-0 rounded-lg px-3 py-2 text-sm text-black border border-[#CCCACC] ${
+                      item.path === activePath ? "bg-[#ECDFD2] font-semibold" : "bg-white"
+                    }`}
+                  >
+                    {hi ? item.hi : item.en}
+                  </button>
+                ))}
+            </nav>
+          </header>
+
+          <div className="p-5 md:p-8 max-w-7xl mx-auto">
+            {children}
+
+            <footer className="text-center text-xs text-black mt-9 pb-5">
+              © Teacher Growth Hub | Learn. Apply. Explore. Grow.
+            </footer>
+          </div>
+        </div>
       </div>
     </main>
+  );
+}
+
+/* ---------- Page banner ---------- */
+
+type BannerProps = {
+  eyebrow: string;
+  title: string;
+  text: string;
+  meta?: string[];
+};
+
+function PageBanner({ eyebrow, title, text, meta }: BannerProps) {
+  return (
+    <section className="rounded-2xl p-7 md:p-10 bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172] border border-[#5F3475] shadow-lg relative overflow-hidden text-white">
+      <div className="relative z-10 max-w-2xl">
+        <p className="text-white/80 text-sm font-semibold mb-3">{eyebrow}</p>
+
+        <h1 className="text-3xl md:text-4xl font-bold mb-3 text-white">{title}</h1>
+
+        <p className="text-white/90 text-sm md:text-base leading-relaxed">{text}</p>
+
+        {meta && (
+          <div className="flex flex-wrap gap-6 mt-5 text-white text-sm">
+            {meta.map((item) => (
+              <span key={item}>{item}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="absolute right-5 bottom-0 text-8xl opacity-20 hidden sm:block">
+        🌱
+      </div>
+
+      <div className="absolute right-0 top-0 w-40 h-40 rounded-full bg-[#893172] opacity-10 -translate-y-1/2 translate-x-1/3" />
+    </section>
   );
 }

@@ -1,6 +1,8 @@
+// FILE: frontend/app/course/[id]/page.tsx
+
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
 
@@ -516,7 +518,7 @@ export default function CoursePage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#F7F5FA] flex items-center justify-center">
+        <main className="teacher-dashboard min-h-screen bg-[#F7F5FA] flex items-center justify-center">
           <p className="text-black">Loading course...</p>
         </main>
       }
@@ -660,12 +662,12 @@ function CourseContent() {
 
   if (!course || !hindiCourse) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-[#F7F5FA]">
+      <main className="teacher-dashboard min-h-screen flex items-center justify-center bg-[#F7F5FA] text-black">
         <div className="bg-white border border-[#CCCACC] rounded-xl p-8 text-center">
           <h1 className="text-xl font-bold">Course not found</h1>
           <button
             onClick={() => router.push("/learn")}
-            className="mt-4 px-5 py-2 bg-[#213885] text-white rounded-lg"
+            className="mt-4 px-5 py-2 bg-[#893172] border border-[#893172] text-white hover:bg-[#5F3475] rounded-lg"
           >
             Back to Learn
           </button>
@@ -684,7 +686,6 @@ function CourseContent() {
   const labels = {
     en: {
       back: "← Back to Learn",
-      dashboard: "Dashboard",
       progress: "Your Learning Progress",
       completed: "lessons completed",
       lessons: "Course Lessons",
@@ -707,12 +708,10 @@ function CourseContent() {
       saveReflection: "Save Reflection",
       savingReflection: "Saving Reflection...",
       reflectionSaved: "Reflection saved successfully.",
-      loadingReflection: "Loading your reflection...",
-      footer: "Teacher Growth Hub | Learn. Apply. Explore. Grow."
+      loadingReflection: "Loading your reflection..."
     },
     hi: {
       back: "← सीखने के पृष्ठ पर जाएँ",
-      dashboard: "डैशबोर्ड",
       progress: "आपकी सीखने की प्रगति",
       completed: "पाठ पूरे हुए",
       lessons: "पाठ सूची",
@@ -735,8 +734,7 @@ function CourseContent() {
       saveReflection: "अनुभव सहेजें",
       savingReflection: "सहेजा जा रहा है...",
       reflectionSaved: "आपका अनुभव सफलतापूर्वक सहेजा गया।",
-      loadingReflection: "आपका अनुभव लोड हो रहा है...",
-      footer: "टीचर ग्रोथ हब | सीखें। लागू करें। आगे बढ़ें।"
+      loadingReflection: "आपका अनुभव लोड हो रहा है..."
     }
   };
 
@@ -822,7 +820,7 @@ function CourseContent() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#F7F5FA] flex items-center justify-center">
+      <main className="teacher-dashboard min-h-screen bg-[#F7F5FA] flex items-center justify-center">
         <p className="text-sm text-black/60">{t.loading}</p>
       </main>
     );
@@ -830,13 +828,13 @@ function CourseContent() {
 
   if (!teacherId) {
     return (
-      <main className="min-h-screen bg-[#F7F5FA] flex items-center justify-center p-5">
+      <main className="teacher-dashboard min-h-screen bg-[#F7F5FA] flex items-center justify-center p-5">
         <div className="bg-white border border-[#CCCACC] rounded-xl p-8 text-center max-w-md">
           <h1 className="text-xl font-bold mb-3">{t.loginRequired}</h1>
           <p className="text-sm text-black/60">{t.loginMessage}</p>
           <button
             onClick={() => router.push("/login")}
-            className="mt-5 px-5 py-2 bg-[#213885] text-white rounded-lg"
+            className="mt-5 px-5 py-2 bg-[#893172] border border-[#893172] text-white hover:bg-[#5F3475] rounded-lg"
           >
             {t.goLogin}
           </button>
@@ -846,257 +844,454 @@ function CourseContent() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F7F5FA] text-black">
-      <header className="bg-white border-b border-[#CCCACC] sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-5 md:px-8 py-4 flex justify-between items-center gap-3">
-          <button
-            onClick={() => router.push("/learn")}
-            className="text-sm font-semibold text-[#213885]"
-          >
-            {t.back}
-          </button>
+    <DashboardShell
+      language={language}
+      onToggleLanguage={() => setLanguage(language === "hi" ? "en" : "hi")}
+      title={language === "hi" ? "पाठ्यक्रम" : "Course"}
+      activePath="/learn"
+    >
+      <button
+        onClick={() => router.push("/learn")}
+        className="text-sm font-semibold text-[#213885] mb-4"
+      >
+        {t.back}
+      </button>
 
-          <div className="flex items-center gap-3">
-            <div className="flex border border-[#CCCACC] rounded-lg overflow-hidden text-sm">
-              <button
-                onClick={() => setLanguage("en")}
-                className={`px-3 py-2 ${
-                  language === "en"
-                    ? "bg-[#213885] text-white"
-                    : "bg-white text-black"
-                }`}
-              >
-                English
-              </button>
+      <PageBanner
+        eyebrow={displayCourse.category}
+        title={displayCourse.title}
+        text={displayCourse.description}
+        meta={[
+          course.duration,
+          displayCourse.level,
+          `${course.lessons.length} ${language === "hi" ? "पाठ" : "Lessons"}`,
+        ]}
+      />
 
-              <button
-                onClick={() => setLanguage("hi")}
-                className={`px-3 py-2 ${
-                  language === "hi"
-                    ? "bg-[#213885] text-white"
-                    : "bg-white text-black"
-                }`}
-              >
-                हिन्दी
-              </button>
-            </div>
-
-            <button
-              onClick={() => router.push("/")}
-              className="text-sm hover:text-[#213885] hidden sm:block"
-            >
-              {t.dashboard}
-            </button>
-          </div>
+      <section className="bg-white border border-[#CCCACC] rounded-xl p-5 mt-6 mb-7">
+        <div className="flex justify-between mb-3">
+          <h2 className="font-semibold">{t.progress}</h2>
+          <span className="text-sm font-semibold">{progress}%</span>
         </div>
-      </header>
 
-      <div className="max-w-7xl mx-auto p-5 md:p-8">
-        <section className="bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172] rounded-2xl p-7 md:p-9 mb-7">
-          <p className="text-white text-sm mb-3">
-            {displayCourse.category}
+        <div className="w-full bg-[#CCCACC] rounded-full h-2">
+          <div
+            className="bg-[#213885] h-2 rounded-full transition-all"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        <p className="text-xs text-black mt-2">
+          {completedLessons.length} {t.of} {course.lessons.length} {t.completed}
+        </p>
+      </section>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        <aside className="bg-white border border-[#CCCACC] rounded-xl p-5 h-fit">
+          <h2 className="font-bold text-lg mb-5">{t.lessons}</h2>
+
+          <div className="space-y-2">
+            {displayCourse.lessons.map((item, index) => (
+              <button
+                key={index}
+                onClick={() => setActiveLesson(index)}
+                disabled={reflectionSaving}
+                className={`w-full text-left p-3 rounded-lg border text-sm transition disabled:opacity-60 ${
+                  activeLesson === index
+                    ? "bg-[#ECDFD2] border-[#213885]"
+                    : "bg-white border-[#CCCACC] hover:border-[#213885]"
+                }`}
+              >
+                <p className="font-semibold">
+                  {index + 1}. {item.title}
+                </p>
+
+                <div className="flex justify-between mt-2 text-xs text-black">
+                  <span>{course.lessons[index].duration}</span>
+                  <span>
+                    {completedLessons.includes(index)
+                      ? language === "hi" ? "पूरा हुआ" : "Completed"
+                      : language === "hi" ? "पाठ" : "Lesson"}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        <section className="lg:col-span-2 bg-white border border-[#CCCACC] rounded-xl p-6 md:p-8">
+          <p className="text-xs font-semibold text-[#893172] mb-3">
+            {t.lesson} {activeLesson + 1} {t.of} {course.lessons.length}
           </p>
 
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">
-            {displayCourse.title}
-          </h1>
+          <h2 className="text-2xl font-bold mb-5">
+            {lesson.title}
+          </h2>
 
-          <p className="text-white text-sm md:text-base max-w-2xl">
-            {displayCourse.description}
-          </p>
-
-          <div className="flex gap-6 mt-6 text-white text-sm">
-            <span>{course.duration}</span>
-            <span>{displayCourse.level}</span>
-            <span>
-              {course.lessons.length} {language === "hi" ? "पाठ" : "Lessons"}
-            </span>
-          </div>
-        </section>
-
-        <section className="bg-white border border-[#CCCACC] rounded-xl p-5 mb-7">
-          <div className="flex justify-between mb-3">
-            <h2 className="font-semibold">{t.progress}</h2>
-            <span className="text-sm font-semibold">{progress}%</span>
-          </div>
-
-          <div className="w-full bg-[#E5E1E8] rounded-full h-2">
-            <div
-              className="bg-[#213885] h-2 rounded-full transition-all"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-
-          <p className="text-xs text-black/60 mt-2">
-            {completedLessons.length} {t.of} {course.lessons.length} {t.completed}
-          </p>
-        </section>
-
-        <div className="grid lg:grid-cols-3 gap-6">
-          <aside className="bg-white border border-[#CCCACC] rounded-xl p-5 h-fit">
-            <h2 className="font-bold text-lg mb-5">{t.lessons}</h2>
-
-            <div className="space-y-2">
-              {displayCourse.lessons.map((item, index) => (
-                <button
-                  key={index}
-                  onClick={() => setActiveLesson(index)}
-                  disabled={reflectionSaving}
-                  className={`w-full text-left p-3 rounded-lg border text-sm transition disabled:opacity-60 ${
-                    activeLesson === index
-                      ? "bg-[#ECDFD2] border-[#213885]"
-                      : "bg-white border-[#CCCACC] hover:border-[#213885]"
-                  }`}
-                >
-                  <p className="font-semibold">
-                    {index + 1}. {item.title}
-                  </p>
-
-                  <div className="flex justify-between mt-2 text-xs text-black/60">
-                    <span>{course.lessons[index].duration}</span>
-                    <span>
-                      {completedLessons.includes(index)
-                        ? language === "hi" ? "पूरा हुआ" : "Completed"
-                        : language === "hi" ? "पाठ" : "Lesson"}
-                    </span>
-                  </div>
-                </button>
-              ))}
+          <div className="bg-[#F7F5FA] border border-[#CCCACC] rounded-xl aspect-video flex flex-col items-center justify-center text-center p-6 mb-7">
+            <div className="w-14 h-14 rounded-full bg-[#ECDFD2] flex items-center justify-center text-2xl mb-3">
+              ▶
             </div>
-          </aside>
 
-          <section className="lg:col-span-2 bg-white border border-[#CCCACC] rounded-xl p-6 md:p-8">
-            <p className="text-xs font-semibold text-[#893172] mb-3">
-              {t.lesson} {activeLesson + 1} {t.of} {course.lessons.length}
+            <h3 className="font-semibold">{t.video}</h3>
+
+            <p className="text-sm text-black mt-2">
+              {t.videoMessage}
             </p>
+          </div>
 
-            <h2 className="text-2xl font-bold mb-5">
-              {lesson.title}
-            </h2>
+          <h3 className="text-lg font-bold mb-4">
+            {t.points}
+          </h3>
 
-            <div className="bg-[#F7F5FA] border border-[#CCCACC] rounded-xl aspect-video flex flex-col items-center justify-center text-center p-6 mb-7">
-              <div className="w-14 h-14 rounded-full bg-[#ECDFD2] flex items-center justify-center text-2xl mb-3">
-                ▶
+          <div className="space-y-4">
+            {lesson.content.map((point, index) => (
+              <div key={index} className="flex gap-3">
+                <span className="w-6 h-6 shrink-0 rounded-full bg-[#ECDFD2] flex items-center justify-center text-xs font-bold">
+                  {index + 1}
+                </span>
+
+                <p className="text-sm leading-6">{point}</p>
               </div>
+            ))}
+          </div>
 
-              <h3 className="font-semibold">{t.video}</h3>
-
-              <p className="text-sm text-black/60 mt-2">
-                {t.videoMessage}
-              </p>
-            </div>
-
-            <h3 className="text-lg font-bold mb-4">
-              {t.points}
+          <div className="mt-8 bg-[#F7F5FA] border border-[#CCCACC] rounded-xl p-5">
+            <h3 className="font-bold mb-3">
+              {t.application}
             </h3>
 
-            <div className="space-y-4">
-              {lesson.content.map((point, index) => (
-                <div key={index} className="flex gap-3">
-                  <span className="w-6 h-6 shrink-0 rounded-full bg-[#ECDFD2] flex items-center justify-center text-xs font-bold">
-                    {index + 1}
+            <p className="text-sm leading-6">
+              {lesson.activity}
+            </p>
+
+            <textarea
+              value={reflection}
+              onChange={(e) => {
+                setReflection(e.target.value);
+                setReflectionSaved(false);
+                setReflectionError("");
+              }}
+              placeholder={t.placeholder}
+              disabled={reflectionLoading || reflectionSaving}
+              className="w-full mt-4 p-3 rounded-lg border border-[#CCCACC] bg-white text-sm outline-none focus:border-[#213885] min-h-28 disabled:opacity-60"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
+              <div className="text-xs">
+                {reflectionLoading && (
+                  <span className="text-black">
+                    {t.loadingReflection}
                   </span>
+                )}
 
-                  <p className="text-sm leading-6">{point}</p>
-                </div>
-              ))}
-            </div>
+                {reflectionSaved && !reflectionLoading && (
+                  <span className="text-green-700">
+                    {t.reflectionSaved}
+                  </span>
+                )}
 
-            <div className="mt-8 bg-[#F7F5FA] border border-[#CCCACC] rounded-xl p-5">
-              <h3 className="font-bold mb-3">
-                {t.application}
-              </h3>
+                {reflectionError && (
+                  <span className="text-red-600">
+                    {reflectionError}
+                  </span>
+                )}
+              </div>
 
-              <p className="text-sm leading-6">
-                {lesson.activity}
-              </p>
-
-              <textarea
-                value={reflection}
-                onChange={(e) => {
-                  setReflection(e.target.value);
-                  setReflectionSaved(false);
-                  setReflectionError("");
-                }}
-                placeholder={t.placeholder}
+              <button
+                onClick={saveReflection}
                 disabled={reflectionLoading || reflectionSaving}
-                className="w-full mt-4 p-3 rounded-lg border border-[#CCCACC] bg-white text-sm outline-none focus:border-[#213885] min-h-28 disabled:opacity-60"
-              />
+                className="px-4 py-2 bg-[#ECDFD2] border border-[#213885] text-black hover:bg-[#CCCACC] rounded-lg text-sm disabled:opacity-50"
+              >
+                {reflectionSaving
+                  ? t.savingReflection
+                  : t.saveReflection}
+              </button>
+            </div>
+          </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
-                <div className="text-xs">
-                  {reflectionLoading && (
-                    <span className="text-black/60">
-                      {t.loadingReflection}
-                    </span>
-                  )}
+          {error && (
+            <p className="mt-4 text-sm text-red-600">{error}</p>
+          )}
 
-                  {reflectionSaved && !reflectionLoading && (
-                    <span className="text-green-700">
-                      {t.reflectionSaved}
-                    </span>
-                  )}
+          <div className="flex justify-between items-center mt-8 pt-5 border-t border-[#CCCACC] gap-3">
+            <button
+              onClick={() => {
+                setActiveLesson(Math.max(0, activeLesson - 1));
+              }}
+              disabled={activeLesson === 0 || saving || reflectionSaving}
+              className="px-4 py-2 border border-[#CCCACC] rounded-lg text-sm hover:bg-[#ECDFD2] disabled:opacity-40"
+            >
+              {t.previous}
+            </button>
 
-                  {reflectionError && (
-                    <span className="text-red-600">
-                      {reflectionError}
-                    </span>
-                  )}
-                </div>
+            <button
+              onClick={markCompleted}
+              disabled={
+                completedLessons.includes(activeLesson) ||
+                saving ||
+                reflectionSaving
+              }
+              className="px-5 py-2 bg-[#893172] border border-[#893172] text-white hover:bg-[#5F3475] rounded-lg text-sm disabled:opacity-50"
+            >
+              {saving
+                ? t.saving
+                : completedLessons.includes(activeLesson)
+                  ? t.completedButton
+                  : activeLesson === course.lessons.length - 1
+                    ? t.completeCourse
+                    : t.markComplete}
+            </button>
+          </div>
+        </section>
+      </div>
+    </DashboardShell>
+  );
+}
 
+/* ---------- Dashboard layout: sidebar, header and footer ---------- */
+
+const navItems = [
+  { icon: "🏠", en: "Home", hi: "होम", path: "/" },
+  { icon: "📚", en: "Learn", hi: "सीखें", path: "/learn" },
+  { icon: "🤖", en: "AI Teaching Assistant", hi: "AI शिक्षण सहायक", path: null },
+  { icon: "🎬", en: "Teacher Shorts", hi: "शिक्षक शॉर्ट्स", path: null },
+  { icon: "👥", en: "Teacher Community", hi: "शिक्षक समुदाय", path: null },
+  { icon: "💡", en: "Innovation Lab", hi: "इनोवेशन लैब", path: null },
+  { icon: "🌱", en: "My Growth", hi: "मेरी प्रगति", path: "/my-growth" },
+];
+
+type ShellProps = {
+  language: "en" | "hi";
+  onToggleLanguage: () => void;
+  title: string;
+  activePath: string;
+  children: ReactNode;
+};
+
+function DashboardShell({
+  language,
+  onToggleLanguage,
+  title,
+  activePath,
+  children,
+}: ShellProps) {
+  const router = useRouter();
+  const [name, setName] = useState<string | null>(null);
+  const hi = language === "hi";
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadName() {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) return;
+
+      const user = data.session.user;
+
+      const { data: profile } = await supabase
+        .from("teacher_profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (active) {
+        setName(profile?.full_name || user.email || "Teacher");
+      }
+    }
+
+    loadName();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleLogout() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    router.replace("/login");
+  }
+
+  return (
+    <main className="teacher-dashboard min-h-screen bg-[#F7F5FA] text-black">
+      <div className="flex min-h-screen">
+
+        {/* SIDEBAR */}
+
+        <aside className="hidden lg:flex w-64 bg-white border-r border-[#CCCACC] flex-col fixed inset-y-0 left-0 z-20">
+          <div className="px-6 py-6 border-b border-[#CCCACC]">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-[#ECDFD2] border border-[#213885] text-black flex items-center justify-center text-xl font-bold">
+                TG
+              </div>
+
+              <div>
+                <p className="font-bold text-lg text-black">Teacher Growth</p>
+                <p className="text-xs text-black">
+                  {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-4 py-5 flex-1 overflow-y-auto">
+            <p className="text-xs uppercase tracking-wider text-black font-semibold px-3 mb-3">
+              {hi ? "मुख्य मेनू" : "MAIN MENU"}
+            </p>
+
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const isActive = item.path === activePath;
+
+                return (
+                  <button
+                    key={item.en}
+                    type="button"
+                    disabled={!item.path}
+                    onClick={() => item.path && router.push(item.path)}
+                    className={`w-full text-left flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-black transition-colors ${
+                      isActive
+                        ? "bg-[#ECDFD2] border-l-4 border-[#213885] font-semibold"
+                        : item.path
+                          ? "hover:bg-[#ECDFD2]"
+                          : "cursor-default"
+                    }`}
+                  >
+                    <span className="text-lg grayscale brightness-0">{item.icon}</span>
+                    <span>{hi ? item.hi : item.en}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="p-4 border-t border-[#CCCACC]">
+            <div className="bg-[#ECDFD2] border border-[#CCCACC] rounded-xl p-4">
+              <p className="text-sm font-semibold text-black">
+                {hi ? "सीखते रहें!" : "Keep Growing!"}
+              </p>
+              <p className="text-xs text-black mt-1">
+                {hi
+                  ? "हर दिन एक नया शिक्षण विचार खोजें।"
+                  : "Discover one new teaching idea every day."}
+              </p>
+            </div>
+          </div>
+        </aside>
+
+        {/* MAIN CONTENT */}
+
+        <div className="flex-1 lg:ml-64 min-w-0">
+          <header className="bg-white border-b border-[#CCCACC] sticky top-0 z-10">
+            <div className="px-5 md:px-8 py-4 flex justify-between items-center gap-3">
+              <div>
+                <p className="text-xs text-black lg:hidden">TEACHER GROWTH HUB</p>
+                <h2 className="font-semibold text-lg text-black">{title}</h2>
+              </div>
+
+              <div className="flex items-center gap-3">
                 <button
-                  onClick={saveReflection}
-                  disabled={reflectionLoading || reflectionSaving}
-                  className="px-4 py-2 bg-[#5F3475] text-white rounded-lg text-sm disabled:opacity-50"
+                  type="button"
+                  onClick={onToggleLanguage}
+                  className="border border-[#213885] rounded-lg px-3 py-2 text-sm bg-[#ECDFD2] text-black hover:bg-[#CCCACC]"
                 >
-                  {reflectionSaving
-                    ? t.savingReflection
-                    : t.saveReflection}
+                  {hi ? "English" : "हिन्दी"}
                 </button>
+
+                {name && (
+                  <>
+                    <div className="hidden sm:flex items-center gap-2">
+                      <div className="w-9 h-9 rounded-full bg-[#ECDFD2] border border-[#213885] text-black flex items-center justify-center font-bold">
+                        {name.charAt(0).toUpperCase()}
+                      </div>
+                      <span className="text-sm font-medium max-w-36 truncate text-black">
+                        {name}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="text-sm text-black hover:bg-[#ECDFD2] rounded-lg px-3 py-2"
+                    >
+                      {hi ? "लॉगआउट" : "Logout"}
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
-            {error && (
-              <p className="mt-4 text-sm text-red-600">{error}</p>
-            )}
+            {/* Menu for phones and tablets, where the sidebar is hidden */}
+            <nav className="lg:hidden flex gap-2 overflow-x-auto px-5 pb-3">
+              {navItems
+                .filter((item) => item.path)
+                .map((item) => (
+                  <button
+                    key={item.en}
+                    type="button"
+                    onClick={() => router.push(item.path!)}
+                    className={`shrink-0 rounded-lg px-3 py-2 text-sm text-black border border-[#CCCACC] ${
+                      item.path === activePath ? "bg-[#ECDFD2] font-semibold" : "bg-white"
+                    }`}
+                  >
+                    {hi ? item.hi : item.en}
+                  </button>
+                ))}
+            </nav>
+          </header>
 
-            <div className="flex justify-between items-center mt-8 pt-5 border-t border-[#CCCACC] gap-3">
-              <button
-                onClick={() => {
-                  setActiveLesson(Math.max(0, activeLesson - 1));
-                }}
-                disabled={activeLesson === 0 || saving || reflectionSaving}
-                className="px-4 py-2 border border-[#CCCACC] rounded-lg text-sm disabled:opacity-40"
-              >
-                {t.previous}
-              </button>
+          <div className="p-5 md:p-8 max-w-7xl mx-auto">
+            {children}
 
-              <button
-                onClick={markCompleted}
-                disabled={
-                  completedLessons.includes(activeLesson) ||
-                  saving ||
-                  reflectionSaving
-                }
-                className="px-5 py-2 bg-[#213885] text-white rounded-lg text-sm disabled:opacity-50"
-              >
-                {saving
-                  ? t.saving
-                  : completedLessons.includes(activeLesson)
-                    ? t.completedButton
-                    : activeLesson === course.lessons.length - 1
-                      ? t.completeCourse
-                      : t.markComplete}
-              </button>
-            </div>
-          </section>
+            <footer className="text-center text-xs text-black mt-9 pb-5">
+              © Teacher Growth Hub | Learn. Apply. Explore. Grow.
+            </footer>
+          </div>
         </div>
-
-        <footer className="text-center text-xs text-black/60 mt-10 pb-5">
-          {t.footer}
-        </footer>
       </div>
     </main>
   );
 }
 
+/* ---------- Page banner ---------- */
+
+type BannerProps = {
+  eyebrow: string;
+  title: string;
+  text: string;
+  meta?: string[];
+};
+
+function PageBanner({ eyebrow, title, text, meta }: BannerProps) {
+  return (
+    <section className="rounded-2xl p-7 md:p-10 bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172] border border-[#5F3475] shadow-lg relative overflow-hidden text-white">
+      <div className="relative z-10 max-w-2xl">
+        <p className="text-white/80 text-sm font-semibold mb-3">{eyebrow}</p>
+
+        <h1 className="text-3xl md:text-4xl font-bold mb-3 text-white">{title}</h1>
+
+        <p className="text-white/90 text-sm md:text-base leading-relaxed">{text}</p>
+
+        {meta && (
+          <div className="flex flex-wrap gap-6 mt-5 text-white text-sm">
+            {meta.map((item) => (
+              <span key={item}>{item}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="absolute right-5 bottom-0 text-8xl opacity-20 hidden sm:block">
+        🌱
+      </div>
+
+      <div className="absolute right-0 top-0 w-40 h-40 rounded-full bg-[#893172] opacity-10 -translate-y-1/2 translate-x-1/3" />
+    </section>
+  );
+}
