@@ -15,6 +15,10 @@ export default function Home() {
   const router = useRouter();
 
   const [language, setLanguage] = useState<"en" | "hi">("en");
+
+  useEffect(() => {
+    if (localStorage.getItem("language") === "hi") setLanguage("hi");
+  }, []);
   const [teacher, setTeacher] = useState<TeacherProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -100,15 +104,6 @@ export default function Home() {
     },
   ];
 
-  const journeySteps = [
-    { en: "Learn", hi: "सीखें" },
-    { en: "Apply", hi: "लागू करें" },
-    { en: "Explore", hi: "खोजें" },
-    { en: "Create", hi: "बनाएँ" },
-    { en: "Reflect", hi: "चिंतन करें" },
-    { en: "Grow", hi: "आगे बढ़ें" },
-  ];
-
   if (loading) {
     return (
       <main className="font-sans min-h-screen flex items-center justify-center bg-[#F7F5FA] text-[#081849]">
@@ -120,7 +115,11 @@ export default function Home() {
   return (
     <DashboardShell
       language={language}
-      onToggleLanguage={() => setLanguage(hi ? "en" : "hi")}
+      onToggleLanguage={() => {
+        const next = hi ? "en" : "hi";
+        localStorage.setItem("language", next);
+        setLanguage(next);
+      }}
       title={hi ? "आपका डैशबोर्ड" : "My Dashboard"}
       activePath="/"
     >
@@ -396,51 +395,6 @@ export default function Home() {
 
       </section>
 
-      {/* LEARNING JOURNEY */}
-
-      <section className="mt-9 bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-6">
-
-        <h2 className="text-lg font-bold mb-2 text-[#081849]">
-          {hi ? "आपकी शिक्षण विकास यात्रा" : "Your Teaching Growth Journey"}
-        </h2>
-
-        <p className="text-sm text-[#5B5876] mb-5">
-          {hi
-            ? "सीखें, कक्षा में लागू करें, नए विचार खोजें और आगे बढ़ें।"
-            : "Learn new ideas, apply them in your classroom, experiment and grow."}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
-
-          {journeySteps.map((step, index) => (
-
-            <div key={step.en} className="flex items-center gap-2">
-
-              <span
-                className="rounded-lg px-3 py-2 text-[#081849] border border-[#E4DFE8]"
-                style={{
-                  backgroundColor:
-                    index % 3 === 0
-                      ? "#ECDFD2"
-                      : index % 3 === 1
-                        ? "#CCCACC"
-                        : "#ECDFD2",
-                }}
-              >
-                {hi ? step.hi : step.en}
-              </span>
-
-              {index !== 5 && (
-                <span className="text-[#081849]">→</span>
-              )}
-
-            </div>
-
-          ))}
-
-        </div>
-
-      </section>
     </DashboardShell>
   );
 }
@@ -572,18 +526,34 @@ function DashboardShell({
             </nav>
           </div>
 
-          <div className="p-4 border-t border-[#E4DFE8]">
-            <div className="bg-[#ECDFD2] border border-[#E4DFE8] rounded-xl p-4">
-              <p className="text-sm font-semibold text-[#081849]">
-                {hi ? "सीखते रहें!" : "Keep Growing!"}
-              </p>
-              <p className="text-xs text-[#5B5876] mt-1">
-                {hi
-                  ? "हर दिन एक नया शिक्षण विचार खोजें।"
-                  : "Discover one new teaching idea every day."}
-              </p>
+          {name && (
+            <div className="p-4 border-t border-[#E4DFE8]">
+              <div className="flex items-center gap-3 rounded-xl border border-[#E4DFE8] bg-[#F7F5FA] p-3">
+                <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center font-bold">
+                  {name.charAt(0).toUpperCase()}
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold truncate text-[#081849]" title={name}>
+                    {name}
+                  </p>
+                  <p className="text-xs text-[#5B5876]">
+                    {hi ? "शिक्षक खाता" : "Teacher account"}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  title={hi ? "लॉगआउट" : "Logout"}
+                  aria-label={hi ? "लॉगआउट" : "Logout"}
+                  className="shrink-0 rounded-lg p-2 text-[#5F3475] hover:bg-[#ECDFD2] transition-colors"
+                >
+                  <Icon name="logout" />
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </aside>
 
         {/* MAIN CONTENT */}
@@ -597,33 +567,39 @@ function DashboardShell({
               </div>
 
               <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={onToggleLanguage}
-                  className="border border-[#D5CDE0] rounded-lg px-3 py-2 text-sm bg-[#ECDFD2] text-[#081849] hover:bg-[#E4D3C4]"
-                >
-                  {hi ? "English" : "हिन्दी"}
-                </button>
+                <div className="hidden md:flex items-center gap-3 rounded-xl bg-[#ECDFD2]/60 border border-[#ECDFD2] px-3 py-2">
+                  <Icon name="sparkles" className="w-5 h-5 shrink-0 text-[#893172]" />
+                  <div>
+                    <p className="text-xs font-semibold text-[#081849]">
+                      {hi ? "सीखते रहें!" : "Keep Growing!"}
+                    </p>
+                    <p className="text-xs text-[#5B5876]">
+                      {hi
+                        ? "हर दिन एक नया शिक्षण विचार खोजें।"
+                        : "Discover one new teaching idea every day."}
+                    </p>
+                  </div>
+                </div>
 
+                {activePath === "/" && (
+                  <button
+                    type="button"
+                    onClick={onToggleLanguage}
+                    className="border border-[#D5CDE0] rounded-lg px-3 py-2 text-sm bg-[#ECDFD2] text-[#081849] hover:bg-[#E4D3C4]"
+                  >
+                    {hi ? "English" : "हिन्दी"}
+                  </button>
+                )}
+
+                {/* On phones the side menu is hidden, so Logout stays here */}
                 {name && (
-                  <>
-                    <div className="hidden sm:flex items-center gap-2">
-                      <div className="w-9 h-9 rounded-full bg-[#ECDFD2] border border-[#D5CDE0] text-[#081849] flex items-center justify-center font-bold">
-                        {name.charAt(0).toUpperCase()}
-                      </div>
-                      <span className="text-sm font-medium max-w-36 truncate text-[#081849]">
-                        {name}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="text-sm text-[#081849] hover:bg-[#ECDFD2] rounded-lg px-3 py-2"
-                    >
-                      {hi ? "लॉगआउट" : "Logout"}
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="lg:hidden text-sm text-[#081849] hover:bg-[#ECDFD2] rounded-lg px-3 py-2"
+                  >
+                    {hi ? "लॉगआउट" : "Logout"}
+                  </button>
                 )}
               </div>
             </div>
@@ -710,6 +686,7 @@ const iconPaths = {
   target: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z",
   monitor: "M3 4h18v12H3zM8 20h8M12 16v4",
   play: "M8 5l11 7-11 7z",
+  logout: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
 };
 
 function Icon({ name, className = "w-5 h-5" }: { name: keyof typeof iconPaths; className?: string }) {

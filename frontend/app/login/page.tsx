@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
 
 type Mode = "login" | "signup";
@@ -10,6 +10,10 @@ type Mode = "login" | "signup";
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [language, setLanguage] = useState<"en" | "hi">("en");
+
+  useEffect(() => {
+    if (localStorage.getItem("language") === "hi") setLanguage("hi");
+  }, []);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -161,7 +165,11 @@ export default function LoginPage() {
 
           <button
             type="button"
-            onClick={() => setLanguage(hi ? "en" : "hi")}
+            onClick={() => {
+        const next = hi ? "en" : "hi";
+        localStorage.setItem("language", next);
+        setLanguage(next);
+      }}
             className="text-sm border border-[#D5CDE0] rounded-lg px-3 py-2 text-[#081849] bg-[#ECDFD2] hover:bg-[#E4D3C4]"
           >
             {hi ? "English" : "हिन्दी"}
