@@ -518,8 +518,8 @@ export default function CoursePage() {
   return (
     <Suspense
       fallback={
-        <main className="teacher-dashboard min-h-screen bg-[#F7F5FA] flex items-center justify-center">
-          <p className="text-black">Loading course...</p>
+        <main className="font-sans min-h-screen bg-[#F7F5FA] flex items-center justify-center">
+          <p className="text-[#081849]">Loading course...</p>
         </main>
       }
     >
@@ -662,8 +662,8 @@ function CourseContent() {
 
   if (!course || !hindiCourse) {
     return (
-      <main className="teacher-dashboard min-h-screen flex items-center justify-center bg-[#F7F5FA] text-black">
-        <div className="bg-white border border-[#CCCACC] rounded-xl p-8 text-center">
+      <main className="font-sans min-h-screen flex items-center justify-center bg-[#F7F5FA] text-[#081849]">
+        <div className="bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-8 text-center">
           <h1 className="text-xl font-bold">Course not found</h1>
           <button
             onClick={() => router.push("/learn")}
@@ -820,18 +820,18 @@ function CourseContent() {
 
   if (loading) {
     return (
-      <main className="teacher-dashboard min-h-screen bg-[#F7F5FA] flex items-center justify-center">
-        <p className="text-sm text-black/60">{t.loading}</p>
+      <main className="font-sans min-h-screen bg-[#F7F5FA] flex items-center justify-center">
+        <p className="text-sm text-[#5B5876]">{t.loading}</p>
       </main>
     );
   }
 
   if (!teacherId) {
     return (
-      <main className="teacher-dashboard min-h-screen bg-[#F7F5FA] flex items-center justify-center p-5">
-        <div className="bg-white border border-[#CCCACC] rounded-xl p-8 text-center max-w-md">
+      <main className="font-sans min-h-screen bg-[#F7F5FA] flex items-center justify-center p-5">
+        <div className="bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-8 text-center max-w-md">
           <h1 className="text-xl font-bold mb-3">{t.loginRequired}</h1>
-          <p className="text-sm text-black/60">{t.loginMessage}</p>
+          <p className="text-sm text-[#5B5876]">{t.loginMessage}</p>
           <button
             onClick={() => router.push("/login")}
             className="mt-5 px-5 py-2 bg-[#893172] border border-[#893172] text-white hover:bg-[#5F3475] rounded-lg"
@@ -868,26 +868,26 @@ function CourseContent() {
         ]}
       />
 
-      <section className="bg-white border border-[#CCCACC] rounded-xl p-5 mt-6 mb-7">
+      <section className="bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-5 mt-6 mb-7">
         <div className="flex justify-between mb-3">
           <h2 className="font-semibold">{t.progress}</h2>
           <span className="text-sm font-semibold">{progress}%</span>
         </div>
 
-        <div className="w-full bg-[#CCCACC] rounded-full h-2">
+        <div className="w-full bg-[#E9E5ED] rounded-full h-2">
           <div
             className="bg-[#213885] h-2 rounded-full transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        <p className="text-xs text-black mt-2">
+        <p className="text-xs text-[#5B5876] mt-2">
           {completedLessons.length} {t.of} {course.lessons.length} {t.completed}
         </p>
       </section>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        <aside className="bg-white border border-[#CCCACC] rounded-xl p-5 h-fit">
+        <aside className="bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-5 h-fit">
           <h2 className="font-bold text-lg mb-5">{t.lessons}</h2>
 
           <div className="space-y-2">
@@ -899,14 +899,14 @@ function CourseContent() {
                 className={`w-full text-left p-3 rounded-lg border text-sm transition disabled:opacity-60 ${
                   activeLesson === index
                     ? "bg-[#ECDFD2] border-[#213885]"
-                    : "bg-white border-[#CCCACC] hover:border-[#213885]"
+                    : "bg-white border-[#E4DFE8] hover:border-[#213885]"
                 }`}
               >
                 <p className="font-semibold">
                   {index + 1}. {item.title}
                 </p>
 
-                <div className="flex justify-between mt-2 text-xs text-black">
+                <div className="flex justify-between mt-2 text-xs text-[#5B5876]">
                   <span>{course.lessons[index].duration}</span>
                   <span>
                     {completedLessons.includes(index)
@@ -919,7 +919,7 @@ function CourseContent() {
           </div>
         </aside>
 
-        <section className="lg:col-span-2 bg-white border border-[#CCCACC] rounded-xl p-6 md:p-8">
+        <section className="lg:col-span-2 bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-6 md:p-8">
           <p className="text-xs font-semibold text-[#893172] mb-3">
             {t.lesson} {activeLesson + 1} {t.of} {course.lessons.length}
           </p>
@@ -928,14 +928,14 @@ function CourseContent() {
             {lesson.title}
           </h2>
 
-          <div className="bg-[#F7F5FA] border border-[#CCCACC] rounded-xl aspect-video flex flex-col items-center justify-center text-center p-6 mb-7">
-            <div className="w-14 h-14 rounded-full bg-[#ECDFD2] flex items-center justify-center text-2xl mb-3">
-              ▶
-            </div>
+          <div className="bg-[#F7F5FA] border border-[#E4DFE8] rounded-xl aspect-video flex flex-col items-center justify-center text-center p-6 mb-7">
+            <div className="w-14 h-14 rounded-full bg-[#ECDFD2] flex items-center justify-center text-[#5F3475] mb-3">
+                <Icon name="play" />
+              </div>
 
             <h3 className="font-semibold">{t.video}</h3>
 
-            <p className="text-sm text-black mt-2">
+            <p className="text-sm text-[#5B5876] mt-2">
               {t.videoMessage}
             </p>
           </div>
@@ -956,7 +956,7 @@ function CourseContent() {
             ))}
           </div>
 
-          <div className="mt-8 bg-[#F7F5FA] border border-[#CCCACC] rounded-xl p-5">
+          <div className="mt-8 bg-[#F7F5FA] border border-[#E4DFE8] rounded-xl p-5">
             <h3 className="font-bold mb-3">
               {t.application}
             </h3>
@@ -974,13 +974,13 @@ function CourseContent() {
               }}
               placeholder={t.placeholder}
               disabled={reflectionLoading || reflectionSaving}
-              className="w-full mt-4 p-3 rounded-lg border border-[#CCCACC] bg-white text-sm outline-none focus:border-[#213885] min-h-28 disabled:opacity-60"
+              className="w-full mt-4 p-3 rounded-lg border border-[#E4DFE8] bg-white text-sm outline-none focus:border-[#213885] min-h-28 disabled:opacity-60"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
               <div className="text-xs">
                 {reflectionLoading && (
-                  <span className="text-black">
+                  <span className="text-[#081849]">
                     {t.loadingReflection}
                   </span>
                 )}
@@ -1001,7 +1001,7 @@ function CourseContent() {
               <button
                 onClick={saveReflection}
                 disabled={reflectionLoading || reflectionSaving}
-                className="px-4 py-2 bg-[#ECDFD2] border border-[#213885] text-black hover:bg-[#CCCACC] rounded-lg text-sm disabled:opacity-50"
+                className="px-4 py-2 bg-[#ECDFD2] border border-[#D5CDE0] text-[#081849] hover:bg-[#E4D3C4] rounded-lg text-sm disabled:opacity-50"
               >
                 {reflectionSaving
                   ? t.savingReflection
@@ -1014,13 +1014,13 @@ function CourseContent() {
             <p className="mt-4 text-sm text-red-600">{error}</p>
           )}
 
-          <div className="flex justify-between items-center mt-8 pt-5 border-t border-[#CCCACC] gap-3">
+          <div className="flex justify-between items-center mt-8 pt-5 border-t border-[#E4DFE8] gap-3">
             <button
               onClick={() => {
                 setActiveLesson(Math.max(0, activeLesson - 1));
               }}
               disabled={activeLesson === 0 || saving || reflectionSaving}
-              className="px-4 py-2 border border-[#CCCACC] rounded-lg text-sm hover:bg-[#ECDFD2] disabled:opacity-40"
+              className="px-4 py-2 border border-[#E4DFE8] rounded-lg text-sm hover:bg-[#ECDFD2] disabled:opacity-40"
             >
               {t.previous}
             </button>
@@ -1052,13 +1052,13 @@ function CourseContent() {
 /* ---------- Dashboard layout: sidebar, header and footer ---------- */
 
 const navItems = [
-  { icon: "🏠", en: "Home", hi: "होम", path: "/" },
-  { icon: "📚", en: "Learn", hi: "सीखें", path: "/learn" },
-  { icon: "🤖", en: "AI Teaching Assistant", hi: "AI शिक्षण सहायक", path: null },
-  { icon: "🎬", en: "Teacher Shorts", hi: "शिक्षक शॉर्ट्स", path: null },
-  { icon: "👥", en: "Teacher Community", hi: "शिक्षक समुदाय", path: null },
-  { icon: "💡", en: "Innovation Lab", hi: "इनोवेशन लैब", path: null },
-  { icon: "🌱", en: "My Growth", hi: "मेरी प्रगति", path: "/my-growth" },
+  { icon: "home" as const, en: "Home", hi: "होम", path: "/" },
+  { icon: "book" as const, en: "Learn", hi: "सीखें", path: "/learn" },
+  { icon: "sparkles" as const, en: "AI Teaching Assistant", hi: "AI शिक्षण सहायक", path: null },
+  { icon: "video" as const, en: "Teacher Shorts", hi: "शिक्षक शॉर्ट्स", path: null },
+  { icon: "users" as const, en: "Teacher Community", hi: "शिक्षक समुदाय", path: null },
+  { icon: "bulb" as const, en: "Innovation Lab", hi: "इनोवेशन लैब", path: null },
+  { icon: "growth" as const, en: "My Growth", hi: "मेरी प्रगति", path: "/my-growth" },
 ];
 
 type ShellProps = {
@@ -1119,29 +1119,29 @@ function DashboardShell({
   }
 
   return (
-    <main className="teacher-dashboard min-h-screen bg-[#F7F5FA] text-black">
+    <main className="font-sans min-h-screen bg-[#F7F5FA] text-[#081849]">
       <div className="flex min-h-screen">
 
         {/* SIDEBAR */}
 
-        <aside className="hidden lg:flex w-64 bg-white border-r border-[#CCCACC] flex-col fixed inset-y-0 left-0 z-20">
-          <div className="px-6 py-6 border-b border-[#CCCACC]">
+        <aside className="hidden lg:flex w-64 bg-white border-r border-[#E4DFE8] flex-col fixed inset-y-0 left-0 z-20">
+          <div className="px-6 py-6 border-b border-[#E4DFE8]">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-[#ECDFD2] border border-[#213885] text-black flex items-center justify-center text-xl font-bold">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
                 TG
               </div>
 
               <div>
-                <p className="font-bold text-lg text-black">Teacher Growth</p>
-                <p className="text-xs text-black">
+                <p className="font-bold text-lg text-[#081849]">Teacher Growth</p>
+                <p className="text-xs text-[#5B5876]">
                   {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="px-4 py-5 flex-1 overflow-y-auto">
-            <p className="text-xs uppercase tracking-wider text-black font-semibold px-3 mb-3">
+          <div className="px-3 py-5 flex-1 overflow-y-auto">
+            <p className="text-xs uppercase tracking-wider text-[#081849] font-semibold px-3 mb-3">
               {hi ? "मुख्य मेनू" : "MAIN MENU"}
             </p>
 
@@ -1155,7 +1155,7 @@ function DashboardShell({
                     type="button"
                     disabled={!item.path}
                     onClick={() => item.path && router.push(item.path)}
-                    className={`w-full text-left flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-black transition-colors ${
+                    className={`w-full text-left flex items-center gap-2 px-2.5 py-3 rounded-xl text-[13px] text-[#081849] transition-colors ${
                       isActive
                         ? "bg-[#ECDFD2] border-l-4 border-[#213885] font-semibold"
                         : item.path
@@ -1163,20 +1163,25 @@ function DashboardShell({
                           : "cursor-default"
                     }`}
                   >
-                    <span className="text-lg grayscale brightness-0">{item.icon}</span>
-                    <span>{hi ? item.hi : item.en}</span>
+                    <Icon name={item.icon} className="w-5 h-5 shrink-0 text-[#5F3475]" />
+                    <span className="flex-1">{hi ? item.hi : item.en}</span>
+                    {!item.path && (
+                      <span className="text-[10px] font-semibold rounded-full bg-[#F3EDF5] text-[#5F3475] px-1.5 py-0.5">
+                        {hi ? "जल्द" : "Soon"}
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </nav>
           </div>
 
-          <div className="p-4 border-t border-[#CCCACC]">
-            <div className="bg-[#ECDFD2] border border-[#CCCACC] rounded-xl p-4">
-              <p className="text-sm font-semibold text-black">
+          <div className="p-4 border-t border-[#E4DFE8]">
+            <div className="bg-[#ECDFD2] border border-[#E4DFE8] rounded-xl p-4">
+              <p className="text-sm font-semibold text-[#081849]">
                 {hi ? "सीखते रहें!" : "Keep Growing!"}
               </p>
-              <p className="text-xs text-black mt-1">
+              <p className="text-xs text-[#5B5876] mt-1">
                 {hi
                   ? "हर दिन एक नया शिक्षण विचार खोजें।"
                   : "Discover one new teaching idea every day."}
@@ -1188,18 +1193,18 @@ function DashboardShell({
         {/* MAIN CONTENT */}
 
         <div className="flex-1 lg:ml-64 min-w-0">
-          <header className="bg-white border-b border-[#CCCACC] sticky top-0 z-10">
+          <header className="bg-white border-b border-[#E4DFE8] sticky top-0 z-10">
             <div className="px-5 md:px-8 py-4 flex justify-between items-center gap-3">
               <div>
-                <p className="text-xs text-black lg:hidden">TEACHER GROWTH HUB</p>
-                <h2 className="font-semibold text-lg text-black">{title}</h2>
+                <p className="text-xs text-[#5B5876] lg:hidden">TEACHER GROWTH HUB</p>
+                <h2 className="font-semibold text-lg text-[#081849]">{title}</h2>
               </div>
 
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={onToggleLanguage}
-                  className="border border-[#213885] rounded-lg px-3 py-2 text-sm bg-[#ECDFD2] text-black hover:bg-[#CCCACC]"
+                  className="border border-[#D5CDE0] rounded-lg px-3 py-2 text-sm bg-[#ECDFD2] text-[#081849] hover:bg-[#E4D3C4]"
                 >
                   {hi ? "English" : "हिन्दी"}
                 </button>
@@ -1207,10 +1212,10 @@ function DashboardShell({
                 {name && (
                   <>
                     <div className="hidden sm:flex items-center gap-2">
-                      <div className="w-9 h-9 rounded-full bg-[#ECDFD2] border border-[#213885] text-black flex items-center justify-center font-bold">
+                      <div className="w-9 h-9 rounded-full bg-[#ECDFD2] border border-[#D5CDE0] text-[#081849] flex items-center justify-center font-bold">
                         {name.charAt(0).toUpperCase()}
                       </div>
-                      <span className="text-sm font-medium max-w-36 truncate text-black">
+                      <span className="text-sm font-medium max-w-36 truncate text-[#081849]">
                         {name}
                       </span>
                     </div>
@@ -1218,7 +1223,7 @@ function DashboardShell({
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="text-sm text-black hover:bg-[#ECDFD2] rounded-lg px-3 py-2"
+                      className="text-sm text-[#081849] hover:bg-[#ECDFD2] rounded-lg px-3 py-2"
                     >
                       {hi ? "लॉगआउट" : "Logout"}
                     </button>
@@ -1236,7 +1241,7 @@ function DashboardShell({
                     key={item.en}
                     type="button"
                     onClick={() => router.push(item.path!)}
-                    className={`shrink-0 rounded-lg px-3 py-2 text-sm text-black border border-[#CCCACC] ${
+                    className={`shrink-0 rounded-lg px-3 py-2 text-sm text-[#081849] border border-[#E4DFE8] ${
                       item.path === activePath ? "bg-[#ECDFD2] font-semibold" : "bg-white"
                     }`}
                   >
@@ -1249,7 +1254,7 @@ function DashboardShell({
           <div className="p-5 md:p-8 max-w-7xl mx-auto">
             {children}
 
-            <footer className="text-center text-xs text-black mt-9 pb-5">
+            <footer className="text-center text-xs text-[#081849] mt-9 pb-5">
               © Teacher Growth Hub | Learn. Apply. Explore. Grow.
             </footer>
           </div>
@@ -1270,7 +1275,7 @@ type BannerProps = {
 
 function PageBanner({ eyebrow, title, text, meta }: BannerProps) {
   return (
-    <section className="rounded-2xl p-7 md:p-10 bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172] border border-[#5F3475] shadow-lg relative overflow-hidden text-white">
+    <section className="rounded-2xl p-7 md:p-10 bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172] shadow-sm relative overflow-hidden text-white">
       <div className="relative z-10 max-w-2xl">
         <p className="text-white/80 text-sm font-semibold mb-3">{eyebrow}</p>
 
@@ -1287,11 +1292,43 @@ function PageBanner({ eyebrow, title, text, meta }: BannerProps) {
         )}
       </div>
 
-      <div className="absolute right-5 bottom-0 text-8xl opacity-20 hidden sm:block">
-        🌱
-      </div>
-
-      <div className="absolute right-0 top-0 w-40 h-40 rounded-full bg-[#893172] opacity-10 -translate-y-1/2 translate-x-1/3" />
+      <div className="absolute -right-10 -top-16 w-64 h-64 rounded-full border border-white/15 hidden sm:block" />
+      <div className="absolute right-16 -bottom-24 w-56 h-56 rounded-full bg-white/5 hidden sm:block" />
     </section>
+  );
+}
+
+/* ---------- Icons ---------- */
+
+const iconPaths = {
+  home: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",
+  book: "M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2V5zm0 15a2 2 0 002 2h13v-4",
+  sparkles: "M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6zM19 16v5M16.5 18.5h5",
+  video: "M4 6h11v12H4zM15 10l6-3v10l-6-3",
+  users: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M18 14a7 7 0 014 7",
+  bulb: "M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V16h8v-1.3A7 7 0 0012 2z",
+  growth: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  lesson: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7",
+  worksheet: "M9 4H6v17h12V4h-3M9 3h6v3H9zM9 12l2 2 4-4",
+  chat: "M4 5h16v11H9l-5 4z",
+  target: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z",
+  monitor: "M3 4h18v12H3zM8 20h8M12 16v4",
+  play: "M8 5l11 7-11 7z",
+};
+
+function Icon({ name, className = "w-5 h-5" }: { name: keyof typeof iconPaths; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d={iconPaths[name]} />
+    </svg>
   );
 }
