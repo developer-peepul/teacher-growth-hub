@@ -1,0 +1,642 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "../../lib/supabase";
+
+const indianStates = [
+  "Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chhattisgarh",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jharkhand",
+  "Karnataka",
+  "Kerala",
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
+  "Tamil Nadu",
+  "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal",
+];
+
+const unionTerritories = [
+  "Andaman and Nicobar Islands",
+  "Chandigarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Jammu and Kashmir",
+  "Ladakh",
+  "Lakshadweep",
+  "Puducherry",
+];
+
+const hindiLocations: Record<string, string> = {
+  "Andhra Pradesh": "आंध्र प्रदेश",
+  "Arunachal Pradesh": "अरुणाचल प्रदेश",
+  "Assam": "असम",
+  "Bihar": "बिहार",
+  "Chhattisgarh": "छत्तीसगढ़",
+  "Goa": "गोवा",
+  "Gujarat": "गुजरात",
+  "Haryana": "हरियाणा",
+  "Himachal Pradesh": "हिमाचल प्रदेश",
+  "Jharkhand": "झारखंड",
+  "Karnataka": "कर्नाटक",
+  "Kerala": "केरल",
+  "Madhya Pradesh": "मध्य प्रदेश",
+  "Maharashtra": "महाराष्ट्र",
+  "Manipur": "मणिपुर",
+  "Meghalaya": "मेघालय",
+  "Mizoram": "मिज़ोरम",
+  "Nagaland": "नागालैंड",
+  "Odisha": "ओडिशा",
+  "Punjab": "पंजाब",
+  "Rajasthan": "राजस्थान",
+  "Sikkim": "सिक्किम",
+  "Tamil Nadu": "तमिलनाडु",
+  "Telangana": "तेलंगाना",
+  "Tripura": "त्रिपुरा",
+  "Uttar Pradesh": "उत्तर प्रदेश",
+  "Uttarakhand": "उत्तराखंड",
+  "West Bengal": "पश्चिम बंगाल",
+  "Andaman and Nicobar Islands": "अंडमान और निकोबार द्वीपसमूह",
+  "Chandigarh": "चंडीगढ़",
+  "Dadra and Nagar Haveli and Daman and Diu": "दादरा और नगर हवेली तथा दमन और दीव",
+  "Delhi": "दिल्ली",
+  "Jammu and Kashmir": "जम्मू और कश्मीर",
+  "Ladakh": "लद्दाख",
+  "Lakshadweep": "लक्षद्वीप",
+  "Puducherry": "पुदुचेरी",
+};
+
+const interests = [
+  "Activity-based learning",
+  "Creative teaching methods",
+  "AI and digital tools",
+  "Experiential learning",
+  "Classroom management",
+  "Inclusive education",
+  "Assessment and evaluation",
+  "Subject knowledge improvement",
+];
+
+const challenges = [
+  "Keeping students engaged",
+  "Different student learning levels",
+  "Explaining difficult concepts",
+  "Managing large classrooms",
+  "Limited teaching resources",
+  "Assessing student understanding",
+];
+
+const classes = [
+  "Pre-primary",
+  "Class 1–2",
+  "Class 3–5",
+  "Class 6–8",
+  "Class 9–10",
+  "Class 11–12",
+];
+
+const subjects = [
+  "Mathematics",
+  "Science",
+  "English",
+  "Hindi",
+  "Social Science",
+  "Environmental Studies",
+  "Computer Science",
+  "Other",
+];
+
+const translations: Record<string, string> = {
+  "Activity-based learning": "गतिविधि-आधारित शिक्षण",
+  "Creative teaching methods": "रचनात्मक शिक्षण विधियाँ",
+  "AI and digital tools": "एआई और डिजिटल उपकरण",
+  "Experiential learning": "अनुभवात्मक शिक्षण",
+  "Classroom management": "कक्षा प्रबंधन",
+  "Inclusive education": "समावेशी शिक्षा",
+  "Assessment and evaluation": "आकलन और मूल्यांकन",
+  "Subject knowledge improvement": "विषय ज्ञान में सुधार",
+
+  "Keeping students engaged": "विद्यार्थियों की रुचि बनाए रखना",
+  "Different student learning levels": "विद्यार्थियों के सीखने के अलग-अलग स्तर",
+  "Explaining difficult concepts": "कठिन अवधारणाओं को समझाना",
+  "Managing large classrooms": "बड़ी कक्षाओं का प्रबंधन",
+  "Limited teaching resources": "शिक्षण संसाधनों की कमी",
+  "Assessing student understanding": "विद्यार्थियों की समझ का आकलन",
+
+  "Pre-primary": "पूर्व-प्राथमिक",
+  "Class 1–2": "कक्षा 1–2",
+  "Class 3–5": "कक्षा 3–5",
+  "Class 6–8": "कक्षा 6–8",
+  "Class 9–10": "कक्षा 9–10",
+  "Class 11–12": "कक्षा 11–12",
+
+  "Mathematics": "गणित",
+  "Science": "विज्ञान",
+  "English": "अंग्रेज़ी",
+  "Hindi": "हिंदी",
+  "Social Science": "सामाजिक विज्ञान",
+  "Environmental Studies": "पर्यावरण अध्ययन",
+  "Computer Science": "कंप्यूटर विज्ञान",
+  "Other": "अन्य",
+};
+
+export default function ProfileSetup() {
+  const router = useRouter();
+
+  const [userId, setUserId] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [stateName, setStateName] = useState("");
+  const [schoolType, setSchoolType] = useState("Government");
+  const [experience, setExperience] = useState("0–2 years");
+
+  const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [selectedChallenges, setSelectedChallenges] = useState<string[]>([]);
+
+  const [language, setLanguage] = useState<"en" | "hi">("en");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const hi = language === "hi";
+
+  const allLocations = [...indianStates, ...unionTerritories];
+
+  function translate(value: string) {
+    return hi ? translations[value] || value : value;
+  }
+
+  useEffect(() => {
+    async function loadProfile() {
+      const { data: authData, error: authError } =
+        await supabase.auth.getSession();
+
+      if (authError || !authData.session) {
+        router.replace("/login");
+        return;
+      }
+
+      const user = authData.session.user;
+      setUserId(user.id);
+
+      const { data: profile, error } = await supabase
+        .from("teacher_profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (error) {
+        console.error("Profile loading error:", error.message);
+      }
+
+      if (profile?.profile_completed) {
+        router.replace("/");
+        return;
+      }
+
+      setFullName(
+        profile?.full_name ||
+        user.user_metadata?.full_name ||
+        ""
+      );
+
+      if (profile) {
+        setStateName(profile.state || "");
+        setSchoolType(profile.school_type || "Government");
+        setExperience(profile.teaching_experience || "0–2 years");
+        setSelectedClasses(profile.classes_taught || []);
+        setSelectedSubjects(profile.subjects_taught || []);
+        setSelectedInterests(profile.interests || []);
+        setSelectedChallenges(profile.classroom_challenges || []);
+      }
+
+      setLoading(false);
+    }
+
+    loadProfile();
+  }, [router]);
+
+  function toggleSelection(
+    value: string,
+    selected: string[],
+    setSelected: (items: string[]) => void,
+    limit?: number
+  ) {
+    if (selected.includes(value)) {
+      setSelected(selected.filter((item) => item !== value));
+      return;
+    }
+
+    if (limit && selected.length >= limit) {
+      setMessage(
+        hi
+          ? `आप अधिकतम ${limit} विकल्प चुन सकते हैं।`
+          : `You can select a maximum of ${limit} options.`
+      );
+      return;
+    }
+
+    setMessage("");
+    setSelected([...selected, value]);
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setMessage("");
+
+    if (
+      !fullName.trim() ||
+      !stateName ||
+      selectedClasses.length === 0 ||
+      selectedSubjects.length === 0 ||
+      selectedInterests.length === 0 ||
+      selectedChallenges.length === 0
+    ) {
+      setMessage(
+        hi
+          ? "कृपया सभी आवश्यक जानकारी भरें।"
+          : "Please complete all required fields."
+      );
+      return;
+    }
+
+    setSaving(true);
+
+    const { error } = await supabase
+      .from("teacher_profiles")
+      .update({
+        full_name: fullName.trim(),
+        state: stateName,
+        school_type: schoolType,
+        teaching_experience: experience,
+        classes_taught: selectedClasses,
+        subjects_taught: selectedSubjects,
+        interests: selectedInterests,
+        classroom_challenges: selectedChallenges,
+        preferred_language: language,
+        profile_completed: true,
+      })
+      .eq("id", userId);
+
+    setSaving(false);
+
+    if (error) {
+      console.error("Profile save error:", error.message);
+      setMessage(
+        hi
+          ? "प्रोफ़ाइल सेव नहीं हो सकी। कृपया दोबारा प्रयास करें।"
+          : `Could not save your profile: ${error.message}`
+      );
+      return;
+    }
+
+    router.replace("/");
+  }
+
+  if (loading) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-[#ECDFD2] text-black">
+        {hi ? "लोड हो रहा है..." : "Loading..."}
+      </main>
+    );
+  }
+
+  const inputClass =
+    "w-full border border-[#CCCACC] rounded-lg px-4 py-3 bg-white text-black outline-none focus:ring-2 focus:ring-[#213885] focus:border-[#213885]";
+
+  const optionClass =
+    "flex items-center gap-3 border border-[#CCCACC] rounded-lg p-3 cursor-pointer hover:bg-[#ECDFD2] transition-colors text-black";
+
+  const checkboxClass =
+    "w-4 h-4 accent-[#213885] shrink-0";
+
+  return (
+    <main className="min-h-screen bg-[#ECDFD2] py-8 px-4 text-black">
+
+      <div className="max-w-3xl mx-auto">
+
+        {/* HEADER */}
+
+        <div className="flex justify-between items-center mb-7 gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-black">
+              Teacher Growth Hub
+            </h1>
+            <p className="text-sm text-black mt-1">
+              {hi
+                ? "आपकी व्यक्तिगत शिक्षण यात्रा"
+                : "Your personalised teaching journey"}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setLanguage(hi ? "en" : "hi");
+              setMessage("");
+            }}
+            className="border border-[#213885] rounded-lg px-4 py-2 text-sm bg-white text-black hover:bg-[#CCCACC]"
+          >
+            {hi ? "English" : "हिन्दी"}
+          </button>
+        </div>
+
+        {/* INTRODUCTION */}
+
+        <section className="bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172] rounded-2xl p-7 mb-6">
+          <p className="text-sm text-black font-semibold mb-2">
+            {hi ? "आइए आपको जानें" : "LET'S GET TO KNOW YOU"}
+          </p>
+
+          <h2 className="text-2xl md:text-3xl font-bold text-black">
+            {hi ? "अपनी शिक्षक प्रोफ़ाइल बनाएँ" : "Set Up Your Teacher Profile"}
+          </h2>
+
+          <p className="text-sm text-black mt-3 leading-relaxed">
+            {hi
+              ? "कुछ सवालों के जवाब दें ताकि हम आपकी ज़रूरतों और रुचियों के अनुसार सीखने का अनुभव बना सकें।"
+              : "Answer a few questions so we can personalise your learning experience according to your teaching needs and interests."}
+          </p>
+        </section>
+
+        {/* FORM */}
+
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white rounded-2xl border border-[#CCCACC] p-6 md:p-8 space-y-8"
+        >
+
+          {/* BASIC INFORMATION */}
+
+          <section>
+            <h3 className="font-bold text-lg mb-5 text-black">
+              {hi ? "1. बुनियादी जानकारी" : "1. Basic Information"}
+            </h3>
+
+            <div className="space-y-4">
+
+              <div>
+                <label className="block text-sm font-medium mb-2 text-black">
+                  {hi ? "पूरा नाम" : "Full Name"} *
+                </label>
+
+                <input
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                  className={inputClass}
+                  placeholder={hi ? "अपना नाम लिखें" : "Enter your full name"}
+                />
+              </div>
+
+              {/* STATE AND UNION TERRITORY DROPDOWN */}
+
+              <div>
+                <label className="block text-sm font-medium mb-2 text-black">
+                  {hi ? "राज्य / केंद्र शासित प्रदेश" : "State / Union Territory"} *
+                </label>
+
+                <select
+                  value={stateName}
+                  onChange={(e) => setStateName(e.target.value)}
+                  required
+                  className={inputClass}
+                >
+                  <option value="">
+                    {hi ? "अपना राज्य या केंद्र शासित प्रदेश चुनें" : "Select your state or union territory"}
+                  </option>
+
+                  <optgroup label={hi ? "राज्य" : "States"}>
+                    {indianStates.map((state) => (
+                      <option key={state} value={state}>
+                        {hi ? hindiLocations[state] : state}
+                      </option>
+                    ))}
+                  </optgroup>
+
+                  <optgroup label={hi ? "केंद्र शासित प्रदेश" : "Union Territories"}>
+                    {unionTerritories.map((territory) => (
+                      <option key={territory} value={territory}>
+                        {hi ? hindiLocations[territory] : territory}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2 text-black">
+                  {hi ? "स्कूल का प्रकार" : "School Type"} *
+                </label>
+
+                <select
+                  value={schoolType}
+                  onChange={(e) => setSchoolType(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="Government">{hi ? "सरकारी" : "Government"}</option>
+                  <option value="Private">{hi ? "निजी" : "Private"}</option>
+                  <option value="Aided">{hi ? "सहायता प्राप्त" : "Aided"}</option>
+                  <option value="Other">{hi ? "अन्य" : "Other"}</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2 text-black">
+                  {hi ? "शिक्षण का अनुभव" : "Teaching Experience"} *
+                </label>
+
+                <select
+                  value={experience}
+                  onChange={(e) => setExperience(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="0–2 years">{hi ? "0–2 वर्ष" : "0–2 years"}</option>
+                  <option value="3–5 years">{hi ? "3–5 वर्ष" : "3–5 years"}</option>
+                  <option value="6–10 years">{hi ? "6–10 वर्ष" : "6–10 years"}</option>
+                  <option value="10+ years">{hi ? "10+ वर्ष" : "10+ years"}</option>
+                </select>
+              </div>
+
+            </div>
+          </section>
+
+          <hr className="border-[#CCCACC]" />
+
+          {/* CLASSES */}
+
+          <section>
+            <h3 className="font-bold text-lg mb-2 text-black">
+              {hi ? "2. आप किन कक्षाओं को पढ़ाते हैं?" : "2. Which classes do you teach?"}
+            </h3>
+
+            <p className="text-xs text-black mb-4">
+              {hi ? "लागू होने वाले सभी विकल्प चुनें।" : "Select all that apply."}
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              {classes.map((item) => (
+                <label key={item} className={optionClass}>
+                  <input
+                    type="checkbox"
+                    checked={selectedClasses.includes(item)}
+                    onChange={() =>
+                      toggleSelection(item, selectedClasses, setSelectedClasses)
+                    }
+                    className={checkboxClass}
+                  />
+                  <span className="text-sm">{translate(item)}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <hr className="border-[#CCCACC]" />
+
+          {/* SUBJECTS */}
+
+          <section>
+            <h3 className="font-bold text-lg mb-2 text-black">
+              {hi ? "3. आप कौन से विषय पढ़ाते हैं?" : "3. Which subjects do you teach?"}
+            </h3>
+
+            <p className="text-xs text-black mb-4">
+              {hi ? "लागू होने वाले सभी विकल्प चुनें।" : "Select all that apply."}
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              {subjects.map((item) => (
+                <label key={item} className={optionClass}>
+                  <input
+                    type="checkbox"
+                    checked={selectedSubjects.includes(item)}
+                    onChange={() =>
+                      toggleSelection(item, selectedSubjects, setSelectedSubjects)
+                    }
+                    className={checkboxClass}
+                  />
+                  <span className="text-sm">{translate(item)}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <hr className="border-[#CCCACC]" />
+
+          {/* INTERESTS */}
+
+          <section>
+            <h3 className="font-bold text-lg mb-2 text-black">
+              {hi ? "4. आपकी शिक्षण रुचियाँ क्या हैं?" : "4. What are your teaching interests?"}
+            </h3>
+
+            <p className="text-xs text-black mb-4">
+              {hi ? "अधिकतम 3 चुनें।" : "Select up to 3."}
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              {interests.map((item) => (
+                <label key={item} className={optionClass}>
+                  <input
+                    type="checkbox"
+                    checked={selectedInterests.includes(item)}
+                    onChange={() =>
+                      toggleSelection(item, selectedInterests, setSelectedInterests, 3)
+                    }
+                    className={checkboxClass}
+                  />
+                  <span className="text-sm">{translate(item)}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <hr className="border-[#CCCACC]" />
+
+          {/* CHALLENGES */}
+
+          <section>
+            <h3 className="font-bold text-lg mb-2 text-black">
+              {hi
+                ? "5. आपकी सबसे बड़ी कक्षा संबंधी चुनौतियाँ क्या हैं?"
+                : "5. What are your biggest classroom challenges?"}
+            </h3>
+
+            <p className="text-xs text-black mb-4">
+              {hi ? "अधिकतम 2 चुनें।" : "Select up to 2."}
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              {challenges.map((item) => (
+                <label key={item} className={optionClass}>
+                  <input
+                    type="checkbox"
+                    checked={selectedChallenges.includes(item)}
+                    onChange={() =>
+                      toggleSelection(item, selectedChallenges, setSelectedChallenges, 2)
+                    }
+                    className={checkboxClass}
+                  />
+                  <span className="text-sm">{translate(item)}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          {/* MESSAGE */}
+
+          {message && (
+            <p className="text-sm text-black bg-[#ECDFD2] border border-[#CCCACC] p-3 rounded-lg">
+              {message}
+            </p>
+          )}
+
+          {/* SUBMIT */}
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full bg-[#ECDFD2] hover:bg-[#CCCACC] border border-[#213885] disabled:opacity-60 text-black rounded-xl py-3.5 font-semibold transition-colors"
+          >
+            {saving
+              ? hi
+                ? "सेव हो रहा है..."
+                : "Saving your profile..."
+              : hi
+                ? "प्रोफ़ाइल सेव करें और आगे बढ़ें"
+                : "Save Profile & Continue"}
+          </button>
+
+        </form>
+
+        <p className="text-center text-xs text-black mt-5">
+          {hi
+            ? "आप बाद में अपनी प्रोफ़ाइल अपडेट कर सकते हैं।"
+            : "You can update your profile later."}
+        </p>
+
+      </div>
+    </main>
+  );
+}
