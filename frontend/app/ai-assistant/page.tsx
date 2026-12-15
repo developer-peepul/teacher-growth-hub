@@ -99,15 +99,15 @@ export default function AIAssistantPage() {
       ? "hi"
       : "en"
   );
-  const [selectedTool, setSelectedTool] = useState("lesson");
+  const [selectedTool, setSelectedTool] = useState(() => {
+    if (typeof window === "undefined") return "lesson";
 
-  // Opened from a dashboard card, e.g. /ai-assistant?tool=worksheet
-  useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("tool");
-    if (wanted && tools.some((tool) => tool.id === wanted)) {
-      setSelectedTool(wanted);
-    }
-  }, []);
+    return wanted && tools.some((tool) => tool.id === wanted)
+      ? wanted
+      : "lesson";
+  });
+
   const [schoolClass, setSchoolClass] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
@@ -664,7 +664,7 @@ function DashboardShell({
           <div className="px-6 py-5 border-b border-[#D3E6EA]">
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
             <p className="font-bold text-base text-[#081849] mt-3">
-              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+              {hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
             </p>
             <p className="text-xs text-[#51607F]">
               {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
@@ -789,7 +789,7 @@ function DashboardShell({
             {children}
 
             <footer className="text-center text-xs text-[#081849] mt-9 pb-5">
-              © Teacher Growth Hub | Learn. Apply. Explore. Grow.
+              © Gyaan Vriksh | Learn. Apply. Explore. Grow.
             </footer>
           </div>
         </div>

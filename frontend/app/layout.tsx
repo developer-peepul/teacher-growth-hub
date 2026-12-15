@@ -1,4 +1,3 @@
-
 import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -15,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Teacher Growth Hub",
+  title: "Gyaan Vriksh",
   description:
     "Learn, apply, explore and grow with your AI-powered teaching companion.",
 };
