@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -212,7 +213,7 @@ export default function AIAssistantPage() {
           <h2 className="text-xl font-bold text-[#081849]">
             {hi ? "आपको किस चीज़ में सहायता चाहिए?" : "What would you like help with?"}
           </h2>
-          <p className="text-sm text-[#5B5876] mt-1">
+          <p className="text-sm text-[#51607F] mt-1">
             {hi
               ? "अपनी आवश्यकता के अनुसार एक टूल चुनें।"
               : "Choose a tool based on what you need today."}
@@ -234,17 +235,17 @@ export default function AIAssistantPage() {
                 aria-pressed={isSelected}
                 className={`text-left bg-white border rounded-xl shadow-sm p-5 transition-all hover:shadow-md ${
                   isSelected
-                    ? "border-[#213885] ring-1 ring-[#213885]"
-                    : "border-[#E4DFE8] hover:border-[#893172]"
+                    ? "border-[#262671] ring-1 ring-[#262671]"
+                    : "border-[#D3E6EA] hover:border-[#262671]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-[#F3EDF5] text-[#5F3475] flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
                     <Icon name={tool.icon} className="w-6 h-6" />
                   </div>
 
                   {isSelected && (
-                    <span className="text-xs font-semibold text-[#213885] bg-[#ECDFD2] px-2 py-1 rounded">
+                    <span className="text-xs font-semibold text-[#262671] bg-[#CFF1F5] px-2 py-1 rounded">
                       {hi ? "चयनित" : "Selected"}
                     </span>
                   )}
@@ -254,7 +255,7 @@ export default function AIAssistantPage() {
                   {hi ? tool.hindi : tool.title}
                 </h3>
 
-                <p className="text-xs text-[#5B5876] leading-5 mt-2">
+                <p className="text-xs text-[#51607F] leading-5 mt-2">
                   {hi ? tool.hindiDescription : tool.description}
                 </p>
               </button>
@@ -269,7 +270,7 @@ export default function AIAssistantPage() {
           <h2 className="text-xl font-bold text-[#081849]">
             {hi ? "अपनी आवश्यकता बताएँ" : "Tell Us What You Need"}
           </h2>
-          <p className="text-sm text-[#5B5876] mt-1">
+          <p className="text-sm text-[#51607F] mt-1">
             {hi
               ? "कुछ जानकारी दें ताकि सहायता आपकी कक्षा के अनुसार तैयार की जा सके।"
               : "Share a few details so the teaching support can match your classroom."}
@@ -278,10 +279,10 @@ export default function AIAssistantPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-5 md:p-7"
+          className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5 md:p-7"
         >
-          <div className="mb-6 pb-5 border-b border-[#E4DFE8]">
-            <p className="text-xs font-semibold text-[#893172] uppercase tracking-wide mb-2">
+          <div className="mb-6 pb-5 border-b border-[#D3E6EA]">
+            <p className="text-xs font-semibold text-[#0A7FA6] uppercase tracking-wide mb-2">
               {hi ? "चयनित टूल" : "SELECTED TOOL"}
             </p>
             <h3 className="text-lg font-bold text-[#081849]">
@@ -289,7 +290,7 @@ export default function AIAssistantPage() {
                 ? selectedToolDetails?.hindi
                 : selectedToolDetails?.title}
             </h3>
-            <p className="text-sm text-[#5B5876] mt-1">
+            <p className="text-sm text-[#51607F] mt-1">
               {hi
                 ? selectedToolDetails?.hindiDescription
                 : selectedToolDetails?.description}
@@ -311,7 +312,7 @@ export default function AIAssistantPage() {
                 value={schoolClass}
                 onChange={(e) => setSchoolClass(e.target.value)}
                 required
-                className="w-full border border-[#D5CDE0] rounded-lg px-3 py-3 text-sm text-[#081849] bg-white focus:outline-none focus:ring-2 focus:ring-[#213885]"
+                className="w-full border border-[#B9DCE3] rounded-lg px-3 py-3 text-sm text-[#081849] bg-white focus:outline-none focus:ring-2 focus:ring-[#262671]"
               >
                 <option value="">
                   {hi ? "कक्षा चुनें" : "Select class"}
@@ -355,7 +356,7 @@ export default function AIAssistantPage() {
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder={hi ? "जैसे गणित, विज्ञान..." : "e.g. Mathematics, Science..."}
                 required
-                className="w-full border border-[#D5CDE0] rounded-lg px-3 py-3 text-sm text-[#081849] bg-white focus:outline-none focus:ring-2 focus:ring-[#213885]"
+                className="w-full border border-[#B9DCE3] rounded-lg px-3 py-3 text-sm text-[#081849] bg-white focus:outline-none focus:ring-2 focus:ring-[#262671]"
               />
             </div>
           </div>
@@ -380,7 +381,7 @@ export default function AIAssistantPage() {
                   : "e.g. Fractions, Water Cycle, Light..."
               }
               required
-              className="w-full border border-[#D5CDE0] rounded-lg px-3 py-3 text-sm text-[#081849] bg-white focus:outline-none focus:ring-2 focus:ring-[#213885]"
+              className="w-full border border-[#B9DCE3] rounded-lg px-3 py-3 text-sm text-[#081849] bg-white focus:outline-none focus:ring-2 focus:ring-[#262671]"
             />
           </div>
 
@@ -390,7 +391,7 @@ export default function AIAssistantPage() {
               className="block text-sm font-semibold text-[#081849] mb-2"
             >
               {hi ? "अतिरिक्त जानकारी" : "Additional Details"}
-              <span className="text-[#5B5876] font-normal">
+              <span className="text-[#51607F] font-normal">
                 {" "}
                 ({hi ? "वैकल्पिक" : "Optional"})
               </span>
@@ -406,21 +407,21 @@ export default function AIAssistantPage() {
                   ? "अपनी कक्षा की आवश्यकताओं, विद्यार्थियों के स्तर या किसी विशेष चुनौती के बारे में बताएँ..."
                   : "Describe your classroom needs, students' learning levels or any specific challenge..."
               }
-              className="w-full border border-[#D5CDE0] rounded-lg px-3 py-3 text-sm text-[#081849] bg-white resize-y focus:outline-none focus:ring-2 focus:ring-[#213885]"
+              className="w-full border border-[#B9DCE3] rounded-lg px-3 py-3 text-sm text-[#081849] bg-white resize-y focus:outline-none focus:ring-2 focus:ring-[#262671]"
             />
           </div>
 
           {notice && (
             <div
               role="status"
-              className="mt-5 p-4 rounded-lg bg-[#F3EDF5] border border-[#D5CDE0] text-sm text-[#5F3475] leading-6"
+              className="mt-5 p-4 rounded-lg bg-[#EAF4F6] border border-[#B9DCE3] text-sm text-[#0A7FA6] leading-6"
             >
               {notice}
             </div>
           )}
 
           <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-xs text-[#5B5876]">
+            <p className="text-xs text-[#51607F]">
               {hi
                 ? "* आवश्यक जानकारी"
                 : "* Required information"}
@@ -428,7 +429,7 @@ export default function AIAssistantPage() {
             <button
               type="submit"
               disabled={isGenerating}
-              className="bg-[#213885] hover:bg-[#5F3475] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm px-6 py-3 rounded-lg transition-colors"
+              className="bg-[#262671] hover:bg-[#181850] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm px-6 py-3 rounded-lg transition-colors"
             >
               {isGenerating
                 ? hi
@@ -443,13 +444,13 @@ export default function AIAssistantPage() {
       </section>
 
       {(isGenerating || generationError || generatedContent) && (
-        <section className="mt-8 bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-5 md:p-7">
+        <section className="mt-8 bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5 md:p-7">
           <h2 className="text-xl font-bold text-[#081849] mb-4">
             {hi ? "आपकी तैयार सामग्री" : "Your Generated Content"}
           </h2>
 
           {isGenerating && (
-            <p className="text-sm text-[#5B5876]">
+            <p className="text-sm text-[#51607F]">
               {hi
                 ? "कृपया प्रतीक्षा करें। AI आपकी सामग्री तैयार कर रहा है..."
                 : "Please wait. AI is preparing your teaching material..."}
@@ -469,17 +470,17 @@ export default function AIAssistantPage() {
       rehypePlugins={[rehypeKatex]}
       components={{
         h1: ({ children }) => (
-          <h1 className="text-2xl font-bold text-[#213885] mt-7 mb-4">
+          <h1 className="text-2xl font-bold text-[#262671] mt-7 mb-4">
             {children}
           </h1>
         ),
         h2: ({ children }) => (
-          <h2 className="text-xl font-bold text-[#213885] mt-6 mb-3">
+          <h2 className="text-xl font-bold text-[#262671] mt-6 mb-3">
             {children}
           </h2>
         ),
         h3: ({ children }) => (
-          <h3 className="text-lg font-semibold text-[#5F3475] mt-5 mb-2">
+          <h3 className="text-lg font-semibold text-[#0A7FA6] mt-5 mb-2">
             {children}
           </h3>
         ),
@@ -509,32 +510,32 @@ export default function AIAssistantPage() {
           </li>
         ),
         table: ({ children }) => (
-          <div className="overflow-x-auto my-5 rounded-lg border border-[#D5CDE0]">
+          <div className="overflow-x-auto my-5 rounded-lg border border-[#B9DCE3]">
             <table className="w-full text-sm border-collapse">
               {children}
             </table>
           </div>
         ),
         th: ({ children }) => (
-          <th className="bg-[#F3EDF5] text-[#213885] font-bold text-left p-3 border border-[#D5CDE0]">
+          <th className="bg-[#EAF4F6] text-[#262671] font-bold text-left p-3 border border-[#B9DCE3]">
             {children}
           </th>
         ),
         td: ({ children }) => (
-          <td className="p-3 border border-[#D5CDE0] align-top leading-6">
+          <td className="p-3 border border-[#B9DCE3] align-top leading-6">
             {children}
           </td>
         ),
         blockquote: ({ children }) => (
-          <blockquote className="border-l-4 border-[#893172] pl-4 py-1 my-4 bg-[#F7F5FA]">
+          <blockquote className="border-l-4 border-[#262671] pl-4 py-1 my-4 bg-[#F4FAFB]">
             {children}
           </blockquote>
         ),
         hr: () => (
-          <hr className="my-6 border-[#E4DFE8]" />
+          <hr className="my-6 border-[#D3E6EA]" />
         ),
         code: ({ children }) => (
-          <code className="bg-[#F3EDF5] text-[#893172] px-1.5 py-0.5 rounded text-sm">
+          <code className="bg-[#EAF4F6] text-[#0A7FA6] px-1.5 py-0.5 rounded text-sm">
             {children}
           </code>
         ),
@@ -625,22 +626,18 @@ function DashboardShell({
   }
 
   return (
-    <main className="font-sans min-h-screen bg-[#F7F5FA] text-[#081849]">
+    <main className="font-sans min-h-screen bg-[#F4FAFB] text-[#081849]">
       <div className="flex min-h-screen">
         {/* SIDEBAR */}
-        <aside className="hidden lg:flex w-64 bg-white border-r border-[#E4DFE8] flex-col fixed inset-y-0 left-0 z-20">
-          <div className="px-6 py-6 border-b border-[#E4DFE8]">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
-                TG
-              </div>
-              <div>
-                <p className="font-bold text-lg text-[#081849]">Teacher Growth</p>
-                <p className="text-xs text-[#5B5876]">
-                  {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
-                </p>
-              </div>
-            </div>
+        <aside className="hidden lg:flex w-64 bg-white border-r border-[#D3E6EA] flex-col fixed inset-y-0 left-0 z-20">
+          <div className="px-6 py-5 border-b border-[#D3E6EA]">
+            <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
+            <p className="font-bold text-base text-[#081849] mt-3">
+              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+            </p>
+            <p className="text-xs text-[#51607F]">
+              {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
+            </p>
           </div>
 
           <div className="px-3 py-5 flex-1 overflow-y-auto">
@@ -660,20 +657,20 @@ function DashboardShell({
                     onClick={() => item.path && router.push(item.path)}
                     className={`w-full text-left flex items-center gap-2 px-2.5 py-3 rounded-xl text-[13px] text-[#081849] transition-colors ${
                       isActive
-                        ? "bg-[#ECDFD2] border-l-4 border-[#213885] font-semibold"
+                        ? "bg-[#CFF1F5] border-l-4 border-[#262671] font-semibold"
                         : item.path
-                          ? "hover:bg-[#ECDFD2]"
+                          ? "hover:bg-[#CFF1F5]"
                           : "cursor-default"
                     }`}
                   >
                     <Icon
                       name={item.icon}
-                      className="w-5 h-5 shrink-0 text-[#5F3475]"
+                      className="w-5 h-5 shrink-0 text-[#0A7FA6]"
                     />
                     <span className="flex-1">{hi ? item.hi : item.en}</span>
 
                     {!item.path && (
-                      <span className="text-[10px] font-semibold rounded-full bg-[#F3EDF5] text-[#5F3475] px-1.5 py-0.5">
+                      <span className="text-[10px] font-semibold rounded-full bg-[#EAF4F6] text-[#0A7FA6] px-1.5 py-0.5">
                         {hi ? "जल्द" : "Soon"}
                       </span>
                     )}
@@ -684,9 +681,9 @@ function DashboardShell({
           </div>
 
           {name && (
-            <div className="p-4 border-t border-[#E4DFE8]">
-              <div className="flex items-center gap-3 rounded-xl border border-[#E4DFE8] bg-[#F7F5FA] p-3">
-                <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center font-bold">
+            <div className="p-4 border-t border-[#D3E6EA]">
+              <div className="flex items-center gap-3 rounded-xl border border-[#D3E6EA] bg-[#F4FAFB] p-3">
+                <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-[#262671] to-[#25A4B5] text-white flex items-center justify-center font-bold">
                   {name.charAt(0).toUpperCase()}
                 </div>
 
@@ -694,7 +691,7 @@ function DashboardShell({
                   <p className="text-sm font-semibold truncate text-[#081849]" title={name}>
                     {name}
                   </p>
-                  <p className="text-xs text-[#5B5876]">
+                  <p className="text-xs text-[#51607F]">
                     {hi ? "शिक्षक खाता" : "Teacher account"}
                   </p>
                 </div>
@@ -704,7 +701,7 @@ function DashboardShell({
                   onClick={handleLogout}
                   title={hi ? "लॉगआउट" : "Logout"}
                   aria-label={hi ? "लॉगआउट" : "Logout"}
-                  className="shrink-0 rounded-lg p-2 text-[#5F3475] hover:bg-[#ECDFD2] transition-colors"
+                  className="shrink-0 rounded-lg p-2 text-[#0A7FA6] hover:bg-[#CFF1F5] transition-colors"
                 >
                   <Icon name="logout" />
                 </button>
@@ -715,23 +712,21 @@ function DashboardShell({
 
         {/* MAIN CONTENT */}
         <div className="flex-1 lg:ml-64 min-w-0">
-          <header className="bg-white border-b border-[#E4DFE8] sticky top-0 z-10">
+          <header className="bg-white border-b border-[#D3E6EA] sticky top-0 z-10">
             <div className="px-5 md:px-8 py-4 flex justify-between items-center gap-3">
               <div>
-                <p className="text-xs text-[#5B5876] lg:hidden">
-                  TEACHER GROWTH HUB
-                </p>
+                <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-7 w-auto lg:hidden" />
                 <h2 className="font-semibold text-lg text-[#081849]">{title}</h2>
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="hidden md:flex items-center gap-3 rounded-xl bg-[#ECDFD2]/60 border border-[#ECDFD2] px-3 py-2">
-                  <Icon name="sparkles" className="w-5 h-5 shrink-0 text-[#893172]" />
+                <div className="hidden md:flex items-center gap-3 rounded-xl bg-[#CFF1F5]/60 border border-[#CFF1F5] px-3 py-2">
+                  <Icon name="sparkles" className="w-5 h-5 shrink-0 text-[#0A7FA6]" />
                   <div>
                     <p className="text-xs font-semibold text-[#081849]">
                       {hi ? "सीखते रहें!" : "Keep Growing!"}
                     </p>
-                    <p className="text-xs text-[#5B5876]">
+                    <p className="text-xs text-[#51607F]">
                       {hi
                         ? "हर दिन एक नया शिक्षण विचार खोजें।"
                         : "Discover one new teaching idea every day."}
@@ -742,7 +737,7 @@ function DashboardShell({
                 <button
                   type="button"
                   onClick={onToggleLanguage}
-                  className="border border-[#D5CDE0] rounded-lg px-3 py-2 text-sm bg-[#ECDFD2] text-[#081849] hover:bg-[#E4D3C4]"
+                  className="border border-[#B9DCE3] rounded-lg px-3 py-2 text-sm bg-[#CFF1F5] text-[#081849] hover:bg-[#A8E6EE]"
                 >
                   {hi ? "English" : "हिन्दी"}
                 </button>
@@ -751,7 +746,7 @@ function DashboardShell({
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="lg:hidden text-sm text-[#081849] hover:bg-[#ECDFD2] rounded-lg px-3 py-2"
+                    className="lg:hidden text-sm text-[#081849] hover:bg-[#CFF1F5] rounded-lg px-3 py-2"
                   >
                     {hi ? "लॉगआउट" : "Logout"}
                   </button>
@@ -768,9 +763,9 @@ function DashboardShell({
                     key={item.en}
                     type="button"
                     onClick={() => router.push(item.path!)}
-                    className={`shrink-0 rounded-lg px-3 py-2 text-sm text-[#081849] border border-[#E4DFE8] ${
+                    className={`shrink-0 rounded-lg px-3 py-2 text-sm text-[#081849] border border-[#D3E6EA] ${
                       item.path === activePath
-                        ? "bg-[#ECDFD2] font-semibold"
+                        ? "bg-[#CFF1F5] font-semibold"
                         : "bg-white"
                     }`}
                   >
@@ -803,7 +798,7 @@ type BannerProps = {
 
 function PageBanner({ eyebrow, title, text }: BannerProps) {
   return (
-    <section className="rounded-2xl p-7 md:p-10 bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172] shadow-sm relative overflow-hidden text-white">
+    <section className="rounded-2xl p-7 md:p-10 bg-gradient-to-r from-[#262671] via-[#0A7FA6] to-[#25A4B5] shadow-sm relative overflow-hidden text-white">
       <div className="relative z-10 max-w-2xl">
         <p className="text-white/80 text-sm font-semibold mb-3">{eyebrow}</p>
         <h1 className="text-3xl md:text-4xl font-bold mb-3 text-white">

@@ -4,6 +4,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
+import Image from "next/image";
 
 type Mode = "login" | "signup";
 
@@ -103,27 +104,22 @@ export default function LoginPage() {
   }
 
   const inputClass =
-    "w-full border border-[#E4DFE8] rounded-xl p-3.5 bg-white text-[#081849] placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#213885]";
+    "w-full border border-[#D3E6EA] rounded-xl p-3.5 bg-white text-[#081849] placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#262671]";
 
   return (
-    <main className="font-sans min-h-screen grid lg:grid-cols-2 bg-[#F7F5FA] text-[#081849]">
+    <main className="font-sans min-h-screen grid lg:grid-cols-2 bg-[#F4FAFB] text-[#081849]">
       {/* Brand panel, shown on larger screens */}
-      <section className="hidden lg:flex flex-col justify-between p-12 xl:p-16 bg-gradient-to-br from-[#213885] via-[#5F3475] to-[#893172] text-white relative overflow-hidden">
+      <section className="hidden lg:flex flex-col justify-between p-12 xl:p-16 bg-gradient-to-br from-[#262671] via-[#0A7FA6] to-[#25A4B5] text-white relative overflow-hidden">
         <div className="absolute -right-24 -top-24 w-96 h-96 rounded-full border border-white/15" />
         <div className="absolute -left-20 -bottom-28 w-80 h-80 rounded-full bg-white/5" />
 
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
-            TG
+        <div className="relative">
+          <div className="inline-flex rounded-xl bg-white px-4 py-3 shadow-sm">
+            <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
           </div>
-          <div>
-            <h1 className="text-lg font-bold text-[#081849]">
-              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
-            </h1>
-            <p className="text-xs text-[#5B5876]">
-              {hi ? "सीखें • लागू करें • आगे बढ़ें" : "Learn • Apply • Grow"}
-            </p>
-          </div>
+          <p className="text-sm font-semibold text-white mt-4">
+            {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+          </p>
         </div>
 
         <div className="relative max-w-md">
@@ -154,22 +150,18 @@ export default function LoginPage() {
 
       {/* Form panel */}
       <section className="flex items-center justify-center p-5 sm:p-8">
-        <div className="w-full max-w-md bg-white border border-[#E4DFE8] rounded-2xl shadow-sm p-7 md:p-9">
+        <div className="w-full max-w-md bg-white border border-[#D3E6EA] rounded-2xl shadow-sm p-7 md:p-9">
         {/* Brand and language */}
         <div className="flex justify-between items-center mb-8">
 
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
-              TG
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-[#081849]">
-                {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
-              </h1>
-              <p className="text-xs text-[#5B5876]">
-                {hi ? "सीखें • लागू करें • आगे बढ़ें" : "Learn • Apply • Grow"}
-              </p>
-            </div>
+          <div>
+            <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
+            <h1 className="text-lg font-bold text-[#081849] mt-3">
+              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+            </h1>
+            <p className="text-xs text-[#51607F]">
+              {hi ? "सीखें • लागू करें • आगे बढ़ें" : "Learn • Apply • Grow"}
+            </p>
           </div>
 
           <button
@@ -179,7 +171,7 @@ export default function LoginPage() {
         localStorage.setItem("language", next);
         setLanguage(next);
       }}
-            className="text-sm border border-[#D5CDE0] rounded-lg px-3 py-2 text-[#081849] bg-[#ECDFD2] hover:bg-[#E4D3C4]"
+            className="text-sm border border-[#B9DCE3] rounded-lg px-3 py-2 text-[#081849] bg-[#CFF1F5] hover:bg-[#A8E6EE]"
           >
             {hi ? "English" : "हिन्दी"}
           </button>
@@ -193,7 +185,7 @@ export default function LoginPage() {
               : hi ? "अपना खाता बनाएँ" : "Create Your Account"}
           </h2>
 
-          <p className="text-sm text-[#5B5876]">
+          <p className="text-sm text-[#51607F]">
             {mode === "login"
               ? hi
                 ? "अपने शिक्षक खाते में लॉगिन करें।"
@@ -275,7 +267,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#893172] border border-[#893172] text-white hover:bg-[#5F3475] rounded-lg p-3.5 text-sm font-medium disabled:opacity-50 transition"
+            className="w-full bg-[#262671] border border-[#262671] text-white hover:bg-[#181850] rounded-lg p-3.5 text-sm font-medium disabled:opacity-50 transition"
           >
             {loading
               ? hi
@@ -289,13 +281,13 @@ export default function LoginPage() {
 
         {/* Message */}
         {message && (
-          <div className="mt-5 p-4 rounded-xl bg-[#ECDFD2] border border-[#893172] text-[#5B5876] text-sm break-words">
+          <div className="mt-5 p-4 rounded-xl bg-[#CFF1F5] border border-[#262671] text-[#51607F] text-sm break-words">
             {message}
           </div>
         )}
 
         {/* Switch mode */}
-        <div className="mt-7 text-center text-sm text-[#5B5876]">
+        <div className="mt-7 text-center text-sm text-[#51607F]">
           {mode === "login" ? (
             <>
               {hi ? "नए शिक्षक हैं?" : "New teacher?"}{" "}
@@ -305,7 +297,7 @@ export default function LoginPage() {
                   setMode("signup");
                   setMessage("");
                 }}
-                className="font-bold text-[#081849] underline decoration-[#893172] decoration-2 underline-offset-4"
+                className="font-bold text-[#081849] underline decoration-[#262671] decoration-2 underline-offset-4"
               >
                 {hi ? "पंजीकरण करें" : "Register"}
               </button>
@@ -319,7 +311,7 @@ export default function LoginPage() {
                   setMode("login");
                   setMessage("");
                 }}
-                className="font-bold text-[#081849] underline decoration-[#893172] decoration-2 underline-offset-4"
+                className="font-bold text-[#081849] underline decoration-[#262671] decoration-2 underline-offset-4"
               >
                 {hi ? "लॉगिन करें" : "Login"}
               </button>

@@ -5,6 +5,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import Image from "next/image";
 
 const courses = [
   {
@@ -139,14 +140,14 @@ export default function LearnPage() {
         }}
         role="link"
         tabIndex={0}
-        className="min-w-[235px] max-w-[235px] sm:min-w-[260px] sm:max-w-[260px] bg-white border border-[#E4DFE8] rounded-xl overflow-hidden cursor-pointer hover:shadow-md transition focus:outline-none focus:ring-2 focus:ring-[#213885]"
+        className="min-w-[235px] max-w-[235px] sm:min-w-[260px] sm:max-w-[260px] bg-white border border-[#D3E6EA] rounded-xl overflow-hidden cursor-pointer hover:shadow-md transition focus:outline-none focus:ring-2 focus:ring-[#262671]"
       >
-        <div className="h-28 bg-gradient-to-br from-[#ECDFD2] to-[#F3EDF5] text-[#5F3475] flex items-center justify-center">
+        <div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
           <Icon name="book" className="w-10 h-10" />
         </div>
 
         <div className="p-5">
-          <span className="text-xs font-semibold text-[#081849] bg-[#ECDFD2] border border-[#E4DFE8] px-2 py-1 rounded">
+          <span className="text-xs font-semibold text-[#081849] bg-[#CFF1F5] border border-[#D3E6EA] px-2 py-1 rounded">
             {hi ? course.hindiCategory : course.category}
           </span>
 
@@ -154,15 +155,15 @@ export default function LearnPage() {
             {hi ? course.hindi : course.title}
           </h3>
 
-          <p className="text-xs text-[#5B5876] leading-5 mt-2 min-h-10">
+          <p className="text-xs text-[#51607F] leading-5 mt-2 min-h-10">
             {hi ? course.hindiDescription : course.description}
           </p>
 
-          <p className="text-xs text-[#5B5876] mt-3">
+          <p className="text-xs text-[#51607F] mt-3">
             {course.level} · {course.duration} · {course.tag}
           </p>
 
-          <span className="block text-xs font-semibold text-[#213885] mt-3">
+          <span className="block text-xs font-semibold text-[#262671] mt-3">
             {hi ? "पाठ्यक्रम देखें" : "Explore Course"} →
           </span>
         </div>
@@ -195,7 +196,7 @@ export default function LearnPage() {
             <h2 className="text-xl font-bold text-[#081849]">
               {hi ? "वीडियो पाठ" : "Video Lessons"}
             </h2>
-            <p className="text-sm text-[#5B5876] mt-1">
+            <p className="text-sm text-[#51607F] mt-1">
               {hi
                 ? "प्लेयर की प्लेलिस्ट से कोई भी वीडियो चुनें।"
                 : "Pick any video from the playlist in the player."}
@@ -206,13 +207,13 @@ export default function LearnPage() {
             href="https://www.youtube.com/@FoundationTraining-JigyasaAI"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-semibold text-[#213885]"
+            className="text-sm font-semibold text-[#262671]"
           >
             {hi ? "YouTube पर चैनल देखें" : "View channel on YouTube"} →
           </a>
         </div>
 
-        <div className="max-w-3xl bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-3">
+        <div className="max-w-3xl bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-3">
           <iframe
             src="https://www.youtube.com/embed/videoseries?list=UUTzOLK5-WFysjx0Mu8X_W8g"
             title="Foundation Training videos"
@@ -232,7 +233,7 @@ export default function LearnPage() {
           <h2 className="text-xl font-bold text-[#081849]">
             {hi ? "सीखने के विषय" : "Explore Learning Areas"}
           </h2>
-          <p className="text-sm text-[#5B5876] mt-1">
+          <p className="text-sm text-[#51607F] mt-1">
             {hi
               ? "अपनी ज़रूरत के अनुसार विषय चुनें।"
               : "Explore different areas of professional learning."}
@@ -288,13 +289,13 @@ export default function LearnPage() {
                       : item.en
                   )
                 }
-                className="text-left bg-white border border-[#E4DFE8] rounded-xl p-5 hover:border-[#213885] hover:shadow-sm transition"
+                className="text-left bg-white border border-[#D3E6EA] rounded-xl p-5 hover:border-[#262671] hover:shadow-sm transition"
               >
-                <div className="w-10 h-1 rounded-full mb-4 bg-[#5F3475]" />
+                <div className="w-10 h-1 rounded-full mb-4 bg-[#0A7FA6]" />
                 <h3 className="font-semibold text-[#081849] mb-2">
                   {hi ? item.hi : item.en}
                 </h3>
-                <p className="text-xs text-[#5B5876] leading-relaxed">
+                <p className="text-xs text-[#51607F] leading-relaxed">
                   {hi ? item.hindiDesc : item.desc}
                 </p>
               </button>
@@ -315,7 +316,7 @@ export default function LearnPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={hi ? "पाठ्यक्रम या विषय खोजें..." : "Search courses or topics..."}
-          className="w-full bg-white border border-[#E4DFE8] rounded-xl shadow-sm px-4 py-3 text-sm text-[#081849] outline-none focus:border-[#213885]"
+          className="w-full bg-white border border-[#D3E6EA] rounded-xl shadow-sm px-4 py-3 text-sm text-[#081849] outline-none focus:border-[#262671]"
         />
 
         <div className="flex flex-wrap gap-2 mt-4">
@@ -325,8 +326,8 @@ export default function LearnPage() {
               onClick={() => setCategory(item)}
               className={`px-4 py-2 rounded-lg text-sm border transition ${
                 category === item
-                  ? "bg-[#213885] border-[#213885] text-white"
-                  : "bg-white border-[#E4DFE8] text-[#081849] hover:border-[#213885]"
+                  ? "bg-[#262671] border-[#262671] text-white"
+                  : "bg-white border-[#D3E6EA] text-[#081849] hover:border-[#262671]"
               }`}
             >
               {item === "All"
@@ -353,19 +354,19 @@ export default function LearnPage() {
             <h2 className="text-xl font-bold text-[#081849]">
               {hi ? "आपके लिए उपलब्ध पाठ्यक्रम" : "Explore Courses"}
             </h2>
-            <p className="text-sm text-[#5B5876] mt-1">
+            <p className="text-sm text-[#51607F] mt-1">
               {hi
                 ? "अपनी पसंद के अनुसार कुछ नया सीखें।"
                 : "Discover something useful for your classroom."}
             </p>
           </div>
-          <span className="text-xs text-[#5B5876]">
+          <span className="text-xs text-[#51607F]">
             {filteredCourses.length} {hi ? "पाठ्यक्रम" : "courses"}
           </span>
         </div>
 
         {filteredCourses.length === 0 ? (
-          <div className="bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-8 text-center">
+          <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-8 text-center">
             {hi ? "कोई पाठ्यक्रम नहीं मिला।" : "No courses found."}
           </div>
         ) : (
@@ -465,25 +466,20 @@ function DashboardShell({
   }
 
   return (
-    <main className="font-sans min-h-screen bg-[#F7F5FA] text-[#081849]">
+    <main className="font-sans min-h-screen bg-[#F4FAFB] text-[#081849]">
       <div className="flex min-h-screen">
 
         {/* SIDEBAR */}
 
-        <aside className="hidden lg:flex w-64 bg-white border-r border-[#E4DFE8] flex-col fixed inset-y-0 left-0 z-20">
-          <div className="px-6 py-6 border-b border-[#E4DFE8]">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
-                TG
-              </div>
-
-              <div>
-                <p className="font-bold text-lg text-[#081849]">Teacher Growth</p>
-                <p className="text-xs text-[#5B5876]">
-                  {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
-                </p>
-              </div>
-            </div>
+        <aside className="hidden lg:flex w-64 bg-white border-r border-[#D3E6EA] flex-col fixed inset-y-0 left-0 z-20">
+          <div className="px-6 py-5 border-b border-[#D3E6EA]">
+            <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
+            <p className="font-bold text-base text-[#081849] mt-3">
+              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+            </p>
+            <p className="text-xs text-[#51607F]">
+              {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
+            </p>
           </div>
 
           <div className="px-3 py-5 flex-1 overflow-y-auto">
@@ -503,16 +499,16 @@ function DashboardShell({
                     onClick={() => item.path && router.push(item.path)}
                     className={`w-full text-left flex items-center gap-2 px-2.5 py-3 rounded-xl text-[13px] text-[#081849] transition-colors ${
                       isActive
-                        ? "bg-[#ECDFD2] border-l-4 border-[#213885] font-semibold"
+                        ? "bg-[#CFF1F5] border-l-4 border-[#262671] font-semibold"
                         : item.path
-                          ? "hover:bg-[#ECDFD2]"
+                          ? "hover:bg-[#CFF1F5]"
                           : "cursor-default"
                     }`}
                   >
-                    <Icon name={item.icon} className="w-5 h-5 shrink-0 text-[#5F3475]" />
+                    <Icon name={item.icon} className="w-5 h-5 shrink-0 text-[#0A7FA6]" />
                     <span className="flex-1">{hi ? item.hi : item.en}</span>
                     {!item.path && (
-                      <span className="text-[10px] font-semibold rounded-full bg-[#F3EDF5] text-[#5F3475] px-1.5 py-0.5">
+                      <span className="text-[10px] font-semibold rounded-full bg-[#EAF4F6] text-[#0A7FA6] px-1.5 py-0.5">
                         {hi ? "जल्द" : "Soon"}
                       </span>
                     )}
@@ -523,9 +519,9 @@ function DashboardShell({
           </div>
 
           {name && (
-            <div className="p-4 border-t border-[#E4DFE8]">
-              <div className="flex items-center gap-3 rounded-xl border border-[#E4DFE8] bg-[#F7F5FA] p-3">
-                <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center font-bold">
+            <div className="p-4 border-t border-[#D3E6EA]">
+              <div className="flex items-center gap-3 rounded-xl border border-[#D3E6EA] bg-[#F4FAFB] p-3">
+                <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-[#262671] to-[#25A4B5] text-white flex items-center justify-center font-bold">
                   {name.charAt(0).toUpperCase()}
                 </div>
 
@@ -533,7 +529,7 @@ function DashboardShell({
                   <p className="text-sm font-semibold truncate text-[#081849]" title={name}>
                     {name}
                   </p>
-                  <p className="text-xs text-[#5B5876]">
+                  <p className="text-xs text-[#51607F]">
                     {hi ? "शिक्षक खाता" : "Teacher account"}
                   </p>
                 </div>
@@ -543,7 +539,7 @@ function DashboardShell({
                   onClick={handleLogout}
                   title={hi ? "लॉगआउट" : "Logout"}
                   aria-label={hi ? "लॉगआउट" : "Logout"}
-                  className="shrink-0 rounded-lg p-2 text-[#5F3475] hover:bg-[#ECDFD2] transition-colors"
+                  className="shrink-0 rounded-lg p-2 text-[#0A7FA6] hover:bg-[#CFF1F5] transition-colors"
                 >
                   <Icon name="logout" />
                 </button>
@@ -555,21 +551,21 @@ function DashboardShell({
         {/* MAIN CONTENT */}
 
         <div className="flex-1 lg:ml-64 min-w-0">
-          <header className="bg-white border-b border-[#E4DFE8] sticky top-0 z-10">
+          <header className="bg-white border-b border-[#D3E6EA] sticky top-0 z-10">
             <div className="px-5 md:px-8 py-4 flex justify-between items-center gap-3">
               <div>
-                <p className="text-xs text-[#5B5876] lg:hidden">TEACHER GROWTH HUB</p>
+                <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-7 w-auto lg:hidden" />
                 <h2 className="font-semibold text-lg text-[#081849]">{title}</h2>
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="hidden md:flex items-center gap-3 rounded-xl bg-[#ECDFD2]/60 border border-[#ECDFD2] px-3 py-2">
-                  <Icon name="sparkles" className="w-5 h-5 shrink-0 text-[#893172]" />
+                <div className="hidden md:flex items-center gap-3 rounded-xl bg-[#CFF1F5]/60 border border-[#CFF1F5] px-3 py-2">
+                  <Icon name="sparkles" className="w-5 h-5 shrink-0 text-[#0A7FA6]" />
                   <div>
                     <p className="text-xs font-semibold text-[#081849]">
                       {hi ? "सीखते रहें!" : "Keep Growing!"}
                     </p>
-                    <p className="text-xs text-[#5B5876]">
+                    <p className="text-xs text-[#51607F]">
                       {hi
                         ? "हर दिन एक नया शिक्षण विचार खोजें।"
                         : "Discover one new teaching idea every day."}
@@ -581,7 +577,7 @@ function DashboardShell({
                   <button
                     type="button"
                     onClick={onToggleLanguage}
-                    className="border border-[#D5CDE0] rounded-lg px-3 py-2 text-sm bg-[#ECDFD2] text-[#081849] hover:bg-[#E4D3C4]"
+                    className="border border-[#B9DCE3] rounded-lg px-3 py-2 text-sm bg-[#CFF1F5] text-[#081849] hover:bg-[#A8E6EE]"
                   >
                     {hi ? "English" : "हिन्दी"}
                   </button>
@@ -592,7 +588,7 @@ function DashboardShell({
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="lg:hidden text-sm text-[#081849] hover:bg-[#ECDFD2] rounded-lg px-3 py-2"
+                    className="lg:hidden text-sm text-[#081849] hover:bg-[#CFF1F5] rounded-lg px-3 py-2"
                   >
                     {hi ? "लॉगआउट" : "Logout"}
                   </button>
@@ -609,8 +605,8 @@ function DashboardShell({
                     key={item.en}
                     type="button"
                     onClick={() => router.push(item.path!)}
-                    className={`shrink-0 rounded-lg px-3 py-2 text-sm text-[#081849] border border-[#E4DFE8] ${
-                      item.path === activePath ? "bg-[#ECDFD2] font-semibold" : "bg-white"
+                    className={`shrink-0 rounded-lg px-3 py-2 text-sm text-[#081849] border border-[#D3E6EA] ${
+                      item.path === activePath ? "bg-[#CFF1F5] font-semibold" : "bg-white"
                     }`}
                   >
                     {hi ? item.hi : item.en}
@@ -643,7 +639,7 @@ type BannerProps = {
 
 function PageBanner({ eyebrow, title, text, meta }: BannerProps) {
   return (
-    <section className="rounded-2xl p-7 md:p-10 bg-gradient-to-r from-[#213885] via-[#5F3475] to-[#893172] shadow-sm relative overflow-hidden text-white">
+    <section className="rounded-2xl p-7 md:p-10 bg-gradient-to-r from-[#262671] via-[#0A7FA6] to-[#25A4B5] shadow-sm relative overflow-hidden text-white">
       <div className="relative z-10 max-w-2xl">
         <p className="text-white/80 text-sm font-semibold mb-3">{eyebrow}</p>
 
