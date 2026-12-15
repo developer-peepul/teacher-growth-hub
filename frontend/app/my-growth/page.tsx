@@ -481,7 +481,7 @@ export default function MyGrowthPage() {
 const navItems = [
   { icon: "home" as const, en: "Home", hi: "होम", path: "/" },
   { icon: "book" as const, en: "Learn", hi: "सीखें", path: "/learn" },
-  { icon: "sparkles" as const, en: "AI Teaching Assistant", hi: "AI शिक्षण सहायक", path: null },
+  { icon: "sparkles" as const, en: "AI Teaching Assistant", hi: "AI शिक्षण सहायक", path: "/ai-assistant"  },
   { icon: "video" as const, en: "Teacher Shorts", hi: "शिक्षक शॉर्ट्स", path: null },
   { icon: "users" as const, en: "Teacher Community", hi: "शिक्षक समुदाय", path: null },
   { icon: "bulb" as const, en: "Innovation Lab", hi: "इनोवेशन लैब", path: null },
