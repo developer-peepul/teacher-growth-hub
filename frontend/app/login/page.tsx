@@ -112,9 +112,19 @@ export default function LoginPage() {
         <div className="absolute -right-24 -top-24 w-96 h-96 rounded-full border border-white/15" />
         <div className="absolute -left-20 -bottom-28 w-80 h-80 rounded-full bg-white/5" />
 
-        <p className="relative font-bold text-lg text-white">
-          {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
-        </p>
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
+            TG
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-[#081849]">
+              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+            </h1>
+            <p className="text-xs text-[#5B5876]">
+              {hi ? "सीखें • लागू करें • आगे बढ़ें" : "Learn • Apply • Grow"}
+            </p>
+          </div>
+        </div>
 
         <div className="relative max-w-md">
           <h2 className="text-4xl font-bold leading-tight text-white mb-4">
@@ -149,8 +159,9 @@ export default function LoginPage() {
         <div className="flex justify-between items-center mb-8">
 
           <div className="flex items-center gap-3">
-            <img src="/brain-logo.svg" alt="Teacher Growth Hub" className="w-12 h-12 rounded-xl" />
-
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
+              TG
+            </div>
             <div>
               <h1 className="text-lg font-bold text-[#081849]">
                 {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}

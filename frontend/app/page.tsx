@@ -479,7 +479,7 @@ function DashboardShell({
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
                 {/* TG */}
-                <Icon name="brain" className="w-10 h-10" />
+                
               </div>
 
               <div>
@@ -688,7 +688,6 @@ const iconPaths = {
   monitor: "M3 4h18v12H3zM8 20h8M12 16v4",
   play: "M8 5l11 7-11 7z",
   logout: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
-  brain: "M12 18V5 M15.5 8.5a3.5 3.5 0 00-7 0 3 3 0 00-2 5.5A3.5 3.5 0 009 20h3m0-2v2m0-14a3.5 3.5 0 017 0 3 3 0 012 5.5A3.5 3.5 0 0115 20h-3",
 };
 
 function Icon({ name, className = "w-5 h-5" }: { name: keyof typeof iconPaths; className?: string }) {
