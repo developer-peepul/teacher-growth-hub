@@ -478,7 +478,8 @@ function DashboardShell({
           <div className="px-6 py-6 border-b border-[#E4DFE8]">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
-                TG
+                {/* TG */}
+                <Icon name="brain" className="w-10 h-10" />
               </div>
 
               <div>

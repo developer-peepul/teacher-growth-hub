@@ -695,8 +695,6 @@ function CourseContent() {
       lessons: "Course Lessons",
       lesson: "LESSON",
       of: "OF",
-      video: "Video lesson",
-      videoMessage: "Video content will be added here.",
       points: "Key Learning Points",
       application: "Classroom Application",
       placeholder: "Write your ideas or classroom experience here...",
@@ -721,8 +719,6 @@ function CourseContent() {
       lessons: "पाठ सूची",
       lesson: "पाठ",
       of: "में से",
-      video: "वीडियो पाठ",
-      videoMessage: "वीडियो सामग्री यहाँ जोड़ी जाएगी।",
       points: "सीखने के मुख्य बिंदु",
       application: "कक्षा में उपयोग",
       placeholder: "अपने विचार या कक्षा का अनुभव यहाँ लिखें...",
@@ -932,17 +928,14 @@ function CourseContent() {
             {lesson.title}
           </h2>
 
-          <div className="bg-[#F7F5FA] border border-[#E4DFE8] rounded-xl aspect-video flex flex-col items-center justify-center text-center p-6 mb-7">
-            <div className="w-14 h-14 rounded-full bg-[#ECDFD2] flex items-center justify-center text-[#5F3475] mb-3">
-                <Icon name="play" />
-              </div>
-
-            <h3 className="font-semibold">{t.video}</h3>
-
-            <p className="text-sm text-[#5B5876] mt-2">
-              {t.videoMessage}
-            </p>
-          </div>
+          <iframe
+            src="https://www.youtube.com/embed/videoseries?list=UUTzOLK5-WFysjx0Mu8X_W8g"
+            title={lesson.title}
+            className="w-full aspect-video rounded-xl border border-[#E4DFE8] mb-7"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
 
           <h3 className="text-lg font-bold mb-4">
             {t.points}
@@ -1132,7 +1125,7 @@ function DashboardShell({
           <div className="px-6 py-6 border-b border-[#E4DFE8]">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
-                TG
+                <img src="/shared-brain-logo.png" alt="Logo" className="w-8 h-8" />
               </div>
 
               <div>

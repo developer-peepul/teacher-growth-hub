@@ -149,9 +149,7 @@ export default function LoginPage() {
         <div className="flex justify-between items-center mb-8">
 
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center font-bold">
-              TG
-            </div>
+            <img src="/brain-logo.svg" alt="Teacher Growth Hub" className="w-12 h-12 rounded-xl" />
 
             <div>
               <h1 className="text-lg font-bold text-[#081849]">

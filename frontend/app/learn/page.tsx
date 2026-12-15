@@ -187,6 +187,44 @@ export default function LearnPage() {
         }
       />
 
+      {/* VIDEOS: all uploads from the Foundation Training channel */}
+
+      <section className="mt-9">
+        <div className="flex flex-wrap justify-between items-end gap-3 mb-5">
+          <div>
+            <h2 className="text-xl font-bold text-[#081849]">
+              {hi ? "वीडियो पाठ" : "Video Lessons"}
+            </h2>
+            <p className="text-sm text-[#5B5876] mt-1">
+              {hi
+                ? "प्लेयर की प्लेलिस्ट से कोई भी वीडियो चुनें।"
+                : "Pick any video from the playlist in the player."}
+            </p>
+          </div>
+
+          <a
+            href="https://www.youtube.com/@FoundationTraining-JigyasaAI"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-semibold text-[#213885]"
+          >
+            {hi ? "YouTube पर चैनल देखें" : "View channel on YouTube"} →
+          </a>
+        </div>
+
+        <div className="max-w-3xl bg-white border border-[#E4DFE8] rounded-xl shadow-sm p-3">
+          <iframe
+            src="https://www.youtube.com/embed/videoseries?list=UUTzOLK5-WFysjx0Mu8X_W8g"
+            title="Foundation Training videos"
+            className="w-full aspect-video rounded-lg"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        </div>
+      </section>
+
       {/* LEARNING CATEGORIES - PRESERVED */}
 
       <section className="mt-9 mb-9">
@@ -436,7 +474,8 @@ function DashboardShell({
           <div className="px-6 py-6 border-b border-[#E4DFE8]">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
-                TG
+                {/* TG */}
+                <img src="/logo.png" alt="Logo" className="w-8 h-8" />
               </div>
 
               <div>

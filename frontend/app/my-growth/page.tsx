@@ -554,8 +554,11 @@ function DashboardShell({
         <aside className="hidden lg:flex w-64 bg-white border-r border-[#E4DFE8] flex-col fixed inset-y-0 left-0 z-20">
           <div className="px-6 py-6 border-b border-[#E4DFE8]">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
+              {/* <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
                 TG
+              </div> */}
+              <div className="w-11 h-11 rounded-full bg-[#F3EDF5] flex items-center justify-center">
+                <Icon name="sparkles" className="w-6 h-6 text-[#893172]" />
               </div>
 
               <div>

@@ -697,7 +697,19 @@ function DashboardShell({
           <div className="px-6 py-6 border-b border-[#E4DFE8]">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#213885] to-[#893172] text-white flex items-center justify-center text-base font-bold">
-                TG
+                {/* <img src="/brain-logo.png" alt="Website Logo" className="w-full h-full object-cover" /> */}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="w-6 h-6"
+                >
+                  <path d="M12 2C10.343 2 9 3.343 9 5c0 1.657 1.343 3 3 3s3-1.343 3-3c0-1.657-1.343-3-3-3zM12 8c-4.418 0-8 3.582-8 8s3.582 8 8 8s8-3.582 8-8S16.418 8 12 8zM12 22c-1.657 0-3-1.343-3-3h6c0 1.657-1.343 3-3 3zM4.222 4.222l1.414 1.414C6.343 5.343 5 6.686 5 8.5S6.343 11.657 8.5 11.657c1.814 0 3.157-1.343 3.864-2.364l1.414 1.414C13.657 11.343 11.814 13 10 13c-2.209 0-4-1.791-4-4s1.791-4 4-4c1.814 0 3.157 1.343 3.864 2.364l1.414-1.414C15.657 6.343 13.814 4 12 4c-2.209 0-4 1.791-4 4s1.791 4 4 4c1.814 0 3.157-1.343 3.864-2.364L20.778 8.5C19.657 9.343 18.314 10 17 10c-2.209 0-4-1.791-4-4s1.791-4 4-4c1.314 0 2.657.657 3.778 1.778z" />
+                </svg>
               </div>
 
               <div>
