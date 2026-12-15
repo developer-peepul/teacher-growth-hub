@@ -76,6 +76,7 @@ export default function Home() {
 
   const quickActions = [
     {
+      tool: "lesson",
       icon: "lesson" as const,
       title: hi ? "पाठ योजना बनाएँ" : "Create Lesson Plan",
       description: hi
@@ -83,6 +84,7 @@ export default function Home() {
         : "Prepare a lesson plan for your classroom.",
     },
     {
+      tool: "worksheet",
       icon: "worksheet" as const,
       title: hi ? "वर्कशीट बनाएँ" : "Create Worksheet",
       description: hi
@@ -90,6 +92,7 @@ export default function Home() {
         : "Generate practice worksheets for students.",
     },
     {
+      tool: "challenge",
       icon: "chat" as const,
       title: hi ? "AI से पूछें" : "Ask AI Assistant",
       description: hi
@@ -97,6 +100,7 @@ export default function Home() {
         : "Get help with your teaching challenges.",
     },
     {
+      tool: "activities",
       icon: "target" as const,
       title: hi ? "नई गतिविधियाँ खोजें" : "Explore Activities",
       description: hi
@@ -178,17 +182,14 @@ export default function Home() {
 
         <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {quickActions.map((action) => (
-            <div
+            <button
               key={action.title}
-              className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5"
+              type="button"
+              onClick={() => router.push(`/ai-assistant?tool=${action.tool}`)}
+              className="group flex flex-col items-start justify-start text-left bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5 hover:border-[#0A7FA6] hover:shadow-md focus-visible:outline-2 focus-visible:outline-[#0A7FA6]"
             >
-              <div className="flex justify-between items-start mb-4">
-                <div className="w-11 h-11 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
-                  <Icon name={action.icon} />
-                </div>
-                <span className="text-[10px] font-semibold rounded-full bg-[#EAF4F6] text-[#0A7FA6] px-2 py-0.5">
-                  {hi ? "जल्द" : "Coming soon"}
-                </span>
+              <div className="w-11 h-11 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center mb-4">
+                <Icon name={action.icon} />
               </div>
 
               <h3 className="font-semibold text-sm mb-2 text-[#081849]">
@@ -198,7 +199,11 @@ export default function Home() {
               <p className="text-xs text-[#51607F] leading-relaxed">
                 {action.description}
               </p>
-            </div>
+
+              <span className="block text-xs font-semibold text-[#262671] mt-auto pt-4 group-hover:text-[#0A7FA6]">
+                {hi ? "खोलें" : "Open"} →
+              </span>
+            </button>
           ))}
         </div>
       </section>
@@ -585,7 +590,7 @@ function DashboardShell({
             </nav>
           </header>
 
-          <div className="p-5 md:p-8 max-w-7xl mx-auto">
+          <div className="p-5 md:p-8 pb-24 max-w-7xl mx-auto">
             {children}
 
             <footer className="text-center text-xs text-[#081849] mt-9 pb-5">

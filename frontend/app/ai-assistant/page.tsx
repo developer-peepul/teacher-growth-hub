@@ -75,6 +75,22 @@ const tools: Tool[] = [
   },
 ];
 
+// Every AI request carries the teacher's login token so the server can
+// check who is asking.
+async function authHeaders() {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+function errorText(detail: unknown, fallback: string) {
+  return typeof detail === "string" && detail ? detail : fallback;
+}
+
 export default function AIAssistantPage() {
   const router = useRouter();
 
@@ -84,6 +100,14 @@ export default function AIAssistantPage() {
       : "en"
   );
   const [selectedTool, setSelectedTool] = useState("lesson");
+
+  // Opened from a dashboard card, e.g. /ai-assistant?tool=worksheet
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("tool");
+    if (wanted && tools.some((tool) => tool.id === wanted)) {
+      setSelectedTool(wanted);
+    }
+  }, []);
   const [schoolClass, setSchoolClass] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
@@ -153,9 +177,7 @@ export default function AIAssistantPage() {
     try {
       const response = await fetch("https://teacher-growth-hub-api.onrender.com/generate", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: await authHeaders(),
         body: JSON.stringify({
           tool: selectedToolDetails?.title || "Teaching Assistance",
           class_level: schoolClass,
@@ -169,7 +191,7 @@ export default function AIAssistantPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "AI generation failed.");
+        throw new Error(errorText(data.detail, "AI generation failed."));
       }
 
       setGeneratedContent(data.result || "");
@@ -729,19 +751,6 @@ function DashboardShell({
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="hidden md:flex items-center gap-3 rounded-xl bg-[#CFF1F5]/60 border border-[#CFF1F5] px-3 py-2">
-                  <Icon name="sparkles" className="w-5 h-5 shrink-0 text-[#0A7FA6]" />
-                  <div>
-                    <p className="text-xs font-semibold text-[#081849]">
-                      {hi ? "सीखते रहें!" : "Keep Growing!"}
-                    </p>
-                    <p className="text-xs text-[#51607F]">
-                      {hi
-                        ? "हर दिन एक नया शिक्षण विचार खोजें।"
-                        : "Discover one new teaching idea every day."}
-                    </p>
-                  </div>
-                </div>
 
                 {name && (
                   <button
@@ -776,7 +785,7 @@ function DashboardShell({
             </nav>
           </header>
 
-          <div className="p-5 md:p-8 max-w-7xl mx-auto">
+          <div className="p-5 md:p-8 pb-24 max-w-7xl mx-auto">
             {children}
 
             <footer className="text-center text-xs text-[#081849] mt-9 pb-5">

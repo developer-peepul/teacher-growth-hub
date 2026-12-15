@@ -163,7 +163,7 @@ export default function MyGrowthPage() {
   }, 0);
 
   const overallProgress = Math.round(
-    (completedLessons / totalLessons) + 100
+    (completedLessons / totalLessons) * 100
   );
 
   const coursesStarted = courses.filter(
@@ -671,7 +671,7 @@ function DashboardShell({
             </nav>
           </header>
 
-          <div className="p-5 md:p-8 max-w-7xl mx-auto">
+          <div className="p-5 md:p-8 pb-24 max-w-7xl mx-auto">
             {children}
 
             <footer className="text-center text-xs text-[#081849] mt-9 pb-5">

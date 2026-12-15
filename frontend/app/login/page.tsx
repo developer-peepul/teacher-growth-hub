@@ -38,17 +38,21 @@ export default function LoginPage() {
 
     if (mode === "signup") {
       if (!name.trim()) {
-        setMessage("Please enter your name.");
+        setMessage(hi ? "अपना नाम दर्ज करें।" : "Please enter your name.");
         return;
       }
 
       if (password !== confirmPassword) {
-        setMessage("Passwords do not match.");
+        setMessage(hi ? "दोनों पासवर्ड मेल नहीं खाते।" : "Passwords do not match.");
         return;
       }
 
       if (password.length < 6) {
-        setMessage("Password must be at least 6 characters.");
+        setMessage(
+          hi
+            ? "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।"
+            : "Password must be at least 6 characters."
+        );
         return;
       }
     }
@@ -70,12 +74,16 @@ export default function LoginPage() {
 
         if (data.session) {
           setMessage(
-            "Your account has been created. Opening your dashboard..."
+            hi
+              ? "आपका खाता बन गया है। डैशबोर्ड खुल रहा है..."
+              : "Your account has been created. Opening your dashboard..."
           );
           window.location.href = "/";
         } else {
           setMessage(
-            "Registration successful! Check your email and click the verification link. Then log in."
+            hi
+              ? "पंजीकरण सफल! अपना ईमेल खोलें और सत्यापन लिंक पर क्लिक करें। फिर लॉगिन करें।"
+              : "Registration successful! Check your email and click the verification link. Then log in."
           );
         }
       } else {
@@ -92,7 +100,9 @@ export default function LoginPage() {
       setMessage(
         error instanceof Error
           ? error.message
-          : "Something went wrong. Please try again."
+          : hi
+            ? "कुछ गलत हुआ। कृपया दोबारा प्रयास करें।"
+            : "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);

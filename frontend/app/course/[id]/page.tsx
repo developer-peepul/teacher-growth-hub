@@ -695,7 +695,7 @@ function CourseContent() {
       completed: "lessons completed",
       lessons: "Course Lessons",
       lesson: "LESSON",
-      of: "OF",
+      of: "of",
       points: "Key Learning Points",
       application: "Classroom Application",
       placeholder: "Write your ideas or classroom experience here...",
@@ -1207,19 +1207,6 @@ function DashboardShell({
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="hidden md:flex items-center gap-3 rounded-xl bg-[#CFF1F5]/60 border border-[#CFF1F5] px-3 py-2">
-                  <Icon name="sparkles" className="w-5 h-5 shrink-0 text-[#0A7FA6]" />
-                  <div>
-                    <p className="text-xs font-semibold text-[#081849]">
-                      {hi ? "सीखते रहें!" : "Keep Growing!"}
-                    </p>
-                    <p className="text-xs text-[#51607F]">
-                      {hi
-                        ? "हर दिन एक नया शिक्षण विचार खोजें।"
-                        : "Discover one new teaching idea every day."}
-                    </p>
-                  </div>
-                </div>
 
                 {/* On phones the side menu is hidden, so Logout stays here */}
                 {name && (
@@ -1253,7 +1240,7 @@ function DashboardShell({
             </nav>
           </header>
 
-          <div className="p-5 md:p-8 max-w-7xl mx-auto">
+          <div className="p-5 md:p-8 pb-24 max-w-7xl mx-auto">
             {children}
 
             <footer className="text-center text-xs text-[#081849] mt-9 pb-5">

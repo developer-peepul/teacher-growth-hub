@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { supabase } from "../lib/supabase";
 
 type Message = {
   role: "user" | "assistant";
@@ -16,6 +16,23 @@ type Tool = {
 };
 
 const API_URL = "https://teacher-growth-hub-api.onrender.com";
+
+// Every AI request carries the teacher's login token so the server can
+// check who is asking.
+async function authHeaders() {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+function errorText(detail: unknown, fallback: string) {
+  return typeof detail === "string" && detail ? detail : fallback;
+}
+
 
 const tools: Tool[] = [
   { id: "lesson", title: "Create Lesson Plan", hindi: "पाठ योजना बनाएँ", icon: "book" },
@@ -110,7 +127,7 @@ export default function AIChatWidget({
     try {
       const response = await fetch(`${API_URL}/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await authHeaders(),
         body: JSON.stringify({
           messages: updatedMessages,
           language,
@@ -120,7 +137,7 @@ export default function AIChatWidget({
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "Unable to get a response.");
+        throw new Error(errorText(data.detail, "Unable to get a response."));
       }
 
       setMessages((previous) => [
@@ -172,7 +189,7 @@ export default function AIChatWidget({
     try {
       const response = await fetch(`${API_URL}/generate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await authHeaders(),
         body: JSON.stringify({
           tool: tool.title,
           class_level: schoolClass,
@@ -186,7 +203,7 @@ export default function AIChatWidget({
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "Unable to generate the resource.");
+        throw new Error(errorText(data.detail, "Unable to generate the resource."));
       }
 
       setMessages((previous) => [
