@@ -10,6 +10,19 @@ type Mode = "login" | "signup";
 
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
+  const [language, setLanguage] = useState<"en" | "hi">(() =>
+    typeof window !== "undefined" && localStorage.getItem("language") === "hi"
+      ? "hi"
+      : "en"
+  );
+
+  const hi = language === "hi";
+
+  function toggleLanguage() {
+    const next = hi ? "en" : "hi";
+    localStorage.setItem("language", next);
+    setLanguage(next);
+  }
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -101,20 +114,25 @@ export default function LoginPage() {
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
           </div>
           <p className="text-sm font-semibold text-white mt-4">
-            शिक्षक विकास हब
+            {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
           </p>
         </div>
 
         <div className="relative max-w-md">
           <h2 className="text-4xl font-bold leading-tight text-white mb-4">
-            आपका शिक्षण साथी
+            {hi ? "आपका शिक्षण साथी" : "Your Teaching Companion"}
           </h2>
           <p className="text-white/85 leading-relaxed mb-8">
-            सीखें new ideas, apply them in your classroom and grow as a teacher.
+            {hi
+              ? "नए विचार सीखें, उन्हें अपनी कक्षा में लागू करें और एक बेहतर शिक्षक के रूप में आगे बढ़ें।"
+              : "Learn new ideas, apply them in your classroom and grow as a teacher."}
           </p>
 
           <ul className="space-y-3 text-sm text-white/90">
-            {["व्यावहारिक शिक्षण पाठ्यक्रम", "अपनी प्रगति पर नज़र रखें", "अपने कक्षा अनुभव सहेजें"].map((point) => (
+            {(hi
+              ? ["व्यावहारिक शिक्षण पाठ्यक्रम", "अपनी प्रगति पर नज़र रखें", "अपने कक्षा अनुभव सहेजें"]
+              : ["Practical teaching courses", "Track your learning progress", "Save your classroom experiences"]
+            ).map((point) => (
               <li key={point} className="flex items-center gap-3">
                 <span className="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-xs">✓</span>
                 {point}
@@ -135,26 +153,34 @@ export default function LoginPage() {
           <div>
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
             <h1 className="text-lg font-bold text-[#081849] mt-3">
-              शिक्षक विकास हब
+              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
             </h1>
             <p className="text-xs text-[#51607F]">
-              सीखें • लागू करें • आगे बढ़ें
+              {hi ? "सीखें • लागू करें • आगे बढ़ें" : "Learn • Apply • Grow"}
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            className="text-sm border border-[#B9DCE3] rounded-lg px-3 py-2 text-[#081849] bg-[#CFF1F5] hover:bg-[#A8E6EE] self-start"
+          >
+            {hi ? "English" : "हिन्दी"}
+          </button>
         </div>
 
         {/* Heading */}
         <div className="mb-7">
           <h2 className="text-2xl font-bold text-[#081849] mb-2">
             {mode === "login"
-              ? "Welcome Back"
-              : "Create Your Account"}
+              ? hi ? "वापसी पर स्वागत है" : "Welcome Back"
+              : hi ? "अपना खाता बनाएँ" : "Create Your Account"}
           </h2>
 
           <p className="text-sm text-[#51607F]">
             {mode === "login"
-              ? "Sign in to your teacher account."
-              : "Join Teacher Growth Hub."}
+              ? hi ? "अपने शिक्षक खाते में प्रवेश करें।" : "Sign in to your teacher account."
+              : hi ? "टीचर ग्रोथ हब से जुड़ें।" : "Join Teacher Growth Hub."}
           </p>
         </div>
 
@@ -164,7 +190,7 @@ export default function LoginPage() {
           {mode === "signup" && (
             <div>
               <label className="block text-sm font-semibold text-[#081849] mb-2">
-                पूरा नाम
+                {hi ? "पूरा नाम" : "Full Name"}
               </label>
 
               <input
@@ -173,14 +199,14 @@ export default function LoginPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className={inputClass}
-                placeholder="Enter your name"
+                placeholder={hi ? "अपना नाम लिखें" : "Enter your name"}
               />
             </div>
           )}
 
           <div>
             <label className="block text-sm font-semibold text-[#081849] mb-2">
-              ईमेल पता
+              {hi ? "ईमेल पता" : "Email Address"}
             </label>
 
             <input
@@ -195,7 +221,7 @@ export default function LoginPage() {
 
           <div>
             <label className="block text-sm font-semibold text-[#081849] mb-2">
-              पासवर्ड
+              {hi ? "पासवर्ड" : "Password"}
             </label>
 
             <input
@@ -205,14 +231,14 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={inputClass}
-              placeholder="At least 6 characters"
+              placeholder={hi ? "कम से कम 6 अक्षर" : "At least 6 characters"}
             />
           </div>
 
           {mode === "signup" && (
             <div>
               <label className="block text-sm font-semibold text-[#081849] mb-2">
-                पासवर्ड की पुष्टि करें
+                {hi ? "पासवर्ड की पुष्टि करें" : "Confirm Password"}
               </label>
 
               <input
@@ -221,7 +247,7 @@ export default function LoginPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className={inputClass}
-                placeholder="Confirm your password"
+                placeholder={hi ? "पासवर्ड फिर से लिखें" : "Confirm your password"}
               />
             </div>
           )}
@@ -232,10 +258,10 @@ export default function LoginPage() {
             className="w-full bg-[#262671] border border-[#262671] text-white hover:bg-[#181850] rounded-lg p-3.5 text-sm font-medium disabled:opacity-50 transition"
           >
             {loading
-              ? "Please wait..."
+              ? hi ? "कृपया प्रतीक्षा करें..." : "Please wait..."
               : mode === "login"
-                ? "Login"
-                : "Create Account"}
+                ? hi ? "लॉगिन" : "Login"
+                : hi ? "खाता बनाएँ" : "Create Account"}
           </button>
         </form>
 
@@ -250,7 +276,7 @@ export default function LoginPage() {
         <div className="mt-7 text-center text-sm text-[#51607F]">
           {mode === "login" ? (
             <>
-              New teacher?{" "}
+              {hi ? "नए शिक्षक हैं? " : "New teacher? "}
               <button
                 type="button"
                 onClick={() => {
@@ -259,12 +285,12 @@ export default function LoginPage() {
                 }}
                 className="font-bold text-[#081849] underline decoration-[#262671] decoration-2 underline-offset-4"
               >
-                Register
+                {hi ? "रजिस्टर करें" : "Register"}
               </button>
             </>
           ) : (
             <>
-              Already have an account?{" "}
+              {hi ? "पहले से खाता है? " : "Already have an account? "}
               <button
                 type="button"
                 onClick={() => {
@@ -273,7 +299,7 @@ export default function LoginPage() {
                 }}
                 className="font-bold text-[#081849] underline decoration-[#262671] decoration-2 underline-offset-4"
               >
-                Login
+                {hi ? "लॉगिन" : "Login"}
               </button>
             </>
           )}
