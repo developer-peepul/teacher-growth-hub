@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
 import Image from "next/image";
 
@@ -10,11 +10,6 @@ type Mode = "login" | "signup";
 
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
-  const [language, setLanguage] = useState<"en" | "hi">("en");
-
-  useEffect(() => {
-    if (localStorage.getItem("language") === "hi") setLanguage("hi");
-  }, []);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -24,29 +19,23 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const hi = language === "hi";
-
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setMessage("");
 
     if (mode === "signup") {
       if (!name.trim()) {
-        setMessage(hi ? "अपना नाम दर्ज करें।" : "Please enter your name.");
+        setMessage("Please enter your name.");
         return;
       }
 
       if (password !== confirmPassword) {
-        setMessage(hi ? "दोनों पासवर्ड मेल नहीं खाते।" : "Passwords do not match.");
+        setMessage("Passwords do not match.");
         return;
       }
 
       if (password.length < 6) {
-        setMessage(
-          hi
-            ? "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।"
-            : "Password must be at least 6 characters."
-        );
+        setMessage("Password must be at least 6 characters.");
         return;
       }
     }
@@ -68,16 +57,12 @@ export default function LoginPage() {
 
         if (data.session) {
           setMessage(
-            hi
-              ? "आपका खाता बन गया है। डैशबोर्ड खुल रहा है..."
-              : "Your account has been created. Opening your dashboard..."
+            "Your account has been created. Opening your dashboard..."
           );
           window.location.href = "/";
         } else {
           setMessage(
-            hi
-              ? "पंजीकरण सफल! अपना ईमेल खोलें और सत्यापन लिंक पर क्लिक करें। फिर लॉगिन करें।"
-              : "Registration successful! Check your email and click the verification link. Then log in."
+            "Registration successful! Check your email and click the verification link. Then log in."
           );
         }
       } else {
@@ -94,9 +79,7 @@ export default function LoginPage() {
       setMessage(
         error instanceof Error
           ? error.message
-          : hi
-            ? "कुछ गलत हुआ। कृपया दोबारा प्रयास करें।"
-            : "Something went wrong. Please try again."
+          : "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -118,25 +101,20 @@ export default function LoginPage() {
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
           </div>
           <p className="text-sm font-semibold text-white mt-4">
-            {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+            शिक्षक विकास हब
           </p>
         </div>
 
         <div className="relative max-w-md">
           <h2 className="text-4xl font-bold leading-tight text-white mb-4">
-            {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
+            आपका शिक्षण साथी
           </h2>
           <p className="text-white/85 leading-relaxed mb-8">
-            {hi
-              ? "सीखें, कक्षा में लागू करें और एक शिक्षक के रूप में आगे बढ़ें।"
-              : "Learn new ideas, apply them in your classroom and grow as a teacher."}
+            सीखें new ideas, apply them in your classroom and grow as a teacher.
           </p>
 
           <ul className="space-y-3 text-sm text-white/90">
-            {(hi
-              ? ["व्यावहारिक शिक्षण पाठ्यक्रम", "अपनी प्रगति पर नज़र रखें", "अपने कक्षा अनुभव सहेजें"]
-              : ["Practical courses for teachers", "Track your learning progress", "Record your classroom reflections"]
-            ).map((point) => (
+            {["व्यावहारिक शिक्षण पाठ्यक्रम", "अपनी प्रगति पर नज़र रखें", "अपने कक्षा अनुभव सहेजें"].map((point) => (
               <li key={point} className="flex items-center gap-3">
                 <span className="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-xs">✓</span>
                 {point}
@@ -157,42 +135,26 @@ export default function LoginPage() {
           <div>
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
             <h1 className="text-lg font-bold text-[#081849] mt-3">
-              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+              शिक्षक विकास हब
             </h1>
             <p className="text-xs text-[#51607F]">
-              {hi ? "सीखें • लागू करें • आगे बढ़ें" : "Learn • Apply • Grow"}
+              सीखें • लागू करें • आगे बढ़ें
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-        const next = hi ? "en" : "hi";
-        localStorage.setItem("language", next);
-        setLanguage(next);
-      }}
-            className="text-sm border border-[#B9DCE3] rounded-lg px-3 py-2 text-[#081849] bg-[#CFF1F5] hover:bg-[#A8E6EE]"
-          >
-            {hi ? "English" : "हिन्दी"}
-          </button>
         </div>
 
         {/* Heading */}
         <div className="mb-7">
           <h2 className="text-2xl font-bold text-[#081849] mb-2">
             {mode === "login"
-              ? hi ? "वापसी पर स्वागत है" : "Welcome Back"
-              : hi ? "अपना खाता बनाएँ" : "Create Your Account"}
+              ? "Welcome Back"
+              : "Create Your Account"}
           </h2>
 
           <p className="text-sm text-[#51607F]">
             {mode === "login"
-              ? hi
-                ? "अपने शिक्षक खाते में लॉगिन करें।"
-                : "Sign in to your teacher account."
-              : hi
-                ? "शिक्षक विकास हब से जुड़ें।"
-                : "Join Teacher Growth Hub."}
+              ? "Sign in to your teacher account."
+              : "Join Teacher Growth Hub."}
           </p>
         </div>
 
@@ -202,7 +164,7 @@ export default function LoginPage() {
           {mode === "signup" && (
             <div>
               <label className="block text-sm font-semibold text-[#081849] mb-2">
-                {hi ? "पूरा नाम" : "Full Name"}
+                पूरा नाम
               </label>
 
               <input
@@ -211,14 +173,14 @@ export default function LoginPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className={inputClass}
-                placeholder={hi ? "अपना नाम लिखें" : "Enter your name"}
+                placeholder="Enter your name"
               />
             </div>
           )}
 
           <div>
             <label className="block text-sm font-semibold text-[#081849] mb-2">
-              {hi ? "ईमेल पता" : "Email Address"}
+              ईमेल पता
             </label>
 
             <input
@@ -233,7 +195,7 @@ export default function LoginPage() {
 
           <div>
             <label className="block text-sm font-semibold text-[#081849] mb-2">
-              {hi ? "पासवर्ड" : "Password"}
+              पासवर्ड
             </label>
 
             <input
@@ -243,14 +205,14 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={inputClass}
-              placeholder={hi ? "कम से कम 6 अक्षर" : "At least 6 characters"}
+              placeholder="At least 6 characters"
             />
           </div>
 
           {mode === "signup" && (
             <div>
               <label className="block text-sm font-semibold text-[#081849] mb-2">
-                {hi ? "पासवर्ड की पुष्टि करें" : "Confirm Password"}
+                पासवर्ड की पुष्टि करें
               </label>
 
               <input
@@ -259,7 +221,7 @@ export default function LoginPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className={inputClass}
-                placeholder={hi ? "पासवर्ड दोबारा लिखें" : "Confirm your password"}
+                placeholder="Confirm your password"
               />
             </div>
           )}
@@ -270,12 +232,10 @@ export default function LoginPage() {
             className="w-full bg-[#262671] border border-[#262671] text-white hover:bg-[#181850] rounded-lg p-3.5 text-sm font-medium disabled:opacity-50 transition"
           >
             {loading
-              ? hi
-                ? "कृपया प्रतीक्षा करें..."
-                : "Please wait..."
+              ? "Please wait..."
               : mode === "login"
-                ? hi ? "लॉगिन करें" : "Login"
-                : hi ? "खाता बनाएँ" : "Create Account"}
+                ? "Login"
+                : "Create Account"}
           </button>
         </form>
 
@@ -290,7 +250,7 @@ export default function LoginPage() {
         <div className="mt-7 text-center text-sm text-[#51607F]">
           {mode === "login" ? (
             <>
-              {hi ? "नए शिक्षक हैं?" : "New teacher?"}{" "}
+              New teacher?{" "}
               <button
                 type="button"
                 onClick={() => {
@@ -299,12 +259,12 @@ export default function LoginPage() {
                 }}
                 className="font-bold text-[#081849] underline decoration-[#262671] decoration-2 underline-offset-4"
               >
-                {hi ? "पंजीकरण करें" : "Register"}
+                Register
               </button>
             </>
           ) : (
             <>
-              {hi ? "पहले से खाता है?" : "Already have an account?"}{" "}
+              Already have an account?{" "}
               <button
                 type="button"
                 onClick={() => {
@@ -313,7 +273,7 @@ export default function LoginPage() {
                 }}
                 className="font-bold text-[#081849] underline decoration-[#262671] decoration-2 underline-offset-4"
               >
-                {hi ? "लॉगिन करें" : "Login"}
+                Login
               </button>
             </>
           )}

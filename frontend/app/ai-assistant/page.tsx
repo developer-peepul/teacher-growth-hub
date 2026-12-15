@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import Image from "next/image";
@@ -71,7 +78,7 @@ const tools: Tool[] = [
 export default function AIAssistantPage() {
   const router = useRouter();
 
-  const [language, setLanguage] = useState<"en" | "hi">(() =>
+  const [language] = useState<"en" | "hi">(() =>
     typeof window !== "undefined" && localStorage.getItem("language") === "hi"
       ? "hi"
       : "en"
@@ -85,6 +92,7 @@ export default function AIAssistantPage() {
   const [generatedContent, setGeneratedContent] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState("");
+  const responseRef = useRef<HTMLDivElement>(null);
 
   const hi = language === "hi";
 
@@ -107,12 +115,6 @@ export default function AIAssistantPage() {
       active = false;
     };
   }, [router]);
-
-  function toggleLanguage() {
-    const next = hi ? "en" : "hi";
-    localStorage.setItem("language", next);
-    setLanguage(next);
-  }
 
   const selectedToolDetails = tools.find(
     (tool) => tool.id === selectedTool
@@ -171,6 +173,12 @@ export default function AIAssistantPage() {
       }
 
       setGeneratedContent(data.result || "");
+      requestAnimationFrame(() => {
+        responseRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
+    });
     } catch (error) {
       console.error("AI generation error:", error);
 
@@ -187,7 +195,6 @@ export default function AIAssistantPage() {
   return (
     <DashboardShell
       language={language}
-      onToggleLanguage={toggleLanguage}
       title={hi ? "AI शिक्षण सहायक" : "AI Teaching Assistant"}
       activePath="/ai-assistant"
     >
@@ -444,7 +451,11 @@ export default function AIAssistantPage() {
       </section>
 
       {(isGenerating || generationError || generatedContent) && (
-        <section className="mt-8 bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5 md:p-7">
+        <section
+  ref={responseRef}
+  id="ai-response"
+  className="mt-8 scroll-mt-24 response-enter bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5 md:p-7"
+>
           <h2 className="text-xl font-bold text-[#081849] mb-4">
             {hi ? "आपकी तैयार सामग्री" : "Your Generated Content"}
           </h2>
@@ -570,7 +581,6 @@ const navItems = [
 
 type ShellProps = {
   language: "en" | "hi";
-  onToggleLanguage: () => void;
   title: string;
   activePath: string;
   children: ReactNode;
@@ -578,7 +588,6 @@ type ShellProps = {
 
 function DashboardShell({
   language,
-  onToggleLanguage,
   title,
   activePath,
   children,
@@ -733,14 +742,6 @@ function DashboardShell({
                     </p>
                   </div>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={onToggleLanguage}
-                  className="border border-[#B9DCE3] rounded-lg px-3 py-2 text-sm bg-[#CFF1F5] text-[#081849] hover:bg-[#A8E6EE]"
-                >
-                  {hi ? "English" : "हिन्दी"}
-                </button>
 
                 {name && (
                   <button

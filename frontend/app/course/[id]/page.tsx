@@ -490,7 +490,7 @@ const hindiCourseData: Record<string, HindiCourse> = {
           "इससे शिक्षक अपनी खूबियों और सुधार की आवश्यकताओं को पहचान सकते हैं।",
           "आत्मचिंतन का उद्देश्य सीखना होना चाहिए, किसी को दोष देना नहीं।"
         ],
-        activity: "अपने हाल के किसी ऐसे पाठ के बारे में सोचें जो बहुत अच्छा रहा हो।"
+        activity: "अपने हाल के किसी पाठ के बारे में सोचें जो बहुत अच्छा रहा हो।"
       },
       {
         title: "कक्षा के अनुभवों से सीखना",
@@ -537,11 +537,11 @@ function CourseContent() {
   const course = courseData[id];
   const hindiCourse = hindiCourseData[id];
 
-  const [language, setLanguage] = useState<"en" | "hi">("en");
-
-  useEffect(() => {
-    if (localStorage.getItem("language") === "hi") setLanguage("hi");
-  }, []);
+  const [language] = useState<"en" | "hi">(() =>
+    typeof window !== "undefined" && localStorage.getItem("language") === "hi"
+      ? "hi"
+      : "en"
+  );
   const [activeLesson, setActiveLesson] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<number[]>([]);
   const [reflection, setReflection] = useState("");
@@ -847,7 +847,6 @@ function CourseContent() {
   return (
     <DashboardShell
       language={language}
-      onToggleLanguage={() => setLanguage(language === "hi" ? "en" : "hi")}
       title={language === "hi" ? "पाठ्यक्रम" : "Course"}
       activePath="/learn"
     >
@@ -1061,7 +1060,6 @@ const navItems = [
 
 type ShellProps = {
   language: "en" | "hi";
-  onToggleLanguage: () => void;
   title: string;
   activePath: string;
   children: ReactNode;
@@ -1069,7 +1067,6 @@ type ShellProps = {
 
 function DashboardShell({
   language,
-  onToggleLanguage,
   title,
   activePath,
   children,
@@ -1223,16 +1220,6 @@ function DashboardShell({
                     </p>
                   </div>
                 </div>
-
-                {activePath === "/" && (
-                  <button
-                    type="button"
-                    onClick={onToggleLanguage}
-                    className="border border-[#B9DCE3] rounded-lg px-3 py-2 text-sm bg-[#CFF1F5] text-[#081849] hover:bg-[#A8E6EE]"
-                  >
-                    {hi ? "English" : "हिन्दी"}
-                  </button>
-                )}
 
                 {/* On phones the side menu is hidden, so Logout stays here */}
                 {name && (

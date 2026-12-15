@@ -1,11 +1,10 @@
-// FILE: frontend/app/page.tsx
-
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import Image from "next/image";
+import AIChatWidget from "../components/AIChatWidget";
 
 type TeacherProfile = {
   full_name: string | null;
@@ -15,11 +14,12 @@ type TeacherProfile = {
 export default function Home() {
   const router = useRouter();
 
-  const [language, setLanguage] = useState<"en" | "hi">("en");
+  const [language, setLanguage] = useState<"en" | "hi">(() =>
+    typeof window !== "undefined" && localStorage.getItem("language") === "hi"
+      ? "hi"
+      : "en"
+  );
 
-  useEffect(() => {
-    if (localStorage.getItem("language") === "hi") setLanguage("hi");
-  }, []);
   const [teacher, setTeacher] = useState<TeacherProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -139,9 +139,7 @@ export default function Home() {
       {/* PROFILE COMPLETION */}
 
       {!teacher?.profile_completed && (
-
         <section className="mt-6 bg-[#EAF4F6] border border-[#262671] rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-
           <div>
             <h3 className="font-semibold text-[#0A7FA6]">
               {hi ? "अपनी प्रोफ़ाइल पूरी करें" : "Complete your teacher profile"}
@@ -160,17 +158,13 @@ export default function Home() {
           >
             {hi ? "प्रोफ़ाइल पूरी करें" : "Complete Profile"}
           </button>
-
         </section>
-
       )}
 
       {/* QUICK ACTIONS */}
 
       <section className="mt-9">
-
         <div className="mb-5">
-
           <h2 className="text-xl font-bold text-[#081849]">
             {hi ? "आप क्या करना चाहते हैं?" : "What would you like to do today?"}
           </h2>
@@ -180,26 +174,22 @@ export default function Home() {
               ? "अपने शिक्षण के लिए उपयोगी टूल खोजें।"
               : "Quick access to tools that support your teaching."}
           </p>
-
         </div>
 
         <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
-
           {quickActions.map((action) => (
-
             <div
               key={action.title}
               className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5"
             >
-
               <div className="flex justify-between items-start mb-4">
-              <div className="w-11 h-11 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
-                <Icon name={action.icon} />
+                <div className="w-11 h-11 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
+                  <Icon name={action.icon} />
+                </div>
+                <span className="text-[10px] font-semibold rounded-full bg-[#EAF4F6] text-[#0A7FA6] px-2 py-0.5">
+                  {hi ? "जल्द" : "Coming soon"}
+                </span>
               </div>
-              <span className="text-[10px] font-semibold rounded-full bg-[#EAF4F6] text-[#0A7FA6] px-2 py-0.5">
-                {hi ? "जल्द" : "Coming soon"}
-              </span>
-            </div>
 
               <h3 className="font-semibold text-sm mb-2 text-[#081849]">
                 {action.title}
@@ -208,32 +198,24 @@ export default function Home() {
               <p className="text-xs text-[#51607F] leading-relaxed">
                 {action.description}
               </p>
-
             </div>
-
           ))}
-
         </div>
-
       </section>
 
       {/* LEARNING STATISTICS */}
 
       <section className="mt-9">
-
         <h2 className="text-xl font-bold mb-5 text-[#081849]">
           {hi ? "आपकी सीखने की प्रगति" : "Your Learning Progress"}
         </h2>
 
         <div className="grid sm:grid-cols-3 gap-4">
-
           <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5">
             <p className="text-sm text-[#51607F]">
               {hi ? "पूरे किए गए कोर्स" : "Courses Completed"}
             </p>
-
             <p className="text-3xl font-bold mt-3 text-[#081849]">0</p>
-
             <p className="text-xs text-[#51607F] mt-2">
               {hi ? "आपकी यात्रा जल्द शुरू होगी" : "Your journey starts here"}
             </p>
@@ -243,9 +225,7 @@ export default function Home() {
             <p className="text-sm text-[#51607F]">
               {hi ? "सीखने के घंटे" : "Learning Hours"}
             </p>
-
             <p className="text-3xl font-bold mt-3 text-[#081849]">0</p>
-
             <p className="text-xs text-[#51607F] mt-2">
               {hi ? "सीखने में बिताया गया समय" : "Time spent learning"}
             </p>
@@ -255,24 +235,18 @@ export default function Home() {
             <p className="text-sm text-[#51607F]">
               {hi ? "सीखने के लक्ष्य" : "Learning Goals"}
             </p>
-
             <p className="text-3xl font-bold mt-3 text-[#081849]">0</p>
-
             <p className="text-xs text-[#51607F] mt-2">
               {hi ? "अपने लक्ष्य तय करें" : "Set your learning goals"}
             </p>
           </div>
-
         </div>
-
       </section>
 
       {/* RECOMMENDED LEARNING */}
 
       <section className="mt-9">
-
         <div className="mb-5">
-
           <h2 className="text-xl font-bold text-[#081849]">
             {hi ? "आपके लिए सुझाया गया" : "Recommended for You"}
           </h2>
@@ -282,21 +256,17 @@ export default function Home() {
               ? "अपने शिक्षण कौशल को बेहतर बनाने के लिए खोजें।"
               : "Explore learning opportunities to improve your teaching."}
           </p>
-
         </div>
 
         <div className="grid md:grid-cols-3 gap-5">
-
           {/* CARD 1 */}
 
           <div className="bg-white rounded-xl border border-[#D3E6EA] overflow-hidden">
-
             <div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
               <Icon name="book" className="w-10 h-10" />
             </div>
 
             <div className="p-5">
-
               <span className="text-xs font-semibold text-[#081849] bg-[#CFF1F5] border border-[#D3E6EA] px-2 py-1 rounded">
                 {hi ? "शिक्षणशास्त्र" : "PEDAGOGY"}
               </span>
@@ -318,20 +288,17 @@ export default function Home() {
               <p className="text-xs text-[#51607F] mt-2">
                 {hi ? "अभी शुरू नहीं किया" : "Not started yet"}
               </p>
-
             </div>
           </div>
 
           {/* CARD 2 */}
 
           <div className="bg-white rounded-xl border border-[#D3E6EA] overflow-hidden">
-
             <div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
               <Icon name="sparkles" className="w-10 h-10" />
             </div>
 
             <div className="p-5">
-
               <span className="text-xs font-semibold text-[#081849] bg-[#CFF1F5] border border-[#D3E6EA] px-2 py-1 rounded">
                 {hi ? "गतिविधि आधारित" : "ACTIVITY BASED"}
               </span>
@@ -353,20 +320,17 @@ export default function Home() {
               <p className="text-xs text-[#51607F] mt-2">
                 {hi ? "अभी शुरू नहीं किया" : "Not started yet"}
               </p>
-
             </div>
           </div>
 
           {/* CARD 3 */}
 
           <div className="bg-white rounded-xl border border-[#D3E6EA] overflow-hidden">
-
             <div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
               <Icon name="monitor" className="w-10 h-10" />
             </div>
 
             <div className="p-5">
-
               <span className="text-xs font-semibold text-[#081849] bg-[#CFF1F5] border border-[#D3E6EA] px-2 py-1 rounded">
                 {hi ? "डिजिटल शिक्षण" : "DIGITAL LEARNING"}
               </span>
@@ -388,14 +352,10 @@ export default function Home() {
               <p className="text-xs text-[#51607F] mt-2">
                 {hi ? "अभी शुरू नहीं किया" : "Not started yet"}
               </p>
-
             </div>
           </div>
-
         </div>
-
       </section>
-
     </DashboardShell>
   );
 }
@@ -405,7 +365,12 @@ export default function Home() {
 const navItems = [
   { icon: "home" as const, en: "Home", hi: "होम", path: "/" },
   { icon: "book" as const, en: "Learn", hi: "सीखें", path: "/learn" },
-  { icon: "sparkles" as const, en: "AI Teaching Assistant", hi: "AI शिक्षण सहायक", path: "/ai-assistant" },
+  {
+    icon: "sparkles" as const,
+    en: "AI Teaching Assistant",
+    hi: "AI शिक्षण सहायक",
+    path: "/ai-assistant",
+  },
   { icon: "video" as const, en: "Teacher Shorts", hi: "शिक्षक शॉर्ट्स", path: null },
   { icon: "users" as const, en: "Teacher Community", hi: "शिक्षक समुदाय", path: null },
   { icon: "bulb" as const, en: "Innovation Lab", hi: "इनोवेशन लैब", path: null },
@@ -472,12 +437,18 @@ function DashboardShell({
   return (
     <main className="font-sans min-h-screen bg-[#F4FAFB] text-[#081849]">
       <div className="flex min-h-screen">
-
         {/* SIDEBAR */}
 
         <aside className="hidden lg:flex w-64 bg-white border-r border-[#D3E6EA] flex-col fixed inset-y-0 left-0 z-20">
           <div className="px-6 py-5 border-b border-[#D3E6EA]">
-            <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
+            <Image
+              src="/peepul-logo.png"
+              alt="Peepul"
+              width={418}
+              height={122}
+              priority
+              className="h-10 w-auto"
+            />
             <p className="font-bold text-base text-[#081849] mt-3">
               {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
             </p>
@@ -558,25 +529,18 @@ function DashboardShell({
           <header className="bg-white border-b border-[#D3E6EA] sticky top-0 z-10">
             <div className="px-5 md:px-8 py-4 flex justify-between items-center gap-3">
               <div>
-                <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-7 w-auto lg:hidden" />
+                <Image
+                  src="/peepul-logo.png"
+                  alt="Peepul"
+                  width={418}
+                  height={122}
+                  priority
+                  className="h-7 w-auto lg:hidden"
+                />
                 <h2 className="font-semibold text-lg text-[#081849]">{title}</h2>
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="hidden md:flex items-center gap-3 rounded-xl bg-[#CFF1F5]/60 border border-[#CFF1F5] px-3 py-2">
-                  <Icon name="sparkles" className="w-5 h-5 shrink-0 text-[#0A7FA6]" />
-                  <div>
-                    <p className="text-xs font-semibold text-[#081849]">
-                      {hi ? "सीखते रहें!" : "Keep Growing!"}
-                    </p>
-                    <p className="text-xs text-[#51607F]">
-                      {hi
-                        ? "हर दिन एक नया शिक्षण विचार खोजें।"
-                        : "Discover one new teaching idea every day."}
-                    </p>
-                  </div>
-                </div>
-
                 {activePath === "/" && (
                   <button
                     type="button"
@@ -587,7 +551,7 @@ function DashboardShell({
                   </button>
                 )}
 
-                {/* On phones the side menu is hidden, so Logout stays here */}
+                {/* Mobile Logout */}
                 {name && (
                   <button
                     type="button"
@@ -600,7 +564,7 @@ function DashboardShell({
               </div>
             </div>
 
-            {/* Menu for phones and tablets, where the sidebar is hidden */}
+            {/* Mobile navigation */}
             <nav className="lg:hidden flex gap-2 overflow-x-auto px-5 pb-3">
               {navItems
                 .filter((item) => item.path)
@@ -610,7 +574,9 @@ function DashboardShell({
                     type="button"
                     onClick={() => router.push(item.path!)}
                     className={`shrink-0 rounded-lg px-3 py-2 text-sm text-[#081849] border border-[#D3E6EA] ${
-                      item.path === activePath ? "bg-[#CFF1F5] font-semibold" : "bg-white"
+                      item.path === activePath
+                        ? "bg-[#CFF1F5] font-semibold"
+                        : "bg-white"
                     }`}
                   >
                     {hi ? item.hi : item.en}
@@ -627,6 +593,9 @@ function DashboardShell({
             </footer>
           </div>
         </div>
+        <AIChatWidget
+          language={language}
+        />
       </div>
     </main>
   );
@@ -685,7 +654,13 @@ const iconPaths = {
   logout: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
 };
 
-function Icon({ name, className = "w-5 h-5" }: { name: keyof typeof iconPaths; className?: string }) {
+function Icon({
+  name,
+  className = "w-5 h-5",
+}: {
+  name: keyof typeof iconPaths;
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"

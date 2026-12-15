@@ -39,17 +39,6 @@ const indianStates = [
   "West Bengal",
 ];
 
-const unionTerritories = [
-  "Andaman and Nicobar Islands",
-  "Chandigarh",
-  "Dadra and Nagar Haveli and Daman and Diu",
-  "Delhi",
-  "Jammu and Kashmir",
-  "Ladakh",
-  "Lakshadweep",
-  "Puducherry",
-];
-
 const hindiLocations: Record<string, string> = {
   "Andhra Pradesh": "आंध्र प्रदेश",
   "Arunachal Pradesh": "अरुणाचल प्रदेश",
@@ -79,14 +68,6 @@ const hindiLocations: Record<string, string> = {
   "Uttar Pradesh": "उत्तर प्रदेश",
   "Uttarakhand": "उत्तराखंड",
   "West Bengal": "पश्चिम बंगाल",
-  "Andaman and Nicobar Islands": "अंडमान और निकोबार द्वीपसमूह",
-  "Chandigarh": "चंडीगढ़",
-  "Dadra and Nagar Haveli and Daman and Diu": "दादरा और नगर हवेली तथा दमन और दीव",
-  "Delhi": "दिल्ली",
-  "Jammu and Kashmir": "जम्मू और कश्मीर",
-  "Ladakh": "लद्दाख",
-  "Lakshadweep": "लक्षद्वीप",
-  "Puducherry": "पुदुचेरी",
 };
 
 const interests = [
@@ -177,18 +158,17 @@ export default function ProfileSetup() {
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [selectedChallenges, setSelectedChallenges] = useState<string[]>([]);
 
-  const [language, setLanguage] = useState<"en" | "hi">("en");
+  const [language] = useState<"en" | "hi">(() =>
+    typeof window !== "undefined" && localStorage.getItem("language") === "hi"
+      ? "hi"
+      : "en"
+  );
 
-  useEffect(() => {
-    if (localStorage.getItem("language") === "hi") setLanguage("hi");
-  }, []);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
   const hi = language === "hi";
-
-  const allLocations = [...indianStates, ...unionTerritories];
 
   function translate(value: string) {
     return hi ? translations[value] || value : value;
@@ -341,10 +321,6 @@ export default function ProfileSetup() {
   return (
     <DashboardShell
       language={language}
-      onToggleLanguage={() => {
-        setLanguage(hi ? "en" : "hi");
-        setMessage("");
-      }}
       title={hi ? "शिक्षक प्रोफ़ाइल" : "Teacher Profile"}
       activePath="/profile-setup"
     >
@@ -410,14 +386,6 @@ export default function ProfileSetup() {
                     {indianStates.map((state) => (
                       <option key={state} value={state}>
                         {hi ? hindiLocations[state] : state}
-                      </option>
-                    ))}
-                  </optgroup>
-
-                  <optgroup label={hi ? "केंद्र शासित प्रदेश" : "Union Territories"}>
-                    {unionTerritories.map((territory) => (
-                      <option key={territory} value={territory}>
-                        {hi ? hindiLocations[territory] : territory}
                       </option>
                     ))}
                   </optgroup>
@@ -633,7 +601,6 @@ const navItems = [
 
 type ShellProps = {
   language: "en" | "hi";
-  onToggleLanguage: () => void;
   title: string;
   activePath: string;
   children: ReactNode;
@@ -641,7 +608,6 @@ type ShellProps = {
 
 function DashboardShell({
   language,
-  onToggleLanguage,
   title,
   activePath,
   children,
@@ -795,16 +761,6 @@ function DashboardShell({
                     </p>
                   </div>
                 </div>
-
-                {activePath === "/" && (
-                  <button
-                    type="button"
-                    onClick={onToggleLanguage}
-                    className="border border-[#B9DCE3] rounded-lg px-3 py-2 text-sm bg-[#CFF1F5] text-[#081849] hover:bg-[#A8E6EE]"
-                  >
-                    {hi ? "English" : "हिन्दी"}
-                  </button>
-                )}
 
                 {/* On phones the side menu is hidden, so Logout stays here */}
                 {name && (
