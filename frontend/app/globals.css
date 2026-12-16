@@ -94,3 +94,24 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+/* Keep mathematical equations inside AI chat messages */
+.katex-display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 0;
+  margin: 12px 0;
+  box-sizing: border-box;
+}
+
+/* Keep long equations scrollable within their own area */
+.katex-display > .katex {
+  white-space: nowrap;
+}
+
+/* Prevent Markdown content from expanding the chat bubble */
+.katex-display,
+.katex-display > .katex {
+  max-width: 100%;
+}

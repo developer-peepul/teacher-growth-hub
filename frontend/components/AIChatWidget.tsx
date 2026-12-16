@@ -1,7 +1,12 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 
 type Message = {
   role: "user" | "assistant";
@@ -17,8 +22,7 @@ type Tool = {
 
 const API_URL = "https://teacher-growth-hub-api-njxg.onrender.com";
 
-// Every AI request carries the teacher's login token so the server can
-// check who is asking.
+// Every AI request carries the teacher's login token.
 async function authHeaders() {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -33,6 +37,29 @@ function errorText(detail: unknown, fallback: string) {
   return typeof detail === "string" && detail ? detail : fallback;
 }
 
+// Normalize mathematical expressions returned by the AI.
+function formatMathContent(content: string) {
+  // Convert standard LaTeX display delimiters: \[ ... \]
+  const standardMath = content.replace(
+    /\\\[\s*([\s\S]*?)\s*\\\]/g,
+    (_, formula) => `\n$$\n${formula.trim()}\n$$\n`
+  );
+
+  // Convert standalone square-bracket equations: [ ... ]
+  return standardMath.replace(
+    /^[ \t]*\[\s*([\s\S]*?)\s*\][ \t]*$/gm,
+    (match, formula) => {
+      const trimmed = formula.trim();
+
+      const looksLikeMath =
+        /\\[a-zA-Z]+|[\^_=]|[+\-*\/]/.test(trimmed);
+
+      return looksLikeMath
+        ? `\n$$\n${trimmed}\n$$\n`
+        : match;
+    }
+  );
+}
 
 const tools: Tool[] = [
   { id: "lesson", title: "Create Lesson Plan", hindi: "पाठ योजना बनाएँ", icon: "book" },
@@ -56,7 +83,10 @@ const iconPaths: Record<string, string> = {
   back: "M15 18l-6-6 6-6",
 };
 
-function Icon({ name, className = "w-5 h-5" }: {
+function Icon({
+  name,
+  className = "w-5 h-5",
+}: {
   name: string;
   className?: string;
 }) {
@@ -103,12 +133,13 @@ export default function AIChatWidget({
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, sending, selectedTool]);
+
   useEffect(() => {
-  if (openTrigger > 0) {
-    setIsOpen(true);
-    setIsMinimized(false);
-  }
-}, [openTrigger]);
+    if (openTrigger > 0) {
+      setIsOpen(true);
+      setIsMinimized(false);
+    }
+  }, [openTrigger]);
 
   async function sendMessage() {
     const text = input.trim();
@@ -129,7 +160,6 @@ export default function AIChatWidget({
         method: "POST",
         headers: await authHeaders(),
         body: JSON.stringify({
-          // the server accepts at most 2000 characters per message
           messages: updatedMessages.map((m) => ({
             role: m.role,
             content: m.content.slice(0, 2000),
@@ -156,9 +186,10 @@ export default function AIChatWidget({
         ...previous,
         {
           role: "assistant",
-          content: error instanceof Error
-            ? error.message
-            : "Something went wrong. Please try again.",
+          content:
+            error instanceof Error
+              ? error.message
+              : "Something went wrong. Please try again.",
         },
       ]);
     } finally {
@@ -168,7 +199,13 @@ export default function AIChatWidget({
   }
 
   async function generateResource() {
-    if (!selectedTool || !schoolClass || !subject.trim() || !topic.trim() || sending) {
+    if (
+      !selectedTool ||
+      !schoolClass ||
+      !subject.trim() ||
+      !topic.trim() ||
+      sending
+    ) {
       return;
     }
 
@@ -207,7 +244,9 @@ export default function AIChatWidget({
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(errorText(data.detail, "Unable to generate the resource."));
+        throw new Error(
+          errorText(data.detail, "Unable to generate the resource.")
+        );
       }
 
       setMessages((previous) => [
@@ -222,9 +261,10 @@ export default function AIChatWidget({
         ...previous,
         {
           role: "assistant",
-          content: error instanceof Error
-            ? error.message
-            : "Something went wrong. Please try again.",
+          content:
+            error instanceof Error
+              ? error.message
+              : "Something went wrong. Please try again.",
         },
       ]);
     } finally {
@@ -238,6 +278,7 @@ export default function AIChatWidget({
     setSubject("");
     setTopic("");
     setDetails("");
+
     setTimeout(() => inputRef.current?.blur(), 0);
   }
 
@@ -269,7 +310,9 @@ export default function AIChatWidget({
                 <Icon name="sparkles" className="w-6 h-6" />
               </div>
               <div>
-                <p className="font-semibold text-sm">AI Teaching Assistant</p>
+                <p className="font-semibold text-sm">
+                  AI Teaching Assistant
+                </p>
                 <p className="text-xs text-white/80">
                   {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
                 </p>
@@ -298,11 +341,12 @@ export default function AIChatWidget({
 
           {/* MESSAGES */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#F7FBFC]">
-
             {messages.length === 0 && (
               <div className="pt-3">
                 <h2 className="text-xl font-bold text-[#081849]">
-                  {hi ? "मैं आपकी कैसे मदद कर सकती हूँ?" : "How may I help you?"}
+                  {hi
+                    ? "मैं आपकी कैसे मदद कर सकती हूँ?"
+                    : "How may I help you?"}
                 </h2>
                 <p className="text-sm text-[#51607F] mt-2">
                   {hi
@@ -314,17 +358,97 @@ export default function AIChatWidget({
 
             {messages.map((message, index) => (
               <div
-                key={index}
-                className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
+                key={`${message.role}-${index}`}
+                className={`flex ${
+                  message.role === "user" ? "justify-end" : "justify-start"
+                }`}
               >
                 <div
-                  className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap leading-relaxed ${
+                  className={`max-w-[88%] min-w-0 rounded-2xl px-4 py-3 text-sm leading-relaxed break-words ${
                     message.role === "user"
-                      ? "bg-[#262671] text-white rounded-br-sm"
+                      ? "bg-[#262671] text-white rounded-br-sm whitespace-pre-wrap"
                       : "bg-white border border-[#D3E6EA] text-[#081849] rounded-bl-sm"
                   }`}
                 >
-                  {message.content}
+                  {message.role === "user" ? (
+                    message.content
+                  ) : (
+                    <div className="w-full min-w-0">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm, remarkMath]}
+                      rehypePlugins={[rehypeKatex]}
+                      components={{
+                        h1: ({ children }) => (
+                          <h1 className="text-lg font-bold mt-3 mb-2">
+                            {children}
+                          </h1>
+                        ),
+                        h2: ({ children }) => (
+                          <h2 className="text-base font-bold mt-3 mb-2">
+                            {children}
+                          </h2>
+                        ),
+                        h3: ({ children }) => (
+                          <h3 className="text-sm font-bold mt-3 mb-1">
+                            {children}
+                          </h3>
+                        ),
+                        p: ({ children }) => (
+                          <p className="mb-2 last:mb-0">{children}</p>
+                        ),
+                        strong: ({ children }) => (
+                          <strong className="font-bold">{children}</strong>
+                        ),
+                        ul: ({ children }) => (
+                          <ul className="list-disc pl-5 mb-2 space-y-1">
+                            {children}
+                          </ul>
+                        ),
+                        ol: ({ children }) => (
+                          <ol className="list-decimal pl-5 mb-2 space-y-1">
+                            {children}
+                          </ol>
+                        ),
+                        li: ({ children }) => <li>{children}</li>,
+                        blockquote: ({ children }) => (
+                          <blockquote className="border-l-4 border-[#0A7FA6] pl-3 my-2 text-[#51607F]">
+                            {children}
+                          </blockquote>
+                        ),
+                        table: ({ children }) => (
+                          <div className="overflow-x-auto w-full my-3">
+                            <table className="w-full text-xs border-collapse">
+                              {children}
+                            </table>
+                          </div>
+                        ),
+                        th: ({ children }) => (
+                          <th className="border border-[#D3E6EA] bg-[#F0F8FA] px-2 py-2 text-left font-bold">
+                            {children}
+                          </th>
+                        ),
+                        td: ({ children }) => (
+                          <td className="border border-[#D3E6EA] px-2 py-2 align-top">
+                            {children}
+                          </td>
+                        ),
+                        code: ({ children }) => (
+                          <code className="bg-[#F0F4F8] text-[#893172] rounded px-1 py-0.5 text-xs">
+                            {children}
+                          </code>
+                        ),
+                        pre: ({ children }) => (
+                          <pre className="bg-[#F0F4F8] rounded-lg p-3 my-2 overflow-x-auto text-xs">
+                            {children}
+                          </pre>
+                        ),
+                        hr: () => <hr className="my-3 border-[#D3E6EA]" />,
+                      }}
+                    >
+                      {formatMathContent(message.content)}
+                    </ReactMarkdown>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
@@ -371,7 +495,9 @@ export default function AIChatWidget({
                 <input
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder={hi ? "विषय (जैसे गणित)" : "Subject (e.g. Mathematics)"}
+                  placeholder={
+                    hi ? "विषय (जैसे गणित)" : "Subject (e.g. Mathematics)"
+                  }
                   className="w-full border border-[#D3E6EA] rounded-lg px-3 py-2.5 text-sm text-[#081849] outline-none focus:border-[#0A7FA6]"
                 />
 
@@ -385,7 +511,9 @@ export default function AIChatWidget({
                 <textarea
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
-                  placeholder={hi ? "अन्य जानकारी (वैकल्पिक)" : "Additional details (optional)"}
+                  placeholder={
+                    hi ? "अन्य जानकारी (वैकल्पिक)" : "Additional details (optional)"
+                  }
                   rows={2}
                   className="w-full border border-[#D3E6EA] rounded-lg px-3 py-2.5 text-sm text-[#081849] outline-none focus:border-[#0A7FA6] resize-none"
                 />
@@ -393,7 +521,12 @@ export default function AIChatWidget({
                 <button
                   type="button"
                   onClick={generateResource}
-                  disabled={!schoolClass || !subject.trim() || !topic.trim() || sending}
+                  disabled={
+                    !schoolClass ||
+                    !subject.trim() ||
+                    !topic.trim() ||
+                    sending
+                  }
                   className="w-full bg-[#262671] text-white rounded-lg py-2.5 text-sm font-semibold disabled:opacity-50 hover:bg-[#181850]"
                 >
                   {hi ? "तैयार करें" : "Generate"}

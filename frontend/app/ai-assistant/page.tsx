@@ -123,15 +123,14 @@ export default function AIAssistantPage() {
       window.removeEventListener("storage", sync);
     };
   }, []);
-  const [selectedTool, setSelectedTool] = useState("lesson");
+  const [selectedTool, setSelectedTool] = useState(() => {
+    if (typeof window === "undefined") return "lesson";
 
-  // Opened from a dashboard card, e.g. /ai-assistant?tool=worksheet
-  useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("tool");
-    if (wanted && tools.some((tool) => tool.id === wanted)) {
-      setSelectedTool(wanted);
-    }
-  }, []);
+    return wanted && tools.some((tool) => tool.id === wanted)
+      ? wanted
+      : "lesson";
+  });
   const [schoolClass, setSchoolClass] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
