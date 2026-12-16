@@ -537,11 +537,25 @@ function CourseContent() {
   const course = courseData[id];
   const hindiCourse = hindiCourseData[id];
 
-  const [language] = useState<"en" | "hi">(() =>
-    typeof window !== "undefined" && localStorage.getItem("language") === "hi"
-      ? "hi"
-      : "en"
-  );
+  const [language, setLanguage] = useState<"en" | "hi">("en");
+
+  // Read the saved language after the page loads, and re-check whenever the
+  // page is shown again, so a change made on the dashboard always applies.
+  useEffect(() => {
+    const sync = () =>
+      setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
+
+    sync();
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("focus", sync);
+    window.addEventListener("storage", sync);
+
+    return () => {
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
   const [activeLesson, setActiveLesson] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<number[]>([]);
   const [reflection, setReflection] = useState("");
@@ -1123,7 +1137,7 @@ function DashboardShell({
           <div className="px-6 py-5 border-b border-[#D3E6EA]">
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
             <p className="font-bold text-base text-[#081849] mt-3">
-              {hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
+              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
             </p>
             <p className="text-xs text-[#51607F]">
               {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
@@ -1244,7 +1258,7 @@ function DashboardShell({
             {children}
 
             <footer className="text-center text-xs text-[#081849] mt-9 pb-5">
-              © Gyaan Vriksh | Learn. Apply. Explore. Grow.
+              © Teacher Growth Hub | Learn. Apply. Explore. Grow.
             </footer>
           </div>
         </div>

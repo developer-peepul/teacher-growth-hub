@@ -92,11 +92,25 @@ const categories = [
 
 export default function LearnPage() {
 	const router = useRouter();
-	const [language] = useState<"en" | "hi">(() =>
-		typeof window !== "undefined" && localStorage.getItem("language") === "hi"
-			? "hi"
-			: "en"
-	);
+	const [language, setLanguage] = useState<"en" | "hi">("en");
+
+	// Read the saved language after the page loads, and re-check whenever the
+	// page is shown again, so a change made on the dashboard always applies.
+	useEffect(() => {
+	  const sync = () =>
+	    setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
+
+	  sync();
+	  window.addEventListener("pageshow", sync);
+	  window.addEventListener("focus", sync);
+	  window.addEventListener("storage", sync);
+
+	  return () => {
+	    window.removeEventListener("pageshow", sync);
+	    window.removeEventListener("focus", sync);
+	    window.removeEventListener("storage", sync);
+	  };
+	}, []);
 
 	const [category, setCategory] = useState("All");
 	const [search, setSearch] = useState("");

@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
 import Image from "next/image";
 
@@ -10,11 +10,25 @@ type Mode = "login" | "signup";
 
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
-  const [language, setLanguage] = useState<"en" | "hi">(() =>
-    typeof window !== "undefined" && localStorage.getItem("language") === "hi"
-      ? "hi"
-      : "en"
-  );
+  const [language, setLanguage] = useState<"en" | "hi">("en");
+
+  // Read the saved language after the page loads, and re-check whenever the
+  // page is shown again, so a change made on the dashboard always applies.
+  useEffect(() => {
+    const sync = () =>
+      setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
+
+    sync();
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("focus", sync);
+    window.addEventListener("storage", sync);
+
+    return () => {
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   const hi = language === "hi";
 
@@ -124,7 +138,7 @@ export default function LoginPage() {
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
           </div>
           <p className="text-sm font-semibold text-white mt-4">
-            {hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
+            {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
           </p>
         </div>
 
@@ -151,7 +165,7 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <p className="relative text-xs text-white/70">© Gyaan Vriksh</p>
+        <p className="relative text-xs text-white/70">© Teacher Growth Hub</p>
       </section>
 
       {/* Form panel */}
@@ -163,7 +177,7 @@ export default function LoginPage() {
           <div>
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
             <h1 className="text-lg font-bold text-[#081849] mt-3">
-              {hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
+              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
             </h1>
             <p className="text-xs text-[#51607F]">
               {hi ? "सीखें • लागू करें • आगे बढ़ें" : "Learn • Apply • Grow"}
@@ -190,7 +204,7 @@ export default function LoginPage() {
           <p className="text-sm text-[#51607F]">
             {mode === "login"
               ? hi ? "अपने शिक्षक खाते में प्रवेश करें।" : "Sign in to your teacher account."
-              : hi ? "ज्ञानवृक्ष से जुड़ें।" : "Join Gyaan Vriksh."}
+              : hi ? "टीचर ग्रोथ हब से जुड़ें।" : "Join Teacher Growth Hub."}
           </p>
         </div>
 
