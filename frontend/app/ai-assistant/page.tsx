@@ -83,12 +83,17 @@ const tools: Tool[] = [
 // Every AI request carries the teacher's login token so the server can
 // check who is asking.
 async function authHeaders() {
-  const { data } = await supabase.auth.getSession();
+  const { data, error } = await supabase.auth.getSession();
+
   const token = data.session?.access_token;
+
+  if (error || !token) {
+    throw new Error("Your session has expired. Please log in again.");
+  }
 
   return {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    Authorization: `Bearer ${token}`,
   };
 }
 
