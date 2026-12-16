@@ -15,6 +15,11 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
+
 type Tool = {
   id: string;
   icon: keyof typeof iconPaths;
@@ -99,15 +104,15 @@ export default function AIAssistantPage() {
       ? "hi"
       : "en"
   );
-  const [selectedTool, setSelectedTool] = useState(() => {
-    if (typeof window === "undefined") return "lesson";
+  const [selectedTool, setSelectedTool] = useState("lesson");
 
+  // Opened from a dashboard card, e.g. /ai-assistant?tool=worksheet
+  useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("tool");
-    return wanted && tools.some((tool) => tool.id === wanted)
-      ? wanted
-      : "lesson";
-  });
-
+    if (wanted && tools.some((tool) => tool.id === wanted)) {
+      setSelectedTool(wanted);
+    }
+  }, []);
   const [schoolClass, setSchoolClass] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
@@ -117,6 +122,19 @@ export default function AIAssistantPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState("");
   const responseRef = useRef<HTMLDivElement>(null);
+
+  // Conversation with the assistant
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState("");
+  const [chatSending, setChatSending] = useState(false);
+  const chatScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const box = chatScrollRef.current;
+    if (box && chatMessages.length > 0) {
+      box.scrollTop = box.scrollHeight;
+    }
+  }, [chatMessages, chatSending]);
 
   const hi = language === "hi";
 
@@ -157,6 +175,69 @@ export default function AIAssistantPage() {
   .replace(/\\\)/g, "$")
   // Convert HTML line breaks into readable spacing
   .replace(/<br\s*\/?>/gi, " ");
+  async function sendChat(text?: string) {
+    const message = (text ?? chatInput).trim();
+
+    if (!message || chatSending) return;
+
+    const updated: ChatMessage[] = [
+      ...chatMessages,
+      { role: "user", content: message },
+    ];
+
+    setChatMessages(updated);
+    setChatInput("");
+    setChatSending(true);
+
+    try {
+      const response = await fetch(
+        "https://teacher-growth-hub-api.onrender.com/chat",
+        {
+          method: "POST",
+          headers: await authHeaders(),
+          body: JSON.stringify({
+            // the server accepts at most 2000 characters per message
+            messages: updated.map((m) => ({
+              role: m.role,
+              content: m.content.slice(0, 2000),
+            })),
+            language,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(errorText(data.detail, "Chat failed."));
+      }
+
+      setChatMessages((previous) => [
+        ...previous,
+        {
+          role: "assistant",
+          content:
+            data.reply ||
+            (hi ? "उत्तर तैयार नहीं हो सका।" : "I couldn't generate a response."),
+        },
+      ]);
+    } catch (error) {
+      console.error("AI chat error:", error);
+
+      setChatMessages((previous) => [
+        ...previous,
+        {
+          role: "assistant",
+          content: hi
+            ? "उत्तर नहीं मिल सका। कृपया दोबारा प्रयास करें।"
+            : "Unable to get a response. Please try again.",
+        },
+      ]);
+    } finally {
+      setChatSending(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -235,6 +316,116 @@ export default function AIAssistantPage() {
             : "Prepare teaching resources, explore new ideas and find practical support for your classroom."
         }
       />
+
+      {/* CHAT WITH THE ASSISTANT */}
+      <section className="mt-9">
+        <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#D3E6EA] flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
+              <Icon name="sparkles" className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-bold text-[#081849]">
+                {hi ? "सहायक से बातचीत करें" : "Chat with your assistant"}
+              </h2>
+              <p className="text-xs text-[#51607F]">
+                {hi
+                  ? "शिक्षण से जुड़ा कोई भी सवाल पूछें।"
+                  : "Ask anything about your teaching."}
+              </p>
+            </div>
+          </div>
+
+          <div
+            ref={chatScrollRef}
+            className="h-80 overflow-y-auto p-5 space-y-4 bg-[#F7FBFC]"
+          >
+            {chatMessages.length === 0 && (
+              <div>
+                <p className="text-sm text-[#51607F] mb-3">
+                  {hi ? "शुरू करने के लिए कोई सवाल चुनें:" : "Try asking:"}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {(hi
+                    ? [
+                        "शांत कक्षा के लिए कुछ सुझाव दीजिए",
+                        "कमज़ोर विद्यार्थियों की मदद कैसे करें?",
+                        "एक रोचक शुरुआती गतिविधि बताइए",
+                      ]
+                    : [
+                        "Give me tips for managing a noisy class",
+                        "How can I support weak learners?",
+                        "Suggest a quick starter activity",
+                      ]
+                  ).map((question) => (
+                    <button
+                      key={question}
+                      type="button"
+                      onClick={() => sendChat(question)}
+                      className="text-left text-xs px-3 py-2 rounded-lg bg-white border border-[#D3E6EA] text-[#081849] hover:border-[#262671] transition"
+                    >
+                      {question}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {chatMessages.map((message, index) => (
+              <div
+                key={index}
+                className={`flex ${
+                  message.role === "user" ? "justify-end" : "justify-start"
+                }`}
+              >
+                {message.role === "user" ? (
+                  <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#262671] text-white px-4 py-3 text-sm whitespace-pre-wrap leading-relaxed">
+                    {message.content}
+                  </div>
+                ) : (
+                  <div className="max-w-[92%] rounded-2xl rounded-bl-sm bg-white border border-[#D3E6EA] text-[#081849] px-4 py-3 text-sm leading-relaxed [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_strong]:font-bold">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {message.content}
+                    </ReactMarkdown>
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {chatSending && (
+              <div className="flex justify-start">
+                <div className="bg-white border border-[#D3E6EA] rounded-xl px-4 py-3 text-sm text-[#51607F]">
+                  {hi ? "सोच रही हूँ..." : "Thinking..."}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendChat();
+            }}
+            className="p-4 border-t border-[#D3E6EA] bg-white flex items-center gap-3"
+          >
+            <input
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              maxLength={2000}
+              disabled={chatSending}
+              placeholder={hi ? "अपना सवाल लिखें..." : "Type your question..."}
+              className="flex-1 min-w-0 border border-[#D3E6EA] rounded-xl px-4 py-3 text-sm text-[#081849] outline-none focus:border-[#262671]"
+            />
+            <button
+              type="submit"
+              disabled={!chatInput.trim() || chatSending}
+              className="shrink-0 bg-[#262671] text-white rounded-xl px-5 py-3 text-sm font-semibold disabled:opacity-40 hover:bg-[#181850]"
+            >
+              {hi ? "भेजें" : "Send"}
+            </button>
+          </form>
+        </div>
+      </section>
 
       {/* TEACHING TOOLS */}
       <section className="mt-9">
@@ -664,7 +855,7 @@ function DashboardShell({
           <div className="px-6 py-5 border-b border-[#D3E6EA]">
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
             <p className="font-bold text-base text-[#081849] mt-3">
-              {hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
+              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
             </p>
             <p className="text-xs text-[#51607F]">
               {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
@@ -789,7 +980,7 @@ function DashboardShell({
             {children}
 
             <footer className="text-center text-xs text-[#081849] mt-9 pb-5">
-              © Gyaan Vriksh | Learn. Apply. Explore. Grow.
+              © Teacher Growth Hub | Learn. Apply. Explore. Grow.
             </footer>
           </div>
         </div>

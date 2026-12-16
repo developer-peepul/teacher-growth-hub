@@ -272,11 +272,7 @@ export default function Home() {
             </div>
 
             <div className="p-5">
-              <span className="text-xs font-semibold text-[#081849] bg-[#CFF1F5] border border-[#D3E6EA] px-2 py-1 rounded">
-                {hi ? "शिक्षणशास्त्र" : "PEDAGOGY"}
-              </span>
-
-              <h3 className="font-semibold mt-3 text-[#081849]">
+              <h3 className="font-semibold text-[#081849]">
                 {hi ? "प्रभावी शिक्षण विधियाँ" : "Effective Teaching Methods"}
               </h3>
 
@@ -304,11 +300,7 @@ export default function Home() {
             </div>
 
             <div className="p-5">
-              <span className="text-xs font-semibold text-[#081849] bg-[#CFF1F5] border border-[#D3E6EA] px-2 py-1 rounded">
-                {hi ? "गतिविधि आधारित" : "ACTIVITY BASED"}
-              </span>
-
-              <h3 className="font-semibold mt-3 text-[#081849]">
+              <h3 className="font-semibold text-[#081849]">
                 {hi ? "गतिविधि आधारित शिक्षण" : "Activity-Based Learning"}
               </h3>
 
@@ -336,11 +328,7 @@ export default function Home() {
             </div>
 
             <div className="p-5">
-              <span className="text-xs font-semibold text-[#081849] bg-[#CFF1F5] border border-[#D3E6EA] px-2 py-1 rounded">
-                {hi ? "डिजिटल शिक्षण" : "DIGITAL LEARNING"}
-              </span>
-
-              <h3 className="font-semibold mt-3 text-[#081849]">
+              <h3 className="font-semibold text-[#081849]">
                 {hi ? "शिक्षण में डिजिटल उपकरण" : "Digital Tools for Teaching"}
               </h3>
 
@@ -455,7 +443,7 @@ function DashboardShell({
               className="h-10 w-auto"
             />
             <p className="font-bold text-base text-[#081849] mt-3">
-              {hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
+              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
             </p>
             <p className="text-xs text-[#51607F]">
               {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
@@ -594,7 +582,7 @@ function DashboardShell({
             {children}
 
             <footer className="text-center text-xs text-[#081849] mt-9 pb-5">
-              © Gyaan Vriksh | Learn. Apply. Explore. Grow.
+              © Teacher Growth Hub | Learn. Apply. Explore. Grow.
             </footer>
           </div>
         </div>

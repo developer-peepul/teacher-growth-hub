@@ -129,7 +129,11 @@ export default function AIChatWidget({
         method: "POST",
         headers: await authHeaders(),
         body: JSON.stringify({
-          messages: updatedMessages,
+          // the server accepts at most 2000 characters per message
+          messages: updatedMessages.map((m) => ({
+            role: m.role,
+            content: m.content.slice(0, 2000),
+          })),
           language,
         }),
       });

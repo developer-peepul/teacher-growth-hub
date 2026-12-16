@@ -190,127 +190,9 @@ export default function LearnPage() {
 				}
 			/>
 
-			{/* VIDEOS */}
-
-			<section className="mt-9">
-				<div className="flex flex-wrap justify-between items-end gap-3 mb-5">
-					<div>
-						<h2 className="text-xl font-bold text-[#081849]">
-							{hi ? "वीडियो पाठ" : "Video Lessons"}
-						</h2>
-						<p className="text-sm text-[#51607F] mt-1">
-							{hi
-								? "प्लेयर की प्लेलिस्ट से कोई भी वीडियो चुनें।"
-								: "Pick any video from the playlist in the player."}
-						</p>
-					</div>
-
-					<a
-						href="https://www.youtube.com/@FoundationTraining-JigyasaAI"
-						target="_blank"
-						rel="noopener noreferrer"
-						className="text-sm font-semibold text-[#262671]"
-					>
-						{hi ? "YouTube पर चैनल देखें" : "View channel on YouTube"} →
-					</a>
-				</div>
-
-				<div className="max-w-3xl bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-3">
-					<iframe
-						src="https://www.youtube.com/embed/videoseries?list=UUTzOLK5-WFysjx0Mu8X_W8g"
-						title="Foundation Training videos"
-						className="w-full aspect-video rounded-lg"
-						loading="lazy"
-						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-						referrerPolicy="strict-origin-when-cross-origin"
-						allowFullScreen
-					/>
-				</div>
-			</section>
-
-			{/* LEARNING CATEGORIES */}
-
-			<section className="mt-9 mb-9">
-				<div className="mb-5">
-					<h2 className="text-xl font-bold text-[#081849]">
-						{hi ? "सीखने के विषय" : "Explore Learning Areas"}
-					</h2>
-					<p className="text-sm text-[#51607F] mt-1">
-						{hi
-							? "अपनी ज़रूरत के अनुसार विषय चुनें।"
-							: "Explore different areas of professional learning."}
-					</p>
-				</div>
-
-				<div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-					{[
-						{
-							en: "Teaching Methods",
-							hi: "शिक्षण विधियाँ",
-							desc: "Discover new ways to make lessons effective.",
-							hindiDesc: "पाठों को प्रभावी बनाने के नए तरीके जानें।",
-						},
-						{
-							en: "Classroom Strategies",
-							hi: "कक्षा रणनीतियाँ",
-							desc: "Manage classrooms and improve participation.",
-							hindiDesc: "कक्षा प्रबंधन और विद्यार्थियों की भागीदारी बढ़ाएँ।",
-						},
-						{
-							en: "Inclusive Education",
-							hi: "समावेशी शिक्षा",
-							desc: "Support students with different learning needs.",
-							hindiDesc: "विभिन्न सीखने की आवश्यकताओं वाले विद्यार्थियों की सहायता करें।",
-						},
-						{
-							en: "Digital Teaching",
-							hi: "डिजिटल शिक्षण",
-							desc: "Explore useful technology for your classroom.",
-							hindiDesc: "अपनी कक्षा के लिए उपयोगी तकनीक जानें।",
-						},
-						{
-							en: "Professional Development",
-							hi: "व्यावसायिक विकास",
-							desc: "Build your skills and develop as an educator.",
-							hindiDesc: "अपने कौशल विकसित करें और एक शिक्षक के रूप में आगे बढ़ें।",
-						},
-						{
-							en: "Assessment and Evaluation",
-							hi: "मूल्यांकन",
-							desc: "Understand student learning and assess progress.",
-							hindiDesc: "विद्यार्थियों की सीखने की प्रगति का मूल्यांकन करें।",
-						},
-					].map((item) => (
-						<button
-							key={item.en}
-							onClick={() =>
-								setCategory(
-									item.en === "Assessment and Evaluation"
-										? "All"
-										: item.en
-								)
-							}
-							className="text-left bg-white border border-[#D3E6EA] rounded-xl p-5 hover:border-[#262671] hover:shadow-sm transition"
-						>
-							<div className="w-10 h-1 rounded-full mb-4 bg-[#0A7FA6]" />
-							<h3 className="font-semibold text-[#081849] mb-2">
-								{hi ? item.hi : item.en}
-							</h3>
-							<p className="text-xs text-[#51607F] leading-relaxed">
-								{hi ? item.hindiDesc : item.desc}
-							</p>
-						</button>
-					))}
-				</div>
-			</section>
-
 			{/* SEARCH AND FILTER */}
 
-			<section className="mb-8">
-				<h2 className="text-xl font-bold text-[#081849] mb-4">
-					{hi ? "पाठ्यक्रम खोजें" : "Find Your Course"}
-				</h2>
-
+			<section className="mt-8">
 				<input
 					type="text"
 					value={search}
@@ -352,17 +234,12 @@ export default function LearnPage() {
 
 			{/* HORIZONTAL COURSE ROWS */}
 
-			<section className="mb-10">
+			<section className="mt-8">
 				<div className="flex justify-between items-center mb-5">
 					<div>
 						<h2 className="text-xl font-bold text-[#081849]">
 							{hi ? "आपके लिए उपलब्ध पाठ्यक्रम" : "Explore Courses"}
 						</h2>
-						<p className="text-sm text-[#51607F] mt-1">
-							{hi
-								? "अपनी पसंद के अनुसार कुछ नया सीखें।"
-								: "Discover something useful for your classroom."}
-						</p>
 					</div>
 					<span className="text-xs text-[#51607F]">
 						{filteredCourses.length} {hi ? "पाठ्यक्रम" : "courses"}
@@ -393,6 +270,44 @@ export default function LearnPage() {
 						)}
 					</div>
 				)}
+			</section>
+
+			{/* VIDEOS */}
+
+			<section className="mt-10 mb-10">
+				<div className="flex flex-wrap justify-between items-end gap-3 mb-5">
+					<div>
+						<h2 className="text-xl font-bold text-[#081849]">
+							{hi ? "वीडियो पाठ" : "Video Lessons"}
+						</h2>
+						<p className="text-sm text-[#51607F] mt-1">
+							{hi
+								? "प्लेयर की प्लेलिस्ट से कोई भी वीडियो चुनें।"
+								: "Pick any video from the playlist in the player."}
+						</p>
+					</div>
+
+					<a
+						href="https://www.youtube.com/@FoundationTraining-JigyasaAI"
+						target="_blank"
+						rel="noopener noreferrer"
+						className="text-sm font-semibold text-[#262671]"
+					>
+						{hi ? "YouTube पर चैनल देखें" : "View channel on YouTube"} →
+					</a>
+				</div>
+
+				<div className="max-w-3xl bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-3">
+					<iframe
+						src="https://www.youtube.com/embed/videoseries?list=UUTzOLK5-WFysjx0Mu8X_W8g"
+						title="Foundation Training videos"
+						className="w-full aspect-video rounded-lg"
+						loading="lazy"
+						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+						referrerPolicy="strict-origin-when-cross-origin"
+						allowFullScreen
+					/>
+				</div>
 			</section>
 		</DashboardShell>
 	);
@@ -486,7 +401,7 @@ function DashboardShell({
 							className="h-10 w-auto"
 						/>
 						<p className="font-bold text-base text-[#081849] mt-3">
-							{hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
+							{hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
 						</p>
 						<p className="text-xs text-[#51607F]">
 							{hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
@@ -617,7 +532,7 @@ function DashboardShell({
 						{children}
 
 						<footer className="text-center text-xs text-[#081849] mt-9 pb-5">
-							© Gyaan Vriksh | Learn. Apply. Explore. Grow.
+							© Teacher Growth Hub | Learn. Apply. Explore. Grow.
 						</footer>
 					</div>
 				</div>
