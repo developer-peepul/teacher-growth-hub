@@ -205,7 +205,7 @@ export default function AIAssistantPage() {
 
     try {
       const response = await fetch(
-        "https://teacher-growth-hub-api.onrender.com/chat",
+        "https://teacher-growth-hub-api-njxg.onrender.com/chat",
         {
           method: "POST",
           headers: await authHeaders(),
@@ -270,7 +270,7 @@ export default function AIAssistantPage() {
     setIsGenerating(true);
 
     try {
-      const response = await fetch("https://teacher-growth-hub-api.onrender.com/generate", {
+      const response = await fetch("https://teacher-growth-hub-api-njxg.onrender.com/generate", {
         method: "POST",
         headers: await authHeaders(),
         body: JSON.stringify({

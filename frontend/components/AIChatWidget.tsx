@@ -15,7 +15,7 @@ type Tool = {
   icon: string;
 };
 
-const API_URL = "https://teacher-growth-hub-api.onrender.com";
+const API_URL = "https://teacher-growth-hub-api-njxg.onrender.com";
 
 // Every AI request carries the teacher's login token so the server can
 // check who is asking.
