@@ -2,7 +2,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { API_URL, authHeaders, errorText } from "../lib/api";
+import { formatMathContent } from "../lib/markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -20,46 +21,7 @@ type Tool = {
   icon: string;
 };
 
-const API_URL = "https://teacher-growth-hub-api-njxg.onrender.com";
 
-// Every AI request carries the teacher's login token.
-async function authHeaders() {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-}
-
-function errorText(detail: unknown, fallback: string) {
-  return typeof detail === "string" && detail ? detail : fallback;
-}
-
-// Normalize mathematical expressions returned by the AI.
-function formatMathContent(content: string) {
-  // Convert standard LaTeX display delimiters: \[ ... \]
-  const standardMath = content.replace(
-    /\\\[\s*([\s\S]*?)\s*\\\]/g,
-    (_, formula) => `\n$$\n${formula.trim()}\n$$\n`
-  );
-
-  // Convert standalone square-bracket equations: [ ... ]
-  return standardMath.replace(
-    /^[ \t]*\[\s*([\s\S]*?)\s*\][ \t]*$/gm,
-    (match, formula) => {
-      const trimmed = formula.trim();
-
-      const looksLikeMath =
-        /\\[a-zA-Z]+|[\^_=]|[+\-*\/]/.test(trimmed);
-
-      return looksLikeMath
-        ? `\n$$\n${trimmed}\n$$\n`
-        : match;
-    }
-  );
-}
 
 const tools: Tool[] = [
   { id: "lesson", title: "Create Lesson Plan", hindi: "पाठ योजना बनाएँ", icon: "book" },

@@ -19,14 +19,27 @@ logger = logging.getLogger("teacher-growth-hub")
 
 app = FastAPI(title="Gyaan Vriksh API")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
+# Origins allowed to call this API from a browser. Add more with the
+# CORS_ORIGINS environment variable (comma separated). To also allow Vercel
+# preview deployments, set CORS_ORIGIN_REGEX, for example
+# https://teacher-growth-hub-frontend-[a-z0-9-]+\.vercel\.app (off by default).
+DEFAULT_ORIGINS = [
     "http://localhost:3000",
     "https://teacher-growth-hub-frontend.vercel.app",
     "https://teacher-growth-hub-frontend-rho.vercel.app",
     "https://teacher-growth-hub-frontend-njxg.onrender.com",
-    ],
+]
+extra_origins = [
+    origin.strip()
+    for origin in (os.getenv("CORS_ORIGINS") or "").split(",")
+    if origin.strip()
+]
+origin_regex = os.getenv("CORS_ORIGIN_REGEX") or None
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=DEFAULT_ORIGINS + extra_origins,
+    allow_origin_regex=origin_regex,
     allow_credentials=True,
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type"],
@@ -53,7 +66,7 @@ if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
     )
 
 MODEL = "openai/gpt-oss-20b"
-REQUESTS_PER_MINUTE = 15
+REQUESTS_PER_MINUTE = int(os.getenv("REQUESTS_PER_MINUTE", "15"))
 MAX_CHAT_MESSAGES = 12
 
 # ---------------------------------------------------------------------------
@@ -111,6 +124,10 @@ def current_user(authorization: str | None = Header(default=None)) -> str:
 
 # ---------------------------------------------------------------------------
 # A simple limit on how fast one teacher can call the AI.
+#
+# The counters live in this process's memory: they reset when the server
+# restarts and are not shared between instances. That is fine for a single
+# Render instance; move them to Redis or Supabase if you scale out.
 # ---------------------------------------------------------------------------
 
 _recent: dict[str, deque] = defaultdict(deque)
@@ -389,6 +406,24 @@ def search_knowledge(
 
     return result.data
 # ---------------------------------------------------------------------------
+# Developer-only test routes (/test-*). They call Gemini and write to the
+# knowledge database with the admin key, so they are switched off unless
+# ENABLE_TEST_ROUTES=true is set (for example in your local .env).
+# ---------------------------------------------------------------------------
+
+ENABLE_TEST_ROUTES = (os.getenv("ENABLE_TEST_ROUTES") or "").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+
+
+def require_test_routes():
+    if not ENABLE_TEST_ROUTES:
+        raise HTTPException(404, "Not found")
+
+
+# ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
 
@@ -402,7 +437,7 @@ def home():
 def health():
     return {"status": "healthy"}
 
-@app.get("/test-embedding")
+@app.get("/test-embedding", dependencies=[Depends(require_test_routes)])
 def test_embedding():
     sample_text = (
         "Activity-based learning strategies for teaching "
@@ -419,7 +454,7 @@ def test_embedding():
     }
 
 
-@app.get("/test-supabase")
+@app.get("/test-supabase", dependencies=[Depends(require_test_routes)])
 def test_supabase():
     if not supabase_admin:
         raise HTTPException(
@@ -449,7 +484,7 @@ def test_supabase():
             "Could not access the Supabase knowledge database."
         )
 
-@app.post("/test-knowledge-ingestion")
+@app.post("/test-knowledge-ingestion", dependencies=[Depends(require_test_routes)])
 def test_knowledge_ingestion():
     sample_text = """
     Activity-based learning is an approach in which students
@@ -470,7 +505,7 @@ def test_knowledge_ingestion():
     )
 
     return result
-@app.get("/test-knowledge-search")
+@app.get("/test-knowledge-search", dependencies=[Depends(require_test_routes)])
 def test_knowledge_search():
     results = search_knowledge(
         query="How can teachers make classroom learning more engaging?",
