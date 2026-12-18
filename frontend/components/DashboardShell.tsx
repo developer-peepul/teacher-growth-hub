@@ -23,12 +23,12 @@ const navItems = [
     path: "/teacher-shorts",
   },
   {
-    icon: "users" as const,
-    en: "Teacher Community",
-    hi: "शिक्षक समुदाय",
-    path: null,
-  },
-  { icon: "bulb" as const, en: "Innovation Lab", hi: "इनोवेशन लैब", path: null },
+  icon: "users" as const,
+  en: "Teacher Community",
+  hi: "शिक्षक समुदाय",
+  path: "/teacher-community",
+},
+  { icon: "bulb" as const, en: "Innovation Lab", hi: "इनोवेशन लैब", path: "/innovation-lab" },
   {
     icon: "growth" as const,
     en: "My Growth",

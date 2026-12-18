@@ -32,6 +32,13 @@ type ReflectionRecord = {
   updated_at: string;
 };
 
+type SavedResource = {  
+  id: string;
+  title: string;
+  resource_type: string;
+  content: string;
+  created_at: string;
+};
 // Same catalog as the Learn page; ids are strings here because they are
 // stored as text in Supabase.
 const courses: Course[] = catalogCourses.map((course) => ({
@@ -67,11 +74,43 @@ export default function MyGrowthPage() {
   const [teacher, setTeacher] = useState<TeacherProfile | null>(null);
   const [progressRecords, setProgressRecords] = useState<ProgressRecord[]>([]);
   const [reflections, setReflections] = useState<ReflectionRecord[]>([]);
+  const [savedResources, setSavedResources] = useState<SavedResource[]>([]);
+  const [deletingResource, setDeletingResource] = useState<string | null>(null);
+  const [selectedResourceId, setSelectedResourceId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const hi = language === "hi";
+  async function deleteResource(id: string) {
+  const confirmed = window.confirm(
+    hi
+      ? "क्या आप इस सामग्री को हटाना चाहते हैं?"
+      : "Are you sure you want to delete this resource?"
+  );
 
+  if (!confirmed) return;
+
+  setDeletingResource(id);
+
+  const { error } = await supabase
+    .from("saved_resources")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert(
+      hi
+        ? "सामग्री हटाई नहीं जा सकी।"
+        : "Could not delete the resource."
+    );
+  } else {
+    setSavedResources((previous) =>
+      previous.filter((resource) => resource.id !== id)
+    );
+  }
+
+  setDeletingResource(null);
+}
   useEffect(() => {
     let active = true;
 
@@ -86,32 +125,42 @@ export default function MyGrowthPage() {
 
       const userId = authData.user.id;
 
-      const [profileResult, progressResult, reflectionResult] =
-        await Promise.all([
-          supabase
-            .from("teacher_profiles")
-            .select("full_name")
-            .eq("id", userId)
-            .maybeSingle(),
+      const [
+  profileResult,
+  progressResult,
+  reflectionResult,
+  resourcesResult,
+] = await Promise.all([
+  supabase
+    .from("teacher_profiles")
+    .select("full_name")
+    .eq("id", userId)
+    .maybeSingle(),
 
-          supabase
-            .from("course_progress")
-            .select("course_id, completed_lessons")
-            .eq("teacher_id", userId),
+  supabase
+    .from("course_progress")
+    .select("course_id, completed_lessons")
+    .eq("teacher_id", userId),
 
-          supabase
-            .from("lesson_reflections")
-            .select("course_id, lesson_index, reflection, updated_at")
-            .eq("teacher_id", userId)
-            .order("updated_at", { ascending: false }),
-        ]);
+  supabase
+    .from("lesson_reflections")
+    .select("course_id, lesson_index, reflection, updated_at")
+    .eq("teacher_id", userId)
+    .order("updated_at", { ascending: false }),
 
+  supabase
+    .from("saved_resources")
+    .select("id, title, resource_type, content, created_at")
+    .eq("teacher_id", userId)
+    .order("created_at", { ascending: false }),
+]);
       if (!active) return;
 
       if (
         profileResult.error ||
         progressResult.error ||
-        reflectionResult.error
+        reflectionResult.error ||
+        resourcesResult.error
       ) {
         setError(
           hi
@@ -124,6 +173,7 @@ export default function MyGrowthPage() {
 
       setTeacher(profileResult.data);
       setProgressRecords(progressResult.data ?? []);
+      setSavedResources(resourcesResult.data ?? []);
 
       setReflections(
         (reflectionResult.data ?? []).filter(
@@ -397,6 +447,98 @@ export default function MyGrowthPage() {
 
         </div>
 
+      </section>
+    
+      {/* MY PORTFOLIO */}
+
+      <section className="mt-9">
+        <div className="mb-5">
+          <h2 className="text-xl font-bold">
+            {hi ? "मेरा पोर्टफोलियो" : "My Portfolio"}
+          </h2>
+          <p className="text-sm text-[#51607F] mt-1">
+            {hi
+              ? "आपकी सहेजी गई AI शिक्षण सामग्री।"
+              : "Your saved AI-generated teaching resources."}
+          </p>
+        </div>
+
+        {savedResources.length === 0 ? (
+          <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-7">
+            <p className="font-semibold mb-2">
+              {hi ? "आपका पोर्टफोलियो तैयार है।" : "Your portfolio is ready."}
+            </p>
+            <p className="text-sm text-[#51607F]">
+              {hi
+                ? "AI Teaching Assistant में सामग्री तैयार करके Save Resource पर क्लिक करें।"
+                : "Generate a resource in AI Teaching Assistant and click Save Resource. It will appear here."}
+            </p>
+            <button
+              onClick={() => router.push("/ai-assistant")}
+              className="mt-4 px-5 py-2 bg-[#262671] text-white rounded-lg text-sm font-semibold hover:bg-[#181850]"
+            >
+              {hi ? "AI असिस्टेंट खोलें" : "Open AI Assistant"}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {savedResources.map((resource) => (
+              <div
+                key={resource.id}
+                className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5"
+              >
+                <div className="flex flex-wrap justify-between items-start gap-3">
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-[#081849]">
+                      {resource.title}
+                    </h3>
+                    <p className="text-xs text-[#51607F] mt-1">
+                      {resource.resource_type} ·{" "}
+                      {new Date(resource.created_at).toLocaleDateString(
+                        hi ? "hi-IN" : "en-IN"
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() =>
+                        setSelectedResourceId(
+                          selectedResourceId === resource.id
+                            ? null
+                            : resource.id
+                        )
+                      }
+                      className="text-sm font-semibold text-[#262671] border border-[#D3E6EA] rounded-lg px-3 py-2"
+                    >
+                      {selectedResourceId === resource.id
+                        ? hi ? "बंद करें" : "Close"
+                        : hi ? "देखें" : "View"}
+                    </button>
+
+                    <button
+                      onClick={() => deleteResource(resource.id)}
+                      disabled={deletingResource === resource.id}
+                      className="text-sm font-semibold text-red-600 border border-red-200 rounded-lg px-3 py-2 disabled:opacity-50"
+                    >
+                      {deletingResource === resource.id
+                        ? hi ? "हटा रहे हैं..." : "Deleting..."
+                        : hi ? "हटाएँ" : "Delete"}
+                    </button>
+                  </div>
+                </div>
+
+                {selectedResourceId === resource.id && (
+                  <div className="mt-5 pt-4 border-t border-[#D3E6EA]">
+                    <div className="whitespace-pre-wrap text-sm leading-7 text-[#081849]">
+                      {resource.content}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* CLASSROOM REFLECTIONS */}
