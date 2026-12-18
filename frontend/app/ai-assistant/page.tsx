@@ -5,16 +5,19 @@ import {
   useRef,
   useState,
   type FormEvent,
-  type ReactNode,
 } from "react";
 
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import Image from "next/image";
+import { API_URL, authHeaders, errorText } from "../../lib/api";
+import { cleanGeneratedContent, formatMathContent } from "../../lib/markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import DashboardShell from "../../components/DashboardShell";
+import PageBanner from "../../components/PageBanner";
+import Icon, { type IconName } from "../../components/Icon";
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
@@ -22,7 +25,7 @@ type ChatMessage = {
 
 type Tool = {
   id: string;
-  icon: keyof typeof iconPaths;
+  icon: IconName;
   title: string;
   hindi: string;
   description: string;
@@ -80,26 +83,6 @@ const tools: Tool[] = [
   },
 ];
 
-// Every AI request carries the teacher's login token so the server can
-// check who is asking.
-async function authHeaders() {
-  const { data, error } = await supabase.auth.getSession();
-
-  const token = data.session?.access_token;
-
-  if (error || !token) {
-    throw new Error("Your session has expired. Please log in again.");
-  }
-
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  };
-}
-
-function errorText(detail: unknown, fallback: string) {
-  return typeof detail === "string" && detail ? detail : fallback;
-}
 
 export default function AIAssistantPage() {
   const router = useRouter();
@@ -179,20 +162,7 @@ export default function AIAssistantPage() {
   const selectedToolDetails = tools.find(
     (tool) => tool.id === selectedTool
   );
-  const formattedContent = generatedContent
-  // Correct escaped Markdown characters
-  .replace(/\\([#*_`~])/g, "$1")
-  // Correct escaped mathematical delimiters
-  .replace(/\\\\\[/g, "$$")
-  .replace(/\\\\\]/g, "$$")
-  .replace(/\\\[/g, "$$")
-  .replace(/\\\]/g, "$$")
-  .replace(/\\\\\(/g, "$")
-  .replace(/\\\\\)/g, "$")
-  .replace(/\\\(/g, "$")
-  .replace(/\\\)/g, "$")
-  // Convert HTML line breaks into readable spacing
-  .replace(/<br\s*\/?>/gi, " ");
+    const formattedContent = cleanGeneratedContent(generatedContent);
   async function sendChat(text?: string) {
     const message = (text ?? chatInput).trim();
 
@@ -209,10 +179,10 @@ export default function AIAssistantPage() {
 
     try {
       const response = await fetch(
-        "https://teacher-growth-hub-api-njxg.onrender.com/chat",
+        `${API_URL}/chat`,
         {
           method: "POST",
-          headers: await authHeaders(),
+          headers: await authHeaders({ required: true }),
           body: JSON.stringify({
             // the server accepts at most 2000 characters per message
             messages: updated.map((m) => ({
@@ -274,9 +244,9 @@ export default function AIAssistantPage() {
     setIsGenerating(true);
 
     try {
-      const response = await fetch("https://teacher-growth-hub-api-njxg.onrender.com/generate", {
+      const response = await fetch(`${API_URL}/generate`, {
         method: "POST",
-        headers: await authHeaders(),
+        headers: await authHeaders({ required: true }),
         body: JSON.stringify({
           tool: selectedToolDetails?.title || "Teaching Assistance",
           class_level: schoolClass,
@@ -318,6 +288,7 @@ export default function AIAssistantPage() {
       language={language}
       title={hi ? "AI शिक्षण सहायक" : "AI Teaching Assistant"}
       activePath="/ai-assistant"
+      showChatWidget={false}
     >
       <PageBanner
         eyebrow={
@@ -402,8 +373,11 @@ export default function AIAssistantPage() {
                   </div>
                 ) : (
                   <div className="max-w-[92%] rounded-2xl rounded-bl-sm bg-white border border-[#D3E6EA] text-[#081849] px-4 py-3 text-sm leading-relaxed [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_strong]:font-bold">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {message.content}
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm, remarkMath]}
+                      rehypePlugins={[rehypeKatex]}
+                    >
+                      {formatMathContent(message.content)}
                     </ReactMarkdown>
                   </div>
                 )}
@@ -790,287 +764,5 @@ export default function AIAssistantPage() {
         </section>
       )}
     </DashboardShell>
-  );
-}
-
-/* ---------- Dashboard layout ---------- */
-
-const navItems = [
-  { icon: "home" as const, en: "Home", hi: "होम", path: "/" },
-  { icon: "book" as const, en: "Learn", hi: "सीखें", path: "/learn" },
-  {
-    icon: "sparkles" as const,
-    en: "AI Teaching Assistant",
-    hi: "AI शिक्षण सहायक",
-    path: "/ai-assistant",
-  },
-  { icon: "video" as const, en: "Teacher Shorts", hi: "शिक्षक शॉर्ट्स", path: null },
-  { icon: "users" as const, en: "Teacher Community", hi: "शिक्षक समुदाय", path: null },
-  { icon: "bulb" as const, en: "Innovation Lab", hi: "इनोवेशन लैब", path: null },
-  { icon: "growth" as const, en: "My Growth", hi: "मेरी प्रगति", path: "/my-growth" },
-];
-
-type ShellProps = {
-  language: "en" | "hi";
-  title: string;
-  activePath: string;
-  children: ReactNode;
-};
-
-function DashboardShell({
-  language,
-  title,
-  activePath,
-  children,
-}: ShellProps) {
-  const router = useRouter();
-  const [name, setName] = useState<string | null>(null);
-  const hi = language === "hi";
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadName() {
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) return;
-
-      const user = data.session.user;
-
-      const { data: profile } = await supabase
-        .from("teacher_profiles")
-        .select("full_name")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (active) {
-        setName(profile?.full_name || user.email || "Teacher");
-      }
-    }
-
-    loadName();
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  async function handleLogout() {
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      alert(error.message);
-      return;
-    }
-
-    router.replace("/login");
-  }
-
-  return (
-    <main className="font-sans min-h-screen bg-[#F4FAFB] text-[#081849]">
-      <div className="flex min-h-screen">
-        {/* SIDEBAR */}
-        <aside className="hidden lg:flex w-64 bg-white border-r border-[#D3E6EA] flex-col fixed inset-y-0 left-0 z-20">
-          <div className="px-6 py-5 border-b border-[#D3E6EA]">
-            <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
-            <p className="font-bold text-base text-[#081849] mt-3">
-              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
-            </p>
-            <p className="text-xs text-[#51607F]">
-              {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
-            </p>
-          </div>
-
-          <div className="px-3 py-5 flex-1 overflow-y-auto">
-            <p className="text-xs uppercase tracking-wider text-[#081849] font-semibold px-3 mb-3">
-              {hi ? "मुख्य मेनू" : "MAIN MENU"}
-            </p>
-
-            <nav className="space-y-1">
-              {navItems.map((item) => {
-                const isActive = item.path === activePath;
-
-                return (
-                  <button
-                    key={item.en}
-                    type="button"
-                    disabled={!item.path}
-                    onClick={() => item.path && router.push(item.path)}
-                    className={`w-full text-left flex items-center gap-2 px-2.5 py-3 rounded-xl text-[13px] text-[#081849] transition-colors ${
-                      isActive
-                        ? "bg-[#CFF1F5] border-l-4 border-[#262671] font-semibold"
-                        : item.path
-                          ? "hover:bg-[#CFF1F5]"
-                          : "cursor-default"
-                    }`}
-                  >
-                    <Icon
-                      name={item.icon}
-                      className="w-5 h-5 shrink-0 text-[#0A7FA6]"
-                    />
-                    <span className="flex-1">{hi ? item.hi : item.en}</span>
-
-                    {!item.path && (
-                      <span className="text-[10px] font-semibold rounded-full bg-[#EAF4F6] text-[#0A7FA6] px-1.5 py-0.5">
-                        {hi ? "जल्द" : "Soon"}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          {name && (
-            <div className="p-4 border-t border-[#D3E6EA]">
-              <div className="flex items-center gap-3 rounded-xl border border-[#D3E6EA] bg-[#F4FAFB] p-3">
-                <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-[#262671] to-[#25A4B5] text-white flex items-center justify-center font-bold">
-                  {name.charAt(0).toUpperCase()}
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold truncate text-[#081849]" title={name}>
-                    {name}
-                  </p>
-                  <p className="text-xs text-[#51607F]">
-                    {hi ? "शिक्षक खाता" : "Teacher account"}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title={hi ? "लॉगआउट" : "Logout"}
-                  aria-label={hi ? "लॉगआउट" : "Logout"}
-                  className="shrink-0 rounded-lg p-2 text-[#0A7FA6] hover:bg-[#CFF1F5] transition-colors"
-                >
-                  <Icon name="logout" />
-                </button>
-              </div>
-            </div>
-          )}
-        </aside>
-
-        {/* MAIN CONTENT */}
-        <div className="flex-1 lg:ml-64 min-w-0">
-          <header className="bg-white border-b border-[#D3E6EA] sticky top-0 z-10">
-            <div className="px-5 md:px-8 py-4 flex justify-between items-center gap-3">
-              <div>
-                <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-7 w-auto lg:hidden" />
-                <h2 className="font-semibold text-lg text-[#081849]">{title}</h2>
-              </div>
-
-              <div className="flex items-center gap-3">
-
-                {name && (
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="lg:hidden text-sm text-[#081849] hover:bg-[#CFF1F5] rounded-lg px-3 py-2"
-                  >
-                    {hi ? "लॉगआउट" : "Logout"}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* MOBILE NAVIGATION */}
-            <nav className="lg:hidden flex gap-2 overflow-x-auto px-5 pb-3">
-              {navItems
-                .filter((item) => item.path)
-                .map((item) => (
-                  <button
-                    key={item.en}
-                    type="button"
-                    onClick={() => router.push(item.path!)}
-                    className={`shrink-0 rounded-lg px-3 py-2 text-sm text-[#081849] border border-[#D3E6EA] ${
-                      item.path === activePath
-                        ? "bg-[#CFF1F5] font-semibold"
-                        : "bg-white"
-                    }`}
-                  >
-                    {hi ? item.hi : item.en}
-                  </button>
-                ))}
-            </nav>
-          </header>
-
-          <div className="p-5 md:p-8 pb-24 max-w-7xl mx-auto">
-            {children}
-
-            <footer className="text-center text-xs text-[#081849] mt-9 pb-5">
-              © Teacher Growth Hub | Learn. Apply. Explore. Grow.
-            </footer>
-          </div>
-        </div>
-      </div>
-    </main>
-  );
-}
-
-/* ---------- Page banner ---------- */
-
-type BannerProps = {
-  eyebrow: string;
-  title: string;
-  text: string;
-};
-
-function PageBanner({ eyebrow, title, text }: BannerProps) {
-  return (
-    <section className="rounded-2xl p-7 md:p-10 bg-gradient-to-r from-[#262671] via-[#0A7FA6] to-[#25A4B5] shadow-sm relative overflow-hidden text-white">
-      <div className="relative z-10 max-w-2xl">
-        <p className="text-white/80 text-sm font-semibold mb-3">{eyebrow}</p>
-        <h1 className="text-3xl md:text-4xl font-bold mb-3 text-white">
-          {title}
-        </h1>
-        <p className="text-white/90 text-sm md:text-base leading-relaxed">
-          {text}
-        </p>
-      </div>
-
-      <div className="absolute -right-10 -top-16 w-64 h-64 rounded-full border border-white/15 hidden sm:block" />
-      <div className="absolute right-16 -bottom-24 w-56 h-56 rounded-full bg-white/5 hidden sm:block" />
-    </section>
-  );
-}
-
-/* ---------- Icons ---------- */
-
-const iconPaths = {
-  home: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",
-  book: "M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2V5zm0 15a2 2 0 002 2h13v-4",
-  sparkles: "M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6zM19 16v5M16.5 18.5h5",
-  video: "M4 6h11v12H4zM15 10l6-3v10l-6-3",
-  users: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M18 14a7 7 0 014 7",
-  bulb: "M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V16h8v-1.3A7 7 0 0012 2z",
-  growth: "M3 17l6-6 4 4 8-8M15 7h6v6",
-  lesson: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7",
-  worksheet: "M9 4H6v17h12V4h-3M9 3h6v3H9zM9 12l2 2 4-4",
-  chat: "M4 5h16v11H9l-5 4z",
-  monitor: "M3 4h18v12H3zM8 20h8M12 16v4",
-  target: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8",
-  logout: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
-};
-
-function Icon({
-  name,
-  className = "w-5 h-5",
-}: {
-  name: keyof typeof iconPaths;
-  className?: string;
-}) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d={iconPaths[name]} />
-    </svg>
   );
 }
