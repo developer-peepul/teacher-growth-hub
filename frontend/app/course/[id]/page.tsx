@@ -1066,7 +1066,7 @@ const navItems = [
   { icon: "home" as const, en: "Home", hi: "होम", path: "/" },
   { icon: "book" as const, en: "Learn", hi: "सीखें", path: "/learn" },
   { icon: "sparkles" as const, en: "AI Teaching Assistant", hi: "AI शिक्षण सहायक", path: "/ai-assistant" },
-  { icon: "video" as const, en: "Teacher Shorts", hi: "शिक्षक शॉर्ट्स", path: null },
+  { icon: "video" as const, en: "Teacher Shorts", hi: "शिक्षक शॉर्ट्स", path: "/teacher-shorts" },
   { icon: "users" as const, en: "Teacher Community", hi: "शिक्षक समुदाय", path: null },
   { icon: "bulb" as const, en: "Innovation Lab", hi: "इनोवेशन लैब", path: null },
   { icon: "growth" as const, en: "My Growth", hi: "मेरी प्रगति", path: "/my-growth" },
@@ -1137,7 +1137,7 @@ function DashboardShell({
           <div className="px-6 py-5 border-b border-[#D3E6EA]">
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
             <p className="font-bold text-base text-[#081849] mt-3">
-              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+              {hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
             </p>
             <p className="text-xs text-[#51607F]">
               {hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
@@ -1258,7 +1258,7 @@ function DashboardShell({
             {children}
 
             <footer className="text-center text-xs text-[#081849] mt-9 pb-5">
-              © Teacher Growth Hub | Learn. Apply. Explore. Grow.
+              © Gyaan Vriksh | Learn. Apply. Explore. Grow.
             </footer>
           </div>
         </div>

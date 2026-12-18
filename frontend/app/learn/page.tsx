@@ -415,7 +415,7 @@ function DashboardShell({
 							className="h-10 w-auto"
 						/>
 						<p className="font-bold text-base text-[#081849] mt-3">
-							{hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+							{hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
 						</p>
 						<p className="text-xs text-[#51607F]">
 							{hi ? "आपका शिक्षण साथी" : "Your teaching companion"}
@@ -546,7 +546,7 @@ function DashboardShell({
 						{children}
 
 						<footer className="text-center text-xs text-[#081849] mt-9 pb-5">
-							© Teacher Growth Hub | Learn. Apply. Explore. Grow.
+							© Gyaan Vriksh | Learn. Apply. Explore. Grow.
 						</footer>
 					</div>
 				</div>

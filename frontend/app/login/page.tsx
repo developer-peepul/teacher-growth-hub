@@ -138,7 +138,7 @@ export default function LoginPage() {
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
           </div>
           <p className="text-sm font-semibold text-white mt-4">
-            {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+            {hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
           </p>
         </div>
 
@@ -165,7 +165,7 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <p className="relative text-xs text-white/70">© Teacher Growth Hub</p>
+        <p className="relative text-xs text-white/70">© Gyaan Vriksh</p>
       </section>
 
       {/* Form panel */}
@@ -177,7 +177,7 @@ export default function LoginPage() {
           <div>
             <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto" />
             <h1 className="text-lg font-bold text-[#081849] mt-3">
-              {hi ? "शिक्षक विकास हब" : "Teacher Growth Hub"}
+              {hi ? "ज्ञानवृक्ष" : "Gyaan Vriksh"}
             </h1>
             <p className="text-xs text-[#51607F]">
               {hi ? "सीखें • लागू करें • आगे बढ़ें" : "Learn • Apply • Grow"}
@@ -204,7 +204,7 @@ export default function LoginPage() {
           <p className="text-sm text-[#51607F]">
             {mode === "login"
               ? hi ? "अपने शिक्षक खाते में प्रवेश करें।" : "Sign in to your teacher account."
-              : hi ? "टीचर ग्रोथ हब से जुड़ें।" : "Join Teacher Growth Hub."}
+              : hi ? "ज्ञानवृक्ष से जुड़ें।" : "Join Gyaan Vriksh."}
           </p>
         </div>
 
