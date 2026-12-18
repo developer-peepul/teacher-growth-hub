@@ -16,7 +16,7 @@ ALLOWED_INTENTS = {
 }
 
 
-def classify_with_ollama(message: str) -> dict:
+def classify_intent(message: str) -> dict:
     text = message.lower()
 
     intent_keywords = {
@@ -408,6 +408,9 @@ def validate_lesson_plan(response: str) -> list[str]:
         ],
         "homework": [
             "गृहकार्य",
+            "होमवर्क",
+            "homework",
+            "home assignment",
         ],
     }
 
@@ -417,9 +420,12 @@ def validate_lesson_plan(response: str) -> list[str]:
 
     # Extract lesson duration
     duration_match = re.search(
-        r"(?:अवधि|समय)\s*[:：]?\s*(\d+)\s*मिनट",
-        response
-    )
+    r"\*{0,2}(?:समयावधि|अवधि|समय|duration|time)"
+    r"\*{0,2}\s*[:：]?\*{0,2}\s*"
+    r"(\d+)\s*(?:मिनट|मिनिट|minutes?|mins?)",
+    response,
+    re.IGNORECASE
+)
 
     # Extract activity time ranges
     time_ranges = re.findall(
@@ -468,7 +474,7 @@ def run_teacher_agent(
     """
 
     # 1. Understand the teacher's request
-    classification = classify_with_ollama(message)
+    classification = classify_intent(message)
 
     intent = classification["intent"]
     needs_knowledge = classification["needs_knowledge"]

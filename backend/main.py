@@ -57,17 +57,7 @@ REQUESTS_PER_MINUTE = 15
 MAX_CHAT_MESSAGES = 12
 
 # ---------------------------------------------------------------------------
-# Local Ollama configuration
 # ---------------------------------------------------------------------------
-
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3:8b")
-
-EMBEDDING_MODEL = os.getenv(
-    "EMBEDDING_MODEL",
-    "qwen3-embedding:0.6b"
-)
 
 # ---------------------------------------------------------------------------
 # Who is calling? Only signed-in teachers may use the AI.
@@ -181,111 +171,7 @@ def ask_ai(messages: list[dict], max_tokens: int) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Local Ollama functions
 # ---------------------------------------------------------------------------
-
-
-def ask_ollama(prompt: str, system: str = "", max_tokens: int = 1000) -> str:
-    """Generate a response using the locally running Ollama model."""
-
-    payload = {
-        "model": OLLAMA_MODEL,
-        "messages": [
-            {
-                "role": "system",
-                "content": system
-            },
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
-        "stream": False,
-        "think": False,
-        "options": {
-            "temperature": 0.5,
-            "num_predict": max_tokens,
-            "num_ctx": 4096,
-            "num_thread": 8,
-        },
-    }
-
-    request = urllib.request.Request(
-        f"{OLLAMA_URL}/api/chat",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-
-    try:
-        start_time = time.time()
-
-        with urllib.request.urlopen(request, timeout=600) as response:
-            result = json.load(response)
-
-        elapsed = time.time() - start_time
-
-        message = result.get("message", {})
-        answer = message.get("content", "")
-        print("THINKING FIELD:", message.get("thinking", "Not returned"))
-        print("DONE REASON:", result.get("done_reason"))
-
-        print("OLLAMA DETAILS:")
-        print("Output tokens:", result.get("eval_count"))
-        print(
-            "Generation speed:",
-            round(
-                result.get("eval_count", 0) /
-                (result.get("eval_duration", 1) / 1_000_000_000),
-                2
-            ),
-            "tokens/second"
-        )
-        print(f"\nOLLAMA GENERATION TIME: {elapsed:.2f} seconds")
-
-        return answer
-
-    except Exception:
-        logger.exception("Ollama generation failed.")
-        raise HTTPException(
-            502,
-            "The local AI model could not generate a response."
-        )
-
-
-def generate_embedding(text: str) -> list[float]:
-    """Generate a 1024-dimensional embedding using Ollama."""
-
-    payload = {
-        "model": EMBEDDING_MODEL,
-        "input": text,
-    }
-
-    request = urllib.request.Request(
-        f"{OLLAMA_URL}/api/embed",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            result = json.load(response)
-
-        embeddings = result.get("embeddings", [])
-
-        if not embeddings or len(embeddings[0]) != 1024:
-            raise ValueError("Unexpected embedding dimensions.")
-
-        return embeddings[0]
-
-    except Exception:
-        logger.exception("Ollama embedding generation failed.")
-        raise HTTPException(
-            502,
-            "The knowledge embedding could not be generated."
-        )
-
 
 # ---------------------------------------------------------------------------
 # Educational document text processing
@@ -372,7 +258,10 @@ def store_knowledge_document(
         chunk_records = []
 
         for index, chunk in enumerate(chunks):
-            embedding = generate_embedding(chunk)
+            embedding = generate_embedding(
+            chunk,
+            task_type="RETRIEVAL_DOCUMENT"
+)
 
             chunk_records.append({
                 "document_id": document_id,
@@ -415,6 +304,57 @@ def store_knowledge_document(
 
         logger.exception("Knowledge document processing failed.")
         raise
+
+def generate_embedding(
+    text: str,
+    task_type: str = "RETRIEVAL_QUERY"
+) -> list[float]:
+
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
+
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/"
+        "models/gemini-embedding-001:embedContent"
+    )
+
+    payload = {
+        "model": "models/gemini-embedding-001",
+        "content": {
+            "parts": [{"text": text}]
+        },
+        "taskType": task_type,
+        "outputDimensionality": 1024,
+    }
+
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        embedding = result["embedding"]["values"]
+
+        if len(embedding) != 1024:
+            raise ValueError("Unexpected embedding dimensions.")
+
+        return embedding
+
+    except Exception as error:
+        logger.exception("Gemini embedding generation failed.")
+        raise RuntimeError(
+            f"Gemini embedding generation failed: {error}"
+        ) from error
 
 def search_knowledge(
     query: str,
@@ -472,10 +412,10 @@ def test_embedding():
     embedding = generate_embedding(sample_text)
 
     return {
-        "status": "success",
-        "model": EMBEDDING_MODEL,
-        "dimensions": len(embedding),
-        "sample_values": embedding[:5],
+    "status": "success",
+    "model": "gemini-embedding-001",
+    "dimensions": len(embedding),
+    "sample_values": embedding[:5],
     }
 
 

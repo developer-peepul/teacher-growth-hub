@@ -1,4 +1,4 @@
-from agent import run_teacher_agent, classify_with_ollama
+from agent import run_teacher_agent, classify_intent
 
 teacher_profile = {
     "full_name": "Test Teacher",
