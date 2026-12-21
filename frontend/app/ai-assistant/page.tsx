@@ -6,7 +6,6 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import html2pdf from "html2pdf.js";
 import {
   Document,
   Packer,
@@ -239,10 +238,12 @@ export default function AIAssistantPage() {
       setChatSending(false);
     }
   }
-  function downloadPDF() {
+  async function downloadPDF() {
   const element = contentRef.current;
 
   if (!element) return;
+
+  const html2pdf = (await import("html2pdf.js")).default;
 
   const options = {
     margin: 12,
