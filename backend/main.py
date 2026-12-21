@@ -168,6 +168,16 @@ class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(max_length=50)
     language: str = Field(default="en", max_length=5)
 
+class ReflectionAnalysisResult(BaseModel):
+    strengths: list[str] = Field(default_factory=list)
+    classroom_challenges: list[str] = Field(default_factory=list)
+    learning_interests: list[str] = Field(default_factory=list)
+    learning_needs: list[str] = Field(default_factory=list)
+    preferred_strategies: list[str] = Field(default_factory=list)
+    overall_insight: str = ""
+
+class ReflectionAnalysisRequest(BaseModel):
+    language: str = Field(default="en", max_length=5)
 
 def ask_ai(messages: list[dict], max_tokens: int) -> str:
     if not client:
@@ -187,7 +197,189 @@ def ask_ai(messages: list[dict], max_tokens: int) -> str:
         logger.exception("Groq request failed.")
         raise HTTPException(502, "The AI could not answer right now. Please try again.")
 
+def analyse_teacher_reflections(
+    user_id: str,
+    language: str = "en"
+) -> dict:
 
+    if supabase_admin is None:
+        raise RuntimeError("Supabase admin client is not configured.")
+
+    # Retrieve the teacher's saved classroom reflections.
+    reflection_result = (
+        supabase_admin
+        .table("lesson_reflections")
+        .select("course_id,lesson_index,reflection,updated_at")
+        .eq("teacher_id", user_id)
+        .order("updated_at", desc=True)
+        .limit(50)
+        .execute()
+    )
+
+    reflections = [
+        item for item in (reflection_result.data or [])
+        if (item.get("reflection") or "").strip()
+    ]
+
+    if not reflections:
+        return {"status": "skipped", "message": "No reflections available."}
+
+    # Retrieve the existing learning profile.
+    existing_result = (
+        supabase_admin
+        .table("teacher_learning_insights")
+        .select("*")
+        .eq("teacher_id", user_id)
+        .maybe_single()
+        .execute()
+    )
+
+    existing_insights = existing_result.data or {}
+
+    # Retrieve the teacher's registration profile.
+    profile_result = (
+        supabase_admin
+        .table("teacher_profiles")
+        .select("*")
+        .eq("id", user_id)
+        .limit(1)
+        .execute()
+    )
+
+    profile = (
+        profile_result.data[0]
+        if profile_result.data
+        else {}
+    )
+
+    reflection_context = [
+        {
+            "course_id": item.get("course_id"),
+            "lesson_index": item.get("lesson_index"),
+            "reflection": item.get("reflection"),
+            "updated_at": item.get("updated_at"),
+        }
+        for item in reversed(reflections)
+    ]
+
+    teacher_context = {
+        "state": profile.get("state"),
+        "school_type": profile.get("school_type"),
+        "teaching_experience": profile.get("teaching_experience"),
+        "classes_taught": profile.get("classes_taught"),
+        "subjects_taught": profile.get("subjects_taught"),
+        "interests": profile.get("interests"),
+        "classroom_challenges": profile.get("classroom_challenges"),
+    }
+
+    prompt = f"""
+You are an expert teacher-development analyst working for Gyaan Vriksh,
+a professional learning platform for Indian school teachers.
+
+Your task is to create an evolving learning profile for one teacher.
+
+TEACHER PROFILE:
+{json.dumps(teacher_context, ensure_ascii=False)}
+
+CLASSROOM REFLECTIONS:
+{json.dumps(reflection_context, ensure_ascii=False)}
+
+PREVIOUS LEARNING INSIGHTS:
+{json.dumps(existing_insights, ensure_ascii=False)}
+
+Analyse the reflections collectively.
+
+Identify:
+
+1. strengths:
+Teaching practices and abilities demonstrated by the teacher.
+
+2. classroom_challenges:
+Recurring or clearly described classroom difficulties.
+
+3. learning_interests:
+Topics and teaching areas the teacher appears interested in exploring.
+
+4. learning_needs:
+Specific areas where additional learning or support could help.
+
+5. preferred_strategies:
+Teaching approaches the teacher has tried, prefers, or found useful.
+
+6. overall_insight:
+A concise summary of the teacher's evolving professional learning profile.
+
+IMPORTANT RULES:
+
+- Base conclusions on actual reflections and profile information.
+- Do not invent experiences or abilities.
+- Do not treat a single incident as a permanent characteristic.
+- Distinguish recurring patterns from one-time experiences.
+- Retain relevant previous insights when they are still supported.
+- Update insights when new evidence changes the picture.
+- Use concise, practical phrases.
+- Return empty arrays when there is insufficient evidence.
+- Do not include personal judgements or ratings.
+- Write the insights in {"Hindi" if language == "hi" else "English"}.
+
+Return ONLY valid JSON in exactly this structure:
+
+{{
+  "strengths": [],
+  "classroom_challenges": [],
+  "learning_interests": [],
+  "learning_needs": [],
+  "preferred_strategies": [],
+  "overall_insight": ""
+}}
+"""
+
+    raw_response = ask_ai(
+        [{"role": "user", "content": prompt}],
+        max_tokens=1400
+    )
+
+    try:
+        # Extract JSON even if the model surrounds it with formatting.
+        start = raw_response.find("{")
+        end = raw_response.rfind("}")
+
+        if start == -1 or end == -1:
+            raise ValueError("AI did not return valid JSON.")
+
+        parsed = json.loads(raw_response[start:end + 1])
+
+        insights = ReflectionAnalysisResult.model_validate(
+            parsed
+        )
+
+    except Exception as error:
+        logger.exception("Could not parse reflection analysis.")
+        raise RuntimeError(
+            "The AI returned an invalid reflection analysis."
+        ) from error
+
+    updated_insights = insights.model_dump()
+
+    updated_insights["teacher_id"] = user_id
+    updated_insights["updated_at"] = time.strftime(
+        "%Y-%m-%dT%H:%M:%SZ",
+        time.gmtime()
+    )
+
+    # Save the updated learning profile.
+    supabase_admin.table(
+        "teacher_learning_insights"
+    ).upsert(
+        updated_insights,
+        on_conflict="teacher_id"
+    ).execute()
+
+    return {
+        "status": "success",
+        "message": "Teacher learning insights updated.",
+        "insights": insights.model_dump(),
+    }
 # ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
 
@@ -437,6 +629,39 @@ def home():
 @app.get("/health")
 def health():
     return {"status": "healthy"}
+
+@app.post("/analyze-reflections")
+def analyze_reflections(
+    request: ReflectionAnalysisRequest,
+    user_id: str = Depends(limited_user)
+):
+    if supabase_admin is None:
+        raise HTTPException(
+            503,
+            "Learning insights service is not configured."
+        )
+
+    try:
+        result = analyse_teacher_reflections(
+            user_id=user_id,
+            language=request.language
+        )
+
+        return result
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception(
+            "Teacher reflection analysis failed for user %s",
+            user_id
+        )
+
+        raise HTTPException(
+            502,
+            "Your reflection was saved, but its AI analysis could not be completed."
+        )
 
 @app.get("/test-embedding", dependencies=[Depends(require_test_routes)])
 def test_embedding():
