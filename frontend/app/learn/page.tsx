@@ -250,83 +250,135 @@ setCourseProgress(
 		return matchesCategory && matchesSearch;
 	});
 
-	const courseKeywords: Record<number, string[]> = {
-  1: [
-    "activity", "engagement", "participation",
-    "interactive", "experiential", "activities",
-    "गतिविधि", "भागीदारी"
-  ],
-  2: [
-    "inclusive", "different levels", "diverse",
-    "learning needs", "individual", "inclusion",
-    "समावेशी", "विविध"
-  ],
-  3: [
-    "creative", "difficult concepts", "explanation",
-    "teaching methods", "conceptual", "creativity",
-    "रचनात्मक", "अवधारणाएँ"
-  ],
-  4: [
-    "large classroom", "classroom management",
-    "resources", "discipline", "class management",
-    "बड़ी कक्षा", "कक्षा प्रबंधन"
-  ],
-  5: [
-    "digital", "technology", "ai", "computer",
-    "online", "digital tools", "तकनीकी"
-  ],
-  6: [
-    "reflection", "self improvement",
-    "professional growth", "reflective",
-    "चिंतन", "व्यावसायिक विकास"
-  ],
-};
+	// Connect teacher needs and interests to relevant courses.
+const needToCourseMap = [
+  {
+    keywords: [
+      "engagement", "student engagement", "participation",
+      "activity-based learning", "experiential learning",
+      "interactive learning", "गतिविधि", "भागीदारी"
+    ],
+    courses: [1, 3],
+    weight: 3,
+  },
+  {
+    keywords: [
+      "different levels", "learning differences",
+      "inclusive education", "diverse learners",
+      "individual learning needs", "समावेशी", "विभिन्न स्तर"
+    ],
+    courses: [2],
+    weight: 4,
+  },
+  {
+    keywords: [
+      "difficult concepts", "concept explanation",
+      "creative teaching methods", "subject knowledge",
+      "conceptual understanding", "कठिन अवधारणाएँ"
+    ],
+    courses: [3, 1],
+    weight: 3,
+  },
+  {
+    keywords: [
+      "large classrooms", "large class",
+      "classroom management", "class management",
+      "limited resources", "कक्षा प्रबंधन", "बड़ी कक्षाएँ"
+    ],
+    courses: [4, 1],
+    weight: 4,
+  },
+  {
+    keywords: [
+      "ai tools", "digital tools", "digital teaching",
+      "technology", "computer", "online tools",
+      "डिजिटल", "तकनीकी"
+    ],
+    courses: [5],
+    weight: 4,
+  },
+  {
+    keywords: [
+      "assessment", "evaluation", "student assessment",
+      "reflective teaching", "professional development",
+      "self improvement", "मूल्यांकन", "चिंतन"
+    ],
+    courses: [6],
+    weight: 3,
+  },
+];
 
-// Collect information about the teacher.
-const teacherSignals = [
-  ...(teacherProfile?.interests || []),
-  ...(teacherProfile?.classroom_challenges || []),
-  ...(learningInsights?.learning_interests || []),
-  ...(learningInsights?.classroom_challenges || []),
-  ...(learningInsights?.learning_needs || []),
-  ...(learningInsights?.preferred_strategies || []),
-  ...(learningInsights?.strengths || []),
-  learningInsights?.overall_insight || "",
-]
-  .join(" ")
-  .toLowerCase();
-
-// Calculate course progress.
-const getCompletedCount = (courseId: number) => {
-  const progress = courseProgress.find(
-    (item) => item.course_id === String(courseId)
-  );
-
-  return Array.isArray(progress?.completed_lessons)
-    ? progress.completed_lessons.length
-    : 0;
-};
-
-const isCourseInProgress = (course: (typeof courses)[number]) => {
-  const completed = getCompletedCount(course.id);
-
-  return completed > 0 && completed < course.lessons;
-};
-
-const isCourseCompleted = (course: (typeof courses)[number]) => {
-  const completed = getCompletedCount(course.id);
-
-  return course.lessons > 0 && completed >= course.lessons;
-};
-
-// Score courses according to the teacher's learning needs.
+// Calculate how strongly each course matches the teacher's needs.
 const getCourseScore = (course: (typeof courses)[number]) => {
-  const keywords = courseKeywords[course.id] || [];
+  let score = 0;
 
-  return keywords.filter((keyword) =>
-    teacherSignals.includes(keyword.toLowerCase())
-  ).length;
+  const profileSignals = [
+    ...(teacherProfile?.interests || []),
+  ];
+
+  const challengeSignals = [
+    ...(teacherProfile?.classroom_challenges || []),
+  ];
+
+  const insightSignals = [
+    ...(learningInsights?.learning_interests || []),
+    ...(learningInsights?.preferred_strategies || []),
+  ];
+
+  const learningNeedSignals = [
+    ...(learningInsights?.classroom_challenges || []),
+    ...(learningInsights?.learning_needs || []),
+  ];
+
+  const strengthSignals = [
+    ...(learningInsights?.strengths || []),
+  ];
+
+  const overallInsight = learningInsights?.overall_insight || "";
+
+  const sources = [
+    { signals: profileSignals, weight: 3 },
+    { signals: challengeSignals, weight: 4 },
+    { signals: insightSignals, weight: 3 },
+    { signals: learningNeedSignals, weight: 4 },
+    { signals: strengthSignals, weight: 1 },
+  ];
+
+  const matches = (text: string, keywords: string[]) => {
+    const normalized = text.toLowerCase().trim();
+
+    return keywords.some((keyword) =>
+      normalized.includes(keyword.toLowerCase())
+    );
+  };
+
+  needToCourseMap.forEach((mapping) => {
+    if (!mapping.courses.includes(course.id)) return;
+
+    sources.forEach((source) => {
+      const matched = source.signals.some((signal) =>
+        matches(signal, mapping.keywords)
+      );
+
+      if (matched) {
+        score += mapping.weight * source.weight;
+      }
+    });
+
+    if (matches(overallInsight, mapping.keywords)) {
+      score += mapping.weight;
+    }
+  });
+
+  return score;
 };
+
+const getCompletedCount = (courseId: number) =>
+  courseProgress.find((progress) => progress.course_id === String(courseId))
+    ?.completed_lessons.length ?? 0;
+
+const isCourseInProgress = (course: (typeof courses)[number]) =>
+  getCompletedCount(course.id) > 0;
 
 // Identify courses already in progress.
 const continueCourses = filteredCourses.filter(isCourseInProgress);
