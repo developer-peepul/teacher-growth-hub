@@ -191,55 +191,63 @@ export default function MyGrowthPage() {
     };
   }, [router, hi]);
 
-  const totalLessons = courses.reduce(
-    (total, course) => total + course.lessons,
-    0
+// Show only modules that the teacher has opened or reflected on.
+const activeCourses = courses.filter(
+  (course) =>
+    progressRecords.some(
+      (record) => record.course_id === course.id
+    ) ||
+    reflections.some(
+      (item) => item.course_id === course.id
+    )
+);
+
+const totalLessons = activeCourses.reduce(
+  (total, course) => total + course.lessons,
+  0
+);
+
+const getCompleted = (courseId: string) => {
+  const record = progressRecords.find(
+    (item) => item.course_id === courseId
   );
 
-  const getCompleted = (courseId: string) => {
-    const record = progressRecords.find(
-      (item) => item.course_id === courseId
-    );
+  return (record?.completed_lessons ?? []).filter(
+    (lesson) =>
+      Number.isInteger(Number(lesson)) &&
+      Number(lesson) >= 0
+  ).length;
+};
 
-    return (record?.completed_lessons ?? []).filter(
-      (lesson) =>
-        Number.isInteger(Number(lesson)) &&
-        Number(lesson) >= 0
-    ).length;
-  };
-
-  const completedLessons = progressRecords.reduce((total, record) => {
-    const course = courses.find((item) => item.id === record.course_id);
-
-    if (!course) return total;
-
-    const validLessons = new Set(
-      (record.completed_lessons ?? [])
-        .map(Number)
-        .filter(
-          (lesson) =>
-            Number.isInteger(lesson) &&
-            lesson >= 0 &&
-            lesson < course.lessons
-        )
-    );
-
-    return total + validLessons.size;
-  }, 0);
-
-  const overallProgress = Math.round(
-    (completedLessons / totalLessons) * 100
+const completedLessons = activeCourses.reduce((total, course) => {
+  const record = progressRecords.find(
+    (item) => item.course_id === course.id
   );
 
-  const coursesStarted = courses.filter(
-    (course) =>
-      getCompleted(course.id) > 0 ||
-      reflections.some((item) => item.course_id === course.id)
-  ).length;
+  const validLessons = new Set(
+    (record?.completed_lessons ?? [])
+      .map(Number)
+      .filter(
+        (lesson) =>
+          Number.isInteger(lesson) &&
+          lesson >= 0 &&
+          lesson < course.lessons
+      )
+  );
 
-  const coursesCompleted = courses.filter(
-    (course) => getCompleted(course.id) >= course.lessons
-  ).length;
+  return total + validLessons.size;
+}, 0);
+
+const overallProgress =
+  totalLessons > 0
+    ? Math.round((completedLessons / totalLessons) * 100)
+    : 0;
+
+const coursesStarted = activeCourses.length;
+
+const coursesCompleted = activeCourses.filter(
+  (course) => getCompleted(course.id) >= course.lessons
+).length;
 
   if (loading) {
     return (
@@ -300,7 +308,7 @@ export default function MyGrowthPage() {
             {overallProgress}%
           </h2>
           <p className="text-xs text-[#51607F] mt-2">
-            {hi ? "सभी कोर्स में" : "Across all courses"}
+            {hi ? "आपके देखे गए कोर्स में" : "Across modules you've opened"}
           </p>
         </div>
 
@@ -381,7 +389,7 @@ export default function MyGrowthPage() {
               {hi ? "मेरी सीखने की यात्रा" : "My Learning Journey"}
             </h2>
             <p className="text-sm text-[#51607F] mt-1">
-              {hi ? "अपने सभी कोर्स की प्रगति देखें।" : "Track your progress across all courses."}
+              {hi ? "आपके द्वारा देखे गए मॉड्यूल की प्रगति।" : "Track your progress across modules you've opened."}
             </p>
           </div>
 
@@ -395,56 +403,68 @@ export default function MyGrowthPage() {
 
         <div className="grid md:grid-cols-2 gap-4">
 
-          {courses.map((course) => {
-            const completed = getCompleted(course.id);
+          {activeCourses.length === 0 ? (
+            <div className="bg-white border border-[#D3E6EA] rounded-xl p-6 text-center">
+              <h3 className="font-semibold text-[#081849]">
+                {hi ? "आपकी सीखने की यात्रा अभी शुरू नहीं हुई है" : "Your learning journey starts here"}
+              </h3>
 
-            const percentage = Math.min(
-              100,
-              Math.round((completed / course.lessons) * 100)
-            );
+              <p className="text-sm text-[#51607F] mt-2">
+                {hi
+                  ? "सीखना शुरू करने के लिए कोई मॉड्यूल चुनें।"
+                  : "Choose a module to start learning. Your progress will appear here."}
+              </p>
 
-            return (
-              <div
-                key={course.id}
-                className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5"
+              <button
+                onClick={() => router.push("/learn")}
+                className="mt-4 px-5 py-2 bg-[#262671] text-white rounded-lg text-sm hover:bg-[#181850]"
               >
+                {hi ? "मॉड्यूल देखें" : "Explore Modules"}
+              </button>
+            </div>
+          ) : (
+            activeCourses.map((course) => {
+              const completed = getCompleted(course.id);
+              const progress = course.lessons > 0
+                ? Math.round((completed / course.lessons) * 100)
+                : 0;
 
-                <div className="flex justify-between gap-3 mb-3">
-                  <h3 className="font-bold">
-                    {hi ? course.hindi : course.title}
-                  </h3>
+              return (
+                <div
+                  key={course.id}
+                  className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5"
+                >
+                  <div className="flex justify-between items-start gap-3 mb-4">
+                    <div>
+                      <h3 className="font-bold text-[#081849]">
+                        {hi ? course.hindi : course.title}
+                      </h3>
+                      <p className="text-xs text-[#51607F] mt-1">
+                        {completed} / {course.lessons} {hi ? "पाठ" : "lessons"}
+                      </p>
+                    </div>
+                    <span className="text-sm font-semibold text-[#262671]">
+                      {progress}%
+                    </span>
+                  </div>
 
-                  <span className="text-sm font-semibold text-[#262671]">
-                    {percentage}%
-                  </span>
-                </div>
-
-                <div className="w-full bg-[#DCEBEE] rounded-full h-2 mb-3">
-                  <div
-                    className="bg-[#0A7FA6] h-2 rounded-full transition-all"
-                    style={{ width: `${percentage}%` }}
-                  />
-                </div>
-
-                <div className="flex justify-between items-center text-xs text-[#51607F] gap-2">
-                  <span>
-                    {completed} {hi ? "में से" : "of"} {course.lessons} {hi ? "पाठ पूरे" : "lessons completed"}
-                  </span>
+                  <div className="w-full bg-[#DCEBEE] rounded-full h-2.5">
+                    <div
+                      className="bg-[#262671] h-2.5 rounded-full transition-all"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
 
                   <button
                     onClick={() => router.push(`/course/${course.id}`)}
-                    className="text-[#262671] font-semibold"
+                    className="text-sm font-semibold text-[#262671] mt-4"
                   >
-                    {percentage === 100
-                      ? hi ? "दोबारा देखें" : "Review"
-                      : hi ? "जारी रखें" : "Continue"}
+                    {hi ? "कोर्स जारी रखें" : "Continue Course"}
                   </button>
                 </div>
-
-              </div>
-            );
-          })}
-
+              );
+            })
+          )}
         </div>
 
       </section>

@@ -5,6 +5,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
+import { API_URL, authHeaders, errorText } from "../../../lib/api";
 
 import { courseData, hindiCourseData } from "../../../lib/courseContent";
 
@@ -54,6 +55,7 @@ function CourseContent() {
   const [activeLesson, setActiveLesson] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<number[]>([]);
   const [reflection, setReflection] = useState("");
+  const [reflectionAnalysisMessage, setReflectionAnalysisMessage] = useState("");
   const [teacherId, setTeacherId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -95,6 +97,22 @@ function CourseContent() {
         .eq("teacher_id", userId)
         .eq("course_id", id)
         .maybeSingle();
+
+      // Track this module as viewed, without overwriting existing progress.
+if (!progressError && !data) {
+  const { error: viewError } = await supabase
+    .from("course_progress")
+    .insert({
+      teacher_id: userId,
+      course_id: id,
+      completed_lessons: [],
+      updated_at: new Date().toISOString()
+    });
+
+  if (viewError) {
+    console.error("Could not record viewed course:", viewError);
+  }
+}
 
       if (!isMounted) return;
 
@@ -298,6 +316,7 @@ function CourseContent() {
     setReflectionSaving(true);
     setReflectionError("");
     setReflectionSaved(false);
+    setReflectionAnalysisMessage("");
 
     const { error: saveError } = await supabase
       .from("lesson_reflections")
@@ -325,7 +344,51 @@ function CourseContent() {
       return;
     }
 
+    // The reflection is safely saved.
     setReflectionSaved(true);
+
+    // Empty reflections do not need AI analysis.
+    if (!reflection.trim()) return;
+
+    setReflectionAnalysisMessage(
+      language === "hi"
+        ? "आपके सीखने के अनुभवों का विश्लेषण किया जा रहा है..."
+        : "Updating your personalised learning insights..."
+    );
+
+    // Start AI analysis only after the reflection has been saved.
+    try {
+      const response = await fetch(`${API_URL}/analyze-reflections`, {
+        method: "POST",
+        headers: await authHeaders({ required: true }),
+        body: JSON.stringify({ language })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          errorText(
+            data.detail,
+            "AI analysis could not be completed."
+          )
+        );
+      }
+
+      setReflectionAnalysisMessage(
+        language === "hi"
+          ? "आपकी व्यक्तिगत सीखने की जानकारी अपडेट हो गई है।"
+          : "Your personalised learning insights have been updated."
+      );
+    } catch (error) {
+      console.error("Reflection analysis failed:", error);
+
+      setReflectionAnalysisMessage(
+        language === "hi"
+          ? "आपका अनुभव सुरक्षित है। व्यक्तिगत जानकारी अपडेट नहीं हो सकी। बाद में दोबारा सहेजकर प्रयास करें।"
+          : "Your reflection is safe, but your learning insights could not be updated. You can try again later by saving your reflection again."
+      );
+    }
   }
 
   if (loading) {
@@ -497,6 +560,12 @@ function CourseContent() {
                     {t.reflectionSaved}
                   </span>
                 )}
+
+                {reflectionAnalysisMessage && (
+                <p className="mt-1 text-xs text-[#5F3475]">
+                  {reflectionAnalysisMessage}
+                </p>
+              )}
 
                 {reflectionError && (
                   <span className="text-red-600">
