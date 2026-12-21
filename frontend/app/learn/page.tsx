@@ -30,6 +30,19 @@ type LearningInsights = {
   updated_at: string;
 };
 
+type TeacherProfile = {
+  interests: string[] | null;
+  classroom_challenges: string[] | null;
+  classes_taught: string[] | null;
+  subjects_taught: string[] | null;
+};
+
+type CourseProgress = {
+  course_id: string;
+  completed_lessons: number[];
+};
+
+
 export default function LearnPage() {
 	const router = useRouter();
 	const summaryRef = useRef<HTMLElement | null>(null);
@@ -43,6 +56,8 @@ export default function LearnPage() {
 	const [search, setSearch] = useState("");
 	const [reflections, setReflections] = useState<ReflectionRecord[]>([]);
 	const [learningInsights, setLearningInsights] = useState<LearningInsights | null>(null);
+	const [teacherProfile, setTeacherProfile] = useState<TeacherProfile | null>(null);
+	const [courseProgress, setCourseProgress] = useState<CourseProgress[]>([]);
 	const [reflectionDataLoading, setReflectionDataLoading] = useState(true);
 	const [reflectionDataError, setReflectionDataError] = useState("");
 	const hi = language === "hi";
@@ -82,6 +97,18 @@ export default function LearnPage() {
     }
 
     const userId = authData.user.id;
+	const [profileResult, progressResult] = await Promise.all([
+  supabase
+    .from("teacher_profiles")
+    .select("interests, classroom_challenges, classes_taught, subjects_taught")
+    .eq("id", userId)
+    .maybeSingle(),
+
+  supabase
+    .from("course_progress")
+    .select("course_id, completed_lessons")
+    .eq("teacher_id", userId),
+]);
 
     const [reflectionResult, insightResult] = await Promise.all([
       supabase
@@ -119,7 +146,14 @@ export default function LearnPage() {
 
       setLearningInsights(insightResult.data as LearningInsights | null);
     }
+setTeacherProfile(profileResult.data as TeacherProfile | null);
 
+setCourseProgress(
+  (progressResult.data || []).map((item) => ({
+    course_id: String(item.course_id),
+    completed_lessons: item.completed_lessons || [],
+  }))
+);
     setReflectionDataLoading(false);
   }
 
@@ -216,20 +250,117 @@ export default function LearnPage() {
 		return matchesCategory && matchesSearch;
 	});
 
-	const courseRows = [
-		{
-			title: hi ? "आपके लिए चुने गए" : "Recommended for You",
-			courses: filteredCourses.filter((c) => c.tag === "Recommended"),
-		},
-		{
-			title: hi ? "लोकप्रिय पाठ्यक्रम" : "Popular Learning",
-			courses: filteredCourses.filter((c) => c.tag === "Popular"),
-		},
-		{
-			title: hi ? "नए पाठ्यक्रम" : "Explore Something New",
-			courses: filteredCourses.filter((c) => c.tag === "New"),
-		},
-	];
+	const courseKeywords: Record<number, string[]> = {
+  1: [
+    "activity", "engagement", "participation",
+    "interactive", "experiential", "activities",
+    "गतिविधि", "भागीदारी"
+  ],
+  2: [
+    "inclusive", "different levels", "diverse",
+    "learning needs", "individual", "inclusion",
+    "समावेशी", "विविध"
+  ],
+  3: [
+    "creative", "difficult concepts", "explanation",
+    "teaching methods", "conceptual", "creativity",
+    "रचनात्मक", "अवधारणाएँ"
+  ],
+  4: [
+    "large classroom", "classroom management",
+    "resources", "discipline", "class management",
+    "बड़ी कक्षा", "कक्षा प्रबंधन"
+  ],
+  5: [
+    "digital", "technology", "ai", "computer",
+    "online", "digital tools", "तकनीकी"
+  ],
+  6: [
+    "reflection", "self improvement",
+    "professional growth", "reflective",
+    "चिंतन", "व्यावसायिक विकास"
+  ],
+};
+
+// Collect information about the teacher.
+const teacherSignals = [
+  ...(teacherProfile?.interests || []),
+  ...(teacherProfile?.classroom_challenges || []),
+  ...(learningInsights?.learning_interests || []),
+  ...(learningInsights?.classroom_challenges || []),
+  ...(learningInsights?.learning_needs || []),
+  ...(learningInsights?.preferred_strategies || []),
+  ...(learningInsights?.strengths || []),
+  learningInsights?.overall_insight || "",
+]
+  .join(" ")
+  .toLowerCase();
+
+// Calculate course progress.
+const getCompletedCount = (courseId: number) => {
+  const progress = courseProgress.find(
+    (item) => item.course_id === String(courseId)
+  );
+
+  return Array.isArray(progress?.completed_lessons)
+    ? progress.completed_lessons.length
+    : 0;
+};
+
+const isCourseInProgress = (course: (typeof courses)[number]) => {
+  const completed = getCompletedCount(course.id);
+
+  return completed > 0 && completed < course.lessons;
+};
+
+const isCourseCompleted = (course: (typeof courses)[number]) => {
+  const completed = getCompletedCount(course.id);
+
+  return course.lessons > 0 && completed >= course.lessons;
+};
+
+// Score courses according to the teacher's learning needs.
+const getCourseScore = (course: (typeof courses)[number]) => {
+  const keywords = courseKeywords[course.id] || [];
+
+  return keywords.filter((keyword) =>
+    teacherSignals.includes(keyword.toLowerCase())
+  ).length;
+};
+
+// Identify courses already in progress.
+const continueCourses = filteredCourses.filter(isCourseInProgress);
+
+// Recommend relevant courses that the teacher has not started.
+const recommendedCourses = filteredCourses
+  .filter(
+    (course) =>
+      getCompletedCount(course.id) === 0 &&
+      getCourseScore(course) > 0
+  )
+  .sort((a, b) => getCourseScore(b) - getCourseScore(a));
+
+// Keep remaining courses available for exploration.
+const exploreCourses = filteredCourses.filter(
+  (course) =>
+    !isCourseInProgress(course) &&
+    !recommendedCourses.some((recommended) => recommended.id === course.id)
+);
+
+const courseRows = [
+  {
+    title: hi ? "आपकी सीख जारी रखें" : "Continue Learning",
+    courses: continueCourses,
+  },
+  {
+    title: hi ? "आपकी आवश्यकताओं के अनुसार" : "Recommended for Your Needs",
+    courses: recommendedCourses,
+  },
+  {
+    title: hi ? "सभी पाठ्यक्रम देखें" : "Explore All Courses",
+    courses: exploreCourses,
+  },
+];
 
 	// Course card
 	function CourseCard({ course }: { course: (typeof courses)[number] }) {
