@@ -28,6 +28,7 @@ DEFAULT_ORIGINS = [
     "https://teacher-growth-hub-frontend.vercel.app",
     "https://teacher-growth-hub-frontend-rho.vercel.app",
     "https://teacher-growth-hub-frontend-njxg.onrender.com",
+    "https://teacher-growth-hub-frontend-qhev3jgrj-jigyasa-ai.vercel.app",
 ]
 extra_origins = [
     origin.strip()
