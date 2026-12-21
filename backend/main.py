@@ -197,6 +197,68 @@ def ask_ai(messages: list[dict], max_tokens: int) -> str:
         logger.exception("Groq request failed.")
         raise HTTPException(502, "The AI could not answer right now. Please try again.")
 
+def get_teacher_learning_insights(user_id: str) -> dict:
+    """
+    Retrieve the logged-in teacher's evolving learning insights.
+    Returns an empty dictionary if insights are unavailable.
+    """
+
+    if supabase_admin is None:
+        return {}
+
+    try:
+        result = (
+            supabase_admin
+            .table("teacher_learning_insights")
+            .select(
+                "strengths, classroom_challenges, learning_interests, "
+                "learning_needs, preferred_strategies, overall_insight"
+            )
+            .eq("teacher_id", user_id)
+            .maybe_single()
+            .execute()
+        )
+
+        data = result.data
+
+        if not isinstance(data, dict):
+            return {}
+
+        def clean_list(value):
+            if not isinstance(value, list):
+                return []
+
+            return [
+                str(item).strip()[:180]
+                for item in value
+                if item and str(item).strip()
+            ][:8]
+
+        return {
+            "strengths": clean_list(data.get("strengths")),
+            "classroom_challenges": clean_list(
+                data.get("classroom_challenges")
+            ),
+            "learning_interests": clean_list(
+                data.get("learning_interests")
+            ),
+            "learning_needs": clean_list(
+                data.get("learning_needs")
+            ),
+            "preferred_strategies": clean_list(
+                data.get("preferred_strategies")
+            ),
+            "overall_insight": str(
+                data.get("overall_insight") or ""
+            ).strip()[:600],
+        }
+
+    except Exception:
+        logger.exception(
+            "Could not retrieve learning insights for teacher."
+        )
+        return {}
+
 def analyse_teacher_reflections(
     user_id: str,
     language: str = "en"
@@ -758,7 +820,7 @@ def generate_content(
 
     language = "Hindi" if request.language == "hi" else "English"
 
-    # Retrieve the logged-in teacher's profile.
+    # Retrieve the logged-in teacher's registration profile.
     teacher_profile = {}
 
     if supabase_admin is not None:
@@ -773,10 +835,10 @@ def generate_content(
             )
 
             rows = profile_result.data or []
+
             if rows:
                 profile = rows[0]
 
-                # Map database columns to the agent's expected fields.
                 teacher_profile = {
                     "full_name": profile.get("full_name", ""),
                     "state": profile.get("state", ""),
@@ -792,7 +854,45 @@ def generate_content(
         except Exception:
             logger.exception("Could not retrieve teacher profile.")
 
-    # The selected tool and request details guide the Python agent.
+    # Retrieve the teacher's evolving learning insights.
+    learning_insights = get_teacher_learning_insights(user_id)
+
+    # Add the insights to the agent's teacher profile.
+    teacher_profile["learning_insights"] = learning_insights
+
+    personalisation_context = ""
+
+    if learning_insights:
+        personalisation_context = f"""
+TEACHER'S EVOLVING CLASSROOM AND LEARNING PROFILE:
+
+Strengths:
+{json.dumps(learning_insights.get("strengths", []), ensure_ascii=False)}
+
+Classroom challenges:
+{json.dumps(learning_insights.get("classroom_challenges", []), ensure_ascii=False)}
+
+Learning interests:
+{json.dumps(learning_insights.get("learning_interests", []), ensure_ascii=False)}
+
+Learning needs:
+{json.dumps(learning_insights.get("learning_needs", []), ensure_ascii=False)}
+
+Preferred teaching strategies:
+{json.dumps(learning_insights.get("preferred_strategies", []), ensure_ascii=False)}
+
+Overall insight:
+{learning_insights.get("overall_insight", "")}
+
+Use relevant observations to personalise the teaching material.
+For example, adapt activities, examples, classroom strategies and
+suggestions to the teacher's context.
+
+These are evolving observations, not permanent labels.
+Do not assume every challenge or preference applies to every lesson.
+Prioritise the teacher's current instructions.
+"""
+
     teacher_message = f"""
 Selected tool: {request.tool}
 Class: {request.class_level}
@@ -800,8 +900,11 @@ Subject: {request.subject}
 Topic: {request.topic}
 Additional details: {request.details}
 
+{personalisation_context}
+
 Prepare the requested teaching material in {language}.
 Make it practical and appropriate for the specified class.
+Consider the teacher's classroom context and learning needs where relevant.
 """
 
     # Reuse the existing Groq connection.
@@ -823,7 +926,7 @@ Make it practical and appropriate for the specified class.
             max_tokens=kwargs.get("max_tokens", 1200),
         )
 
-    # Run the Python-based teaching agent.
+    # Run the existing Python-based teaching agent.
     agent_result = run_teacher_agent(
         message=teacher_message,
         teacher_profile=teacher_profile,
@@ -844,7 +947,6 @@ Make it practical and appropriate for the specified class.
         agent_result.get("knowledge_sources_used"),
     )
 
-    # Preserve the existing frontend response format.
     return {"success": True, "result": answer}
 
 
@@ -861,13 +963,58 @@ def chat(request: ChatRequest, user_id: str = Depends(limited_user)):
     if not history or history[-1]["role"] != "user":
         raise HTTPException(400, "Please type a message.")
 
+    # Retrieve the teacher's evolving learning insights.
+    learning_insights = get_teacher_learning_insights(user_id)
+
+    personalisation_context = ""
+
+    if learning_insights:
+        personalisation_context = f"""
+TEACHER'S EVOLVING LEARNING PROFILE:
+
+Strengths:
+{json.dumps(learning_insights.get("strengths", []), ensure_ascii=False)}
+
+Recurring classroom challenges:
+{json.dumps(learning_insights.get("classroom_challenges", []), ensure_ascii=False)}
+
+Learning interests:
+{json.dumps(learning_insights.get("learning_interests", []), ensure_ascii=False)}
+
+Learning needs:
+{json.dumps(learning_insights.get("learning_needs", []), ensure_ascii=False)}
+
+Preferred teaching strategies:
+{json.dumps(learning_insights.get("preferred_strategies", []), ensure_ascii=False)}
+
+Overall insight:
+{learning_insights.get("overall_insight", "")}
+
+Use these insights to make your answers relevant to this teacher's
+classroom context.
+
+Treat these as evolving observations, not fixed facts.
+Do not assume every observation applies to the current question.
+Always prioritise the teacher's current request.
+"""
+
     system = (
         "You are the AI Teaching Assistant for Gyaan Vriksh, "
         "helping school teachers across India. Give short, practical, "
         "classroom-ready answers in simple language. "
+        "Use relevant teacher learning insights to personalise your "
+        "examples, strategies and recommendations. "
+        "Avoid generic advice when a more relevant practical suggestion "
+        "is possible. "
+        "Do not mention the internal learning profile unless the teacher "
+        "asks about it. "
+        f"{personalisation_context} "
         f"Reply in {language}."
     )
 
-    reply = ask_ai([{"role": "system", "content": system}, *history], max_tokens=1200)
+    reply = ask_ai(
+        [{"role": "system", "content": system}, *history],
+        max_tokens=1200
+    )
 
     return {"reply": reply}

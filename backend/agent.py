@@ -1,8 +1,9 @@
+
 import logging
-from urllib import response
 import re
 
 logger = logging.getLogger("teacher_growth_agent")
+
 
 ALLOWED_INTENTS = {
     "lesson_plan",
@@ -61,8 +62,8 @@ def classify_intent(message: str) -> dict:
 
 def build_teacher_context(profile: dict) -> str:
     """
-    Converts a teacher's profile into context
-    that the AI agent can use.
+    Converts the teacher's registration profile and evolving
+    learning insights into context for the AI agent.
     """
 
     fields = {
@@ -79,6 +80,7 @@ def build_teacher_context(profile: dict) -> str:
 
     context_lines = []
 
+    # 1. Static teacher registration profile
     for label, key in fields.items():
         value = profile.get(key)
 
@@ -88,12 +90,41 @@ def build_teacher_context(profile: dict) -> str:
 
             context_lines.append(f"{label}: {value}")
 
+    # 2. Evolving AI-inferred learning insights
+    insights = profile.get("learning_insights") or {}
+
+    if isinstance(insights, dict) and insights:
+        context_lines.append(
+            "\nEVOLVING TEACHER LEARNING INSIGHTS:"
+        )
+
+        insight_fields = {
+            "Observed strengths": "strengths",
+            "Recurring classroom challenges": "classroom_challenges",
+            "Learning interests": "learning_interests",
+            "Learning needs": "learning_needs",
+            "Preferred teaching strategies": "preferred_strategies",
+        }
+
+        for label, key in insight_fields.items():
+            value = insights.get(key)
+
+            if isinstance(value, list) and value:
+                context_lines.append(
+                    f"{label}: {', '.join(str(item) for item in value)}"
+                )
+
+        overall_insight = insights.get("overall_insight")
+
+        if overall_insight:
+            context_lines.append(
+                f"Overall learning insight: {overall_insight}"
+            )
+
     if not context_lines:
         return "No teacher profile information is available."
 
     return "\n".join(context_lines)
-
-
 
 
 def retrieve_educational_knowledge(
@@ -116,10 +147,12 @@ def retrieve_educational_knowledge(
             language=language,
         )
 
-        # Second attempt: retain class filter, relax subject
-        # and language filters.
+        # Second attempt: retain class filter,
+        # relax subject and language filters.
         if not results and class_level:
-            logger.info("Retrying retrieval with class filter only.")
+            logger.info(
+                "Retrying retrieval with class filter only."
+            )
 
             results = search_knowledge(
                 query=query,
@@ -130,14 +163,18 @@ def retrieve_educational_knowledge(
             )
 
         for index, item in enumerate(results or [], start=1):
-            print(f"\n========== KNOWLEDGE SOURCE {index} ==========")
+            print(
+                f"\n========== KNOWLEDGE SOURCE {index} =========="
+            )
             print("TITLE:", item.get("title", "Untitled"))
             print("CONTENT:", item.get("content", "")[:1500])
 
         return results or []
 
     except Exception:
-        logger.exception("Educational knowledge retrieval failed")
+        logger.exception(
+            "Educational knowledge retrieval failed"
+        )
         return []
 
 
@@ -253,9 +290,10 @@ def generate_teacher_response(
     )
 
     if not knowledge_text:
-        knowledge_text = "No specific reference material was retrieved."
+        knowledge_text = (
+            "No specific reference material was retrieved."
+        )
 
-    
     system = """
 You are Teacher Growth AI, an expert educational assistant
 for Indian school teachers.
@@ -285,6 +323,15 @@ EDUCATIONAL QUALITY:
 PERSONALISATION:
 - Consider the teacher's class, subject, experience,
   school type and classroom challenges.
+- Use relevant evolving learning insights, including
+  observed strengths, learning needs and preferred strategies.
+- Treat AI-inferred insights as evolving observations,
+  not permanent labels or confirmed facts.
+- Do not assume every insight applies to every request.
+- Always prioritise the teacher's current request.
+- Use insights to make examples, activities and
+  recommendations more relevant to the teacher's classroom.
+- Do not mention the internal learning profile unless asked.
 
 REFERENCE MATERIAL:
 - Use retrieved material only when relevant.
@@ -293,7 +340,6 @@ REFERENCE MATERIAL:
 Return only the final answer.
 """
 
-    
     prompt = f"""
     /no_think
 
@@ -306,13 +352,13 @@ Return only the final answer.
 
     - The complete response must use the preferred language.
     - If the preferred language is Hindi, write the headings,
-    explanations, activities and questions in Hindi.
+      explanations, activities and questions in Hindi.
     - Keep standard mathematical symbols and numerals where useful.
     - Do not mix English sentences into a Hindi response.
     - Do not produce literal or awkward translations.
     - Before completing the response, check that the language
-    is natural and grammatically correct.    
-    
+      is natural and grammatically correct.
+
     TEACHER CONTEXT:
     {teacher_context}
 
@@ -321,10 +367,10 @@ Return only the final answer.
 
     REQUEST TYPE:
     {intent}
-    
+
     TEACHER REQUEST:
     {message}
- 
+
     RESPONSE RULES:
     - Answer the teacher's actual request.
     - Be accurate. Check mathematical examples before presenting them.
@@ -332,6 +378,16 @@ Return only the final answer.
     - Do not invent teacher details or reference sources.
     - Avoid repetition and unnecessary introductions.
     - Do not include internal reasoning or planning.
+
+    PERSONALISATION RULES:
+    - Use the teacher context when relevant to the request.
+    - Consider both the registration profile and evolving learning insights.
+    - Use relevant strengths and preferred strategies to make
+      recommendations practical.
+    - Address relevant classroom challenges without assuming
+      that every challenge applies to every situation.
+    - Do not treat inferred insights as fixed facts.
+    - The teacher's current request always takes priority.
 
     TASK-SPECIFIC INSTRUCTIONS:
 
@@ -375,16 +431,15 @@ Return only the final answer.
     For general_chat:
     - Give a direct, concise and helpful answer.
 
-    Always complete the requested task. Do not add unrelated sections..
-        """
+    Always complete the requested task.
+    Do not add unrelated sections.
+    """
 
     return generate_fn(
         prompt,
         system=system,
         max_tokens=1200
     )
-
-
 
 
 def validate_lesson_plan(response: str) -> list[str]:
@@ -416,16 +471,18 @@ def validate_lesson_plan(response: str) -> list[str]:
 
     for section, alternatives in sections.items():
         if not any(term in response for term in alternatives):
-            warnings.append(f"Missing section: {section}")
+            warnings.append(
+                f"Missing section: {section}"
+            )
 
     # Extract lesson duration
     duration_match = re.search(
-    r"\*{0,2}(?:समयावधि|अवधि|समय|duration|time)"
-    r"\*{0,2}\s*[:：]?\*{0,2}\s*"
-    r"(\d+)\s*(?:मिनट|मिनिट|minutes?|mins?)",
-    response,
-    re.IGNORECASE
-)
+        r"\*{0,2}(?:समयावधि|अवधि|समय|duration|time)"
+        r"\*{0,2}\s*[:：]?\*{0,2}\s*"
+        r"(\d+)\s*(?:मिनट|मिनिट|minutes?|mins?)",
+        response,
+        re.IGNORECASE
+    )
 
     # Extract activity time ranges
     time_ranges = re.findall(
@@ -449,16 +506,25 @@ def validate_lesson_plan(response: str) -> list[str]:
                     f"expected {expected} minutes."
                 )
         else:
-            warnings.append("Could not verify activity timings.")
+            warnings.append(
+                "Could not verify activity timings."
+            )
     else:
-        warnings.append("Lesson duration not found.")
+        warnings.append(
+            "Lesson duration not found."
+        )
 
     # Basic assessment completeness check
-    if any(term in response for term in ["मूल्यांकन", "आकलन"]):
+    if any(
+        term in response
+        for term in ["मूल्यांकन", "आकलन"]
+    ):
         assessment_text = response.split("गृहकार्य")[0]
 
         if len(assessment_text) < 100:
-            warnings.append("Assessment content may be incomplete.")
+            warnings.append(
+                "Assessment content may be incomplete."
+            )
 
     return warnings
 
@@ -496,25 +562,37 @@ def run_teacher_agent(
         knowledge = retrieve_educational_knowledge(
             query=message,
             subject=teacher_profile.get("subjects", [None])[0]
-            if isinstance(teacher_profile.get("subjects"), list)
+            if isinstance(
+                teacher_profile.get("subjects"), list
+            )
             else teacher_profile.get("subjects"),
-            class_level=teacher_profile.get("classes_taught", [None])[0]
-            if isinstance(teacher_profile.get("classes_taught"), list)
+            class_level=teacher_profile.get(
+                "classes_taught", [None]
+            )[0]
+            if isinstance(
+                teacher_profile.get("classes_taught"), list
+            )
             else teacher_profile.get("classes_taught"),
-            language=teacher_profile.get("preferred_language"),
+            language=teacher_profile.get(
+                "preferred_language"
+            ),
         )
 
     # 5. Generate the final response
     response = generate_teacher_response(
-    message=message,
-    teacher_context=teacher_context,
-    retrieved_knowledge=knowledge,
-    generate_fn=generate_fn,
-    intent=intent,
-    preferred_language=teacher_profile.get("preferred_language", "Hindi"),
+        message=message,
+        teacher_context=teacher_context,
+        retrieved_knowledge=knowledge,
+        generate_fn=generate_fn,
+        intent=intent,
+        preferred_language=teacher_profile.get(
+            "preferred_language", "Hindi"
+        ),
     )
 
+    # 6. Run quality checks
     quality_warnings = []
+
     if intent == "lesson_plan":
         quality_warnings = validate_lesson_plan(response)
 
@@ -524,8 +602,4 @@ def run_teacher_agent(
         "knowledge_sources_used": len(knowledge),
         "quality_warnings": quality_warnings,
         "response": response,
-        
     }
-
-    
-
