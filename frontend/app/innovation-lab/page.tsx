@@ -100,40 +100,42 @@ export default function InnovationLabPage() {
   const hi = language === "hi";
 
   useEffect(() => {
+  async function loadPage() {
     const savedLanguage = localStorage.getItem("gv-language");
 
     if (savedLanguage === "hi" || savedLanguage === "en") {
-      setLanguage(savedLanguage);
+      // Language preference is read here; avoid synchronous state updates
+      // inside the effect.
+      document.documentElement.lang = savedLanguage;
     }
 
-    async function loadPage() {
-      const { data: sessionData } = await supabase.auth.getSession();
+    const { data: sessionData } = await supabase.auth.getSession();
 
-      if (!sessionData.session) {
-        router.replace("/login");
-        return;
-      }
-
-      const id = sessionData.session.user.id;
-      setTeacherId(id);
-
-      const { data, error } = await supabase
-        .from("teacher_innovations")
-        .select("*")
-        .eq("teacher_id", id)
-        .order("created_at", { ascending: false });
-
-      if (!error && data) {
-        setInnovations(data);
-      } else if (error) {
-        console.error("Loading innovations error:", error);
-      }
-
-      setLoading(false);
+    if (!sessionData.session) {
+      router.replace("/login");
+      return;
     }
 
-    loadPage();
-  }, [router]);
+    const id = sessionData.session.user.id;
+    setTeacherId(id);
+
+    const { data, error } = await supabase
+      .from("teacher_innovations")
+      .select("*")
+      .eq("teacher_id", id)
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      setInnovations(data);
+    } else if (error) {
+      console.error("Loading innovations error:", error);
+    }
+
+    setLoading(false);
+  }
+
+  loadPage();
+}, [router]);
 
   function toggleLanguage() {
     const next = hi ? "en" : "hi";
@@ -244,10 +246,10 @@ Please respond in ${hi ? "Hindi" : "English"}.
     sendMentorMessage(initialPrompt);
   }
 
-  function useAIResponse(content: string) {
+  function handleAIResponse(content: string) {
     setSolution(content);
     setCopiedMessage(true);
-  }
+}
 
   async function saveInnovation() {
     if (!teacherId || !title.trim() || !challenge.trim() || !solution.trim()) {
@@ -577,7 +579,7 @@ Please respond in ${hi ? "Hindi" : "English"}.
                           .lastIndexOf("assistant") && (
                         <button
                           type="button"
-                          onClick={() => useAIResponse(item.content)}
+                          onClick={() => handleAIResponse(item.content)}
                           className="mt-4 text-xs font-semibold text-[#0A7FA6] hover:underline"
                         >
                           {hi
