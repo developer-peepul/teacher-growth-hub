@@ -1,27 +1,89 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
+import { courses } from "../lib/courses";
 import DashboardShell from "../components/DashboardShell";
 import PageBanner from "../components/PageBanner";
 import Icon from "../components/Icon";
+
 type TeacherProfile = {
   full_name: string | null;
   profile_completed: boolean;
+};
+
+type ProgressRecord = {
+  course_id: string;
+  completed_lessons: string[] | null;
+};
+
+type ReflectionRecord = {
+  course_id: string;
+  reflection: string;
+};
+
+type LearningInsights = {
+  strengths: string[] | null;
+  classroom_challenges: string[] | null;
+  learning_interests: string[] | null;
+  learning_needs: string[] | null;
+  preferred_strategies: string[] | null;
+  overall_insight: string | null;
+};
+
+const courseKeywords: Record<number, string[]> = {
+  1: [
+    "activity", "activities", "engagement", "participation",
+    "interactive", "experiential", "गतिविधि", "भागीदारी",
+    "रुचि", "सहभागिता",
+  ],
+  2: [
+    "inclusive", "inclusion", "different levels", "diverse",
+    "learning needs", "individual", "समावेशी", "विविध",
+    "अलग-अलग स्तर", "विशेष आवश्यकता",
+  ],
+  3: [
+    "creative", "creativity", "difficult concepts", "explanation",
+    "teaching methods", "conceptual", "रचनात्मक", "कठिन अवधारणा",
+    "समझाना", "शिक्षण विधि",
+  ],
+  4: [
+    "large classroom", "classroom management", "class management",
+    "resources", "discipline", "बड़ी कक्षा", "कक्षा प्रबंधन",
+    "अनुशासन", "सीमित संसाधन",
+  ],
+  5: [
+    "digital", "technology", "ai", "computer", "online",
+    "digital tools", "डिजिटल", "तकनीक", "कंप्यूटर",
+  ],
+  6: [
+    "reflection", "reflective", "self improvement", "professional",
+    "growth", " चिंतन", "आत्मचिंतन", "व्यावसायिक विकास",
+  ],
 };
 
 export default function Home() {
   const router = useRouter();
 
   const [language, setLanguage] = useState<"en" | "hi">("en");
+  const [teacher, setTeacher] = useState<TeacherProfile | null>(null);
+  const [progressRecords, setProgressRecords] = useState<ProgressRecord[]>([]);
+  const [reflections, setReflections] = useState<ReflectionRecord[]>([]);
+  const [insights, setInsights] = useState<LearningInsights | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Read the saved language after the page loads, and re-check whenever the
-  // page is shown again, so a change made on the dashboard always applies.
+  const hi = language === "hi";
+
+  // Sync the saved language.
   useEffect(() => {
-    const sync = () =>
-      setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
+    const sync = () => {
+      setLanguage(
+        localStorage.getItem("language") === "hi" ? "hi" : "en"
+      );
+    };
 
     sync();
     window.addEventListener("pageshow", sync);
@@ -35,45 +97,89 @@ export default function Home() {
     };
   }, []);
 
-  const [teacher, setTeacher] = useState<TeacherProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const hi = language === "hi";
-
+  // Load teacher profile, progress, reflections and evolving insights.
   useEffect(() => {
     let active = true;
 
-    async function checkUser() {
-      const { data, error } = await supabase.auth.getSession();
+    async function loadDashboard() {
+      const { data: authData, error: authError } =
+        await supabase.auth.getUser();
 
-      if (error || !data.session) {
+      if (authError || !authData.user) {
         router.replace("/login");
         return;
       }
 
-      const { data: profile, error: profileError } = await supabase
-        .from("teacher_profiles")
-        .select("full_name, profile_completed")
-        .eq("id", data.session.user.id)
-        .single();
+      const userId = authData.user.id;
+
+      const [
+        profileResult,
+        progressResult,
+        reflectionResult,
+        insightsResult,
+      ] = await Promise.all([
+        supabase
+          .from("teacher_profiles")
+          .select("full_name, profile_completed")
+          .eq("id", userId)
+          .maybeSingle(),
+
+        supabase
+          .from("course_progress")
+          .select("course_id, completed_lessons")
+          .eq("teacher_id", userId),
+
+        supabase
+          .from("lesson_reflections")
+          .select("course_id, reflection")
+          .eq("teacher_id", userId),
+
+        supabase
+          .from("teacher_learning_insights")
+          .select(
+            "strengths, classroom_challenges, learning_interests, learning_needs, preferred_strategies, overall_insight"
+          )
+          .eq("teacher_id", userId)
+          .maybeSingle(),
+      ]);
 
       if (!active) return;
 
-      if (profileError) {
-        console.error("Profile loading error:", profileError.message);
+      if (profileResult.error) {
+        console.error("Profile loading error:", profileResult.error.message);
+      }
+
+      if (progressResult.error) {
+        console.error("Progress loading error:", progressResult.error.message);
+      }
+
+      if (reflectionResult.error) {
+        console.error("Reflection loading error:", reflectionResult.error.message);
+      }
+
+      if (insightsResult.error) {
+        console.error("Learning insights loading error:", insightsResult.error.message);
       }
 
       setTeacher(
-        profile || {
-          full_name: data.session.user.email || "Teacher",
+        profileResult.data || {
+          full_name: authData.user.email || "Teacher",
           profile_completed: false,
         }
       );
 
+      setProgressRecords(progressResult.data ?? []);
+      setReflections(
+        (reflectionResult.data ?? []).filter(
+          (item) => item.reflection?.trim()
+        )
+      );
+      setInsights(insightsResult.data ?? null);
+
       setLoading(false);
     }
 
-    checkUser();
+    loadDashboard();
 
     const { data: listener } = supabase.auth.onAuthStateChange(
       (event, session) => {
@@ -88,6 +194,124 @@ export default function Home() {
       listener.subscription.unsubscribe();
     };
   }, [router]);
+
+  // Calculate valid completed lessons for each course.
+  const getCompleted = (courseId: string) => {
+    const record = progressRecords.find(
+      (item) => item.course_id === courseId
+    );
+
+    const course = courses.find(
+      (item) => String(item.id) === courseId
+    );
+
+    if (!course) return 0;
+
+    const validLessons = new Set(
+      (record?.completed_lessons ?? [])
+        .map(Number)
+        .filter(
+          (lesson) =>
+            Number.isInteger(lesson) &&
+            lesson >= 0 &&
+            lesson < course.lessons
+        )
+    );
+
+    return validLessons.size;
+  };
+
+  const coursesStarted = courses.filter((course) => {
+    const id = String(course.id);
+
+    return (
+      progressRecords.some((item) => item.course_id === id) ||
+      reflections.some((item) => item.course_id === id)
+    );
+  });
+
+  const coursesCompleted = courses.filter((course) => {
+    return (
+      course.lessons > 0 &&
+      getCompleted(String(course.id)) >= course.lessons
+    );
+  });
+
+  // Build a learning profile from the teacher's evolving insights.
+  const learningProfile = useMemo(() => {
+    if (!insights) return "";
+
+    return [
+      ...(insights.strengths ?? []),
+      ...(insights.classroom_challenges ?? []),
+      ...(insights.learning_interests ?? []),
+      ...(insights.learning_needs ?? []),
+      ...(insights.preferred_strategies ?? []),
+      insights.overall_insight ?? "",
+    ]
+      .join(" ")
+      .toLowerCase();
+  }, [insights]);
+
+  // Rank courses using the teacher's learning insights.
+  const recommendedCourses = useMemo(() => {
+    const scored = courses
+      .filter((course) => {
+        const id = String(course.id);
+
+        // Don't recommend a course already completed.
+        return !(
+          course.lessons > 0 &&
+          getCompleted(id) >= course.lessons
+        );
+      })
+      .map((course) => {
+        const keywords = courseKeywords[course.id] ?? [];
+
+        const score = keywords.reduce((total, keyword) => {
+          return learningProfile.includes(keyword.toLowerCase())
+            ? total + 1
+            : total;
+        }, 0);
+
+        return { course, score };
+      });
+
+    return scored
+      .sort((a, b) => b.score - a.score || a.course.id - b.course.id)
+      .slice(0, 3)
+      .map((item) => item.course);
+  }, [learningProfile, progressRecords, reflections]);
+
+  // Find the most useful next step.
+  const nextCourse = useMemo(() => {
+    // First continue an unfinished course.
+    const unfinished = coursesStarted
+      .map((course) => ({
+        course,
+        completed: getCompleted(String(course.id)),
+      }))
+      .filter(
+        (item) =>
+          item.completed < item.course.lessons
+      )
+      .sort((a, b) => {
+        const aProgress = a.course.lessons
+          ? a.completed / a.course.lessons
+          : 0;
+        const bProgress = b.course.lessons
+          ? b.completed / b.course.lessons
+          : 0;
+
+        return bProgress - aProgress;
+      });
+
+    if (unfinished.length > 0) {
+      return unfinished[0].course;
+    }
+
+    return recommendedCourses[0] ?? null;
+  }, [coursesStarted, progressRecords, reflections, recommendedCourses]);
 
   const quickActions = [
     {
@@ -143,8 +367,6 @@ export default function Home() {
       title={hi ? "आपका डैशबोर्ड" : "My Dashboard"}
       activePath="/"
     >
-      {/* WELCOME BANNER */}
-
       <PageBanner
         eyebrow={hi ? "वापसी पर स्वागत है!" : "WELCOME BACK!"}
         title={teacher?.full_name || (hi ? "शिक्षक" : "Teacher")}
@@ -179,6 +401,67 @@ export default function Home() {
           </button>
         </section>
       )}
+
+      {/* NEXT STEP */}
+
+      <section className="mt-9">
+        <div className="mb-4">
+          <h2 className="text-xl font-bold text-[#081849]">
+            {hi ? "आपका अगला कदम" : "Your Next Step"}
+          </h2>
+          <p className="text-sm text-[#51607F] mt-1">
+            {hi
+              ? "अपनी सीखने की यात्रा को आगे बढ़ाएँ।"
+              : "A useful next step in your learning journey."}
+          </p>
+        </div>
+
+        {nextCourse ? (
+          <div className="bg-white border border-[#0A7FA6] rounded-xl shadow-sm p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 shrink-0 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
+                <Icon name="book" />
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold text-[#0A7FA6] uppercase tracking-wide">
+                  {hi ? "सीखना जारी रखें" : "CONTINUE YOUR LEARNING"}
+                </p>
+
+                <h3 className="text-lg font-bold text-[#081849] mt-1">
+                  {hi ? nextCourse.hindi : nextCourse.title}
+                </h3>
+
+                <p className="text-sm text-[#51607F] mt-2">
+                  {hi
+                    ? nextCourse.hindiDescription
+                    : nextCourse.description}
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => router.push(`/course/${nextCourse.id}`)}
+              className="bg-[#262671] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#181850] shrink-0"
+            >
+              {hi ? "कोर्स खोलें" : "Open Course"} →
+            </button>
+          </div>
+        ) : (
+          <div className="bg-white border border-[#D3E6EA] rounded-xl p-6">
+            <p className="font-semibold text-[#081849]">
+              {hi
+                ? "आपने सभी उपलब्ध कोर्स पूरे कर लिए हैं!"
+                : "You've completed all available courses!"}
+            </p>
+            <p className="text-sm text-[#51607F] mt-2">
+              {hi
+                ? "अपनी सीख को कक्षा में आज़माएँ और अपने अनुभव दर्ज करें।"
+                : "Apply what you've learned in your classroom and record your experiences."}
+            </p>
+          </div>
+        )}
+      </section>
 
       {/* QUICK ACTIONS */}
 
@@ -223,7 +506,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* LEARNING STATISTICS */}
+      {/* REAL LEARNING STATISTICS */}
 
       <section className="mt-9">
         <h2 className="text-xl font-bold mb-5 text-[#081849]">
@@ -233,37 +516,47 @@ export default function Home() {
         <div className="grid sm:grid-cols-3 gap-4">
           <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5">
             <p className="text-sm text-[#51607F]">
+              {hi ? "शुरू किए गए कोर्स" : "Courses Started"}
+            </p>
+            <p className="text-3xl font-bold mt-3 text-[#081849]">
+              {coursesStarted.length}
+            </p>
+            <p className="text-xs text-[#51607F] mt-2">
+              {hi
+                ? `${courses.length} उपलब्ध कोर्स में से`
+                : `Out of ${courses.length} available courses`}
+            </p>
+          </div>
+
+          <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5">
+            <p className="text-sm text-[#51607F]">
               {hi ? "पूरे किए गए कोर्स" : "Courses Completed"}
             </p>
-            <p className="text-3xl font-bold mt-3 text-[#081849]">0</p>
+            <p className="text-3xl font-bold mt-3 text-[#081849]">
+              {coursesCompleted.length}
+            </p>
             <p className="text-xs text-[#51607F] mt-2">
-              {hi ? "आपकी यात्रा जल्द शुरू होगी" : "Your journey starts here"}
+              {hi ? "सफलतापूर्वक पूरे किए" : "Successfully completed"}
             </p>
           </div>
 
           <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5">
             <p className="text-sm text-[#51607F]">
-              {hi ? "सीखने के घंटे" : "Learning Hours"}
+              {hi ? "कक्षा चिंतन" : "Classroom Reflections"}
             </p>
-            <p className="text-3xl font-bold mt-3 text-[#081849]">0</p>
+            <p className="text-3xl font-bold mt-3 text-[#081849]">
+              {reflections.length}
+            </p>
             <p className="text-xs text-[#51607F] mt-2">
-              {hi ? "सीखने में बिताया गया समय" : "Time spent learning"}
-            </p>
-          </div>
-
-          <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5">
-            <p className="text-sm text-[#51607F]">
-              {hi ? "सीखने के लक्ष्य" : "Learning Goals"}
-            </p>
-            <p className="text-3xl font-bold mt-3 text-[#081849]">0</p>
-            <p className="text-xs text-[#51607F] mt-2">
-              {hi ? "अपने लक्ष्य तय करें" : "Set your learning goals"}
+              {hi
+                ? "सहेजे गए कक्षा अनुभव"
+                : "Classroom experiences recorded"}
             </p>
           </div>
         </div>
       </section>
 
-      {/* RECOMMENDED LEARNING */}
+      {/* PERSONALIZED RECOMMENDATIONS */}
 
       <section className="mt-9">
         <div className="mb-5">
@@ -273,96 +566,97 @@ export default function Home() {
 
           <p className="text-sm text-[#51607F] mt-1">
             {hi
-              ? "अपने शिक्षण कौशल को बेहतर बनाने के लिए खोजें।"
-              : "Explore learning opportunities to improve your teaching."}
+              ? "आपकी सीखने की रुचियों और कक्षा के अनुभवों के आधार पर।"
+              : "Based on your learning interests and classroom experiences."}
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-5">
-          {/* CARD 1 */}
+        {recommendedCourses.length > 0 ? (
+          <div className="grid md:grid-cols-3 gap-5">
+            {recommendedCourses.map((course) => {
+              const completed = getCompleted(String(course.id));
+              const progress = course.lessons > 0
+                ? Math.round((completed / course.lessons) * 100)
+                : 0;
 
-          <div className="bg-white rounded-xl border border-[#D3E6EA] overflow-hidden">
-            <div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
-              <Icon name="book" className="w-10 h-10" />
-            </div>
+              return (
+                <button
+                  key={course.id}
+                  type="button"
+                  onClick={() => router.push(`/course/${course.id}`)}
+                  className="text-left bg-white rounded-xl border border-[#D3E6EA] overflow-hidden hover:border-[#0A7FA6] hover:shadow-md transition"
+                >
+                  <div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
+                    <Icon name="book" className="w-10 h-10" />
+                  </div>
 
-            <div className="p-5">
-              <h3 className="font-semibold text-[#081849]">
-                {hi ? "प्रभावी शिक्षण विधियाँ" : "Effective Teaching Methods"}
-              </h3>
+                  <div className="p-5">
+                    <h3 className="font-semibold text-[#081849]">
+                      {hi ? course.hindi : course.title}
+                    </h3>
 
-              <p className="text-xs text-[#51607F] mt-2">
-                {hi
-                  ? "बेहतर कक्षा शिक्षण के तरीके जानें।"
-                  : "Discover practical ways to improve classroom teaching."}
-              </p>
+                    <p className="text-xs text-[#51607F] mt-2">
+                      {hi
+                        ? course.hindiDescription
+                        : course.description}
+                    </p>
 
-              <div className="mt-4 bg-[#DCEBEE] h-1.5 rounded-full">
-                <div className="bg-[#262671] h-1.5 rounded-full w-0" />
-              </div>
+                    <div className="mt-4 bg-[#DCEBEE] h-1.5 rounded-full">
+                      <div
+                        className="bg-[#262671] h-1.5 rounded-full transition-all"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
 
-              <p className="text-xs text-[#51607F] mt-2">
-                {hi ? "अभी शुरू नहीं किया" : "Not started yet"}
-              </p>
-            </div>
+                    <p className="text-xs text-[#51607F] mt-2">
+                      {progress > 0
+                        ? hi
+                          ? `${progress}% पूरा हुआ`
+                          : `${progress}% completed`
+                        : hi
+                          ? "अभी शुरू नहीं किया"
+                          : "Not started yet"}
+                    </p>
+
+                    <span className="block text-xs font-semibold text-[#262671] mt-4">
+                      {hi ? "कोर्स देखें" : "Explore Course"} →
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
-
-          {/* CARD 2 */}
-
-          <div className="bg-white rounded-xl border border-[#D3E6EA] overflow-hidden">
-            <div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
-              <Icon name="sparkles" className="w-10 h-10" />
-            </div>
-
-            <div className="p-5">
-              <h3 className="font-semibold text-[#081849]">
-                {hi ? "गतिविधि आधारित शिक्षण" : "Activity-Based Learning"}
-              </h3>
-
-              <p className="text-xs text-[#51607F] mt-2">
-                {hi
-                  ? "गतिविधियों से बच्चों को सिखाने के तरीके।"
-                  : "Help students learn through meaningful activities."}
-              </p>
-
-              <div className="mt-4 bg-[#DCEBEE] h-1.5 rounded-full">
-                <div className="bg-[#0A7FA6] h-1.5 rounded-full w-0" />
-              </div>
-
-              <p className="text-xs text-[#51607F] mt-2">
-                {hi ? "अभी शुरू नहीं किया" : "Not started yet"}
-              </p>
-            </div>
+        ) : (
+          <div className="bg-white border border-[#D3E6EA] rounded-xl p-6">
+            <p className="text-sm text-[#51607F]">
+              {hi
+                ? "अभी कोई नया कोर्स सुझाने के लिए उपलब्ध नहीं है।"
+                : "There are no new courses to recommend right now."}
+            </p>
           </div>
+        )}
+      </section>
 
-          {/* CARD 3 */}
+      {/* MY GROWTH LINK */}
 
-          <div className="bg-white rounded-xl border border-[#D3E6EA] overflow-hidden">
-            <div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
-              <Icon name="monitor" className="w-10 h-10" />
-            </div>
-
-            <div className="p-5">
-              <h3 className="font-semibold text-[#081849]">
-                {hi ? "शिक्षण में डिजिटल उपकरण" : "Digital Tools for Teaching"}
-              </h3>
-
-              <p className="text-xs text-[#51607F] mt-2">
-                {hi
-                  ? "डिजिटल साधनों का प्रभावी उपयोग सीखें।"
-                  : "Explore useful digital tools for your classroom."}
-              </p>
-
-              <div className="mt-4 bg-[#DCEBEE] h-1.5 rounded-full">
-                <div className="bg-[#262671] h-1.5 rounded-full w-0" />
-              </div>
-
-              <p className="text-xs text-[#51607F] mt-2">
-                {hi ? "अभी शुरू नहीं किया" : "Not started yet"}
-              </p>
-            </div>
-          </div>
+      <section className="mt-9 bg-[#EAF4F6] border border-[#D3E6EA] rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 className="font-bold text-[#081849]">
+            {hi ? "अपनी पूरी विकास यात्रा देखें" : "Explore Your Growth Journey"}
+          </h2>
+          <p className="text-sm text-[#51607F] mt-1">
+            {hi
+              ? "अपनी प्रगति, चिंतन और सहेजी गई शिक्षण सामग्री देखें।"
+              : "Review your progress, classroom reflections and saved teaching resources."}
+          </p>
         </div>
+
+        <button
+          onClick={() => router.push("/my-growth")}
+          className="bg-[#262671] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#181850] shrink-0"
+        >
+          {hi ? "मेरी प्रगति देखें" : "View My Growth"} →
+        </button>
       </section>
     </DashboardShell>
   );
