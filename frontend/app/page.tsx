@@ -13,6 +13,14 @@ import Icon from "../components/Icon";
 type TeacherProfile = {
   full_name: string | null;
   profile_completed: boolean;
+  state: string | null;
+  school_type: string | null;
+  teaching_experience: string | null;
+  classes_taught: string[] | null;
+  subjects_taught: string[] | null;
+  interests: string[] | null;
+  classroom_challenges: string[] | null;
+  preferred_language: string | null;
 };
 
 type ProgressRecord = {
@@ -120,7 +128,18 @@ export default function Home() {
       ] = await Promise.all([
         supabase
           .from("teacher_profiles")
-          .select("full_name, profile_completed")
+          .select(`
+            full_name,
+            profile_completed,
+            state,
+            school_type,
+            teaching_experience,
+            classes_taught,
+            subjects_taught,
+            interests,
+            classroom_challenges,
+            preferred_language
+          `)
           .eq("id", userId)
           .maybeSingle(),
 
@@ -162,21 +181,31 @@ export default function Home() {
       }
 
       setTeacher(
-        profileResult.data || {
-          full_name: authData.user.email || "Teacher",
-          profile_completed: false,
-        }
-      );
+  profileResult.data || {
+    full_name: authData.user.email || "Teacher",
+    profile_completed: false,
+    state: null,
+    school_type: null,
+    teaching_experience: null,
+    classes_taught: [],
+    subjects_taught: [],
+    interests: [],
+    classroom_challenges: [],
+    preferred_language: null,
+  }
+);
 
-      setProgressRecords(progressResult.data ?? []);
-      setReflections(
-        (reflectionResult.data ?? []).filter(
-          (item) => item.reflection?.trim()
-        )
-      );
-      setInsights(insightsResult.data ?? null);
+setProgressRecords(progressResult.data ?? []);
 
-      setLoading(false);
+setReflections(
+  (reflectionResult.data ?? []).filter(
+    (item) => item.reflection?.trim()
+  )
+);
+
+setInsights(insightsResult.data ?? null);
+
+setLoading(false);
     }
 
     loadDashboard();
@@ -237,51 +266,135 @@ export default function Home() {
     );
   });
 
-  // Build a learning profile from the teacher's evolving insights.
-  const learningProfile = useMemo(() => {
-    if (!insights) return "";
+ // Build a combined profile from registration and learning insights.
+const learningProfile = useMemo(() => {
+  const profileDetails = [
+    ...(teacher?.interests ?? []),
+    ...(teacher?.classroom_challenges ?? []),
+    ...(teacher?.classes_taught ?? []),
+    ...(teacher?.subjects_taught ?? []),
+    teacher?.school_type ?? "",
+    teacher?.teaching_experience ?? "",
+  ];
 
-    return [
-      ...(insights.strengths ?? []),
-      ...(insights.classroom_challenges ?? []),
-      ...(insights.learning_interests ?? []),
-      ...(insights.learning_needs ?? []),
-      ...(insights.preferred_strategies ?? []),
-      insights.overall_insight ?? "",
-    ]
-      .join(" ")
-      .toLowerCase();
-  }, [insights]);
+  const evolvingInsights = insights
+    ? [
+        ...(insights.strengths ?? []),
+        ...(insights.classroom_challenges ?? []),
+        ...(insights.learning_interests ?? []),
+        ...(insights.learning_needs ?? []),
+        ...(insights.preferred_strategies ?? []),
+        insights.overall_insight ?? "",
+      ]
+    : [];
 
-  // Rank courses using the teacher's learning insights.
-  const recommendedCourses = useMemo(() => {
-    const scored = courses
-      .filter((course) => {
-        const id = String(course.id);
+  return {
+    interests: (teacher?.interests ?? []).join(" ").toLowerCase(),
+    challenges: (teacher?.classroom_challenges ?? []).join(" ").toLowerCase(),
+    context: profileDetails.join(" ").toLowerCase(),
+    insights: evolvingInsights.join(" ").toLowerCase(),
+    insightInterests: (insights?.learning_interests ?? []).join(" ").toLowerCase(),
+    insightChallenges: (insights?.classroom_challenges ?? []).join(" ").toLowerCase(),
+    insightNeeds: (insights?.learning_needs ?? []).join(" ").toLowerCase(),
+    insightStrategies: (insights?.preferred_strategies ?? []).join(" ").toLowerCase(),
+    strengths: (insights?.strengths ?? []).join(" ").toLowerCase(),
+  };
+}, [teacher, insights]);
 
-        // Don't recommend a course already completed.
-        return !(
-          course.lessons > 0 &&
-          getCompleted(id) >= course.lessons
-        );
-      })
-      .map((course) => {
-        const keywords = courseKeywords[course.id] ?? [];
+// Count how many keywords match a piece of information.
+const countMatches = (text: string, keywords: string[]) => {
+  return keywords.filter((keyword) =>
+    text.includes(keyword.toLowerCase())
+  ).length;
+};
 
-        const score = keywords.reduce((total, keyword) => {
-          return learningProfile.includes(keyword.toLowerCase())
-            ? total + 1
-            : total;
-        }, 0);
+// Rank courses using registration details, evolving insights and learning behaviour.
+const recommendedCourses = useMemo(() => {
+  const reflectionCounts = reflections.reduce<Record<string, number>>(
+    (counts, reflection) => {
+      counts[reflection.course_id] =
+        (counts[reflection.course_id] ?? 0) + 1;
 
-        return { course, score };
-      });
+      return counts;
+    },
+    {}
+  );
 
-    return scored
-      .sort((a, b) => b.score - a.score || a.course.id - b.course.id)
-      .slice(0, 3)
-      .map((item) => item.course);
-  }, [learningProfile, progressRecords, reflections]);
+  const scored = courses
+    .filter((course) => {
+      const id = String(course.id);
+
+      return !(
+        course.lessons > 0 &&
+        getCompleted(id) >= course.lessons
+      );
+    })
+    .map((course) => {
+      const keywords = courseKeywords[course.id] ?? [];
+
+      const profileInterestScore =
+        countMatches(learningProfile.interests, keywords) * 4;
+
+      const profileChallengeScore =
+        countMatches(learningProfile.challenges, keywords) * 3;
+
+      const insightInterestScore =
+        countMatches(learningProfile.insightInterests, keywords) * 4;
+
+      const insightChallengeScore =
+        countMatches(learningProfile.insightChallenges, keywords) * 3;
+
+      const learningNeedsScore =
+        countMatches(learningProfile.insightNeeds, keywords) * 3;
+
+      const strategyScore =
+        countMatches(learningProfile.insightStrategies, keywords) * 2;
+
+      const strengthScore =
+        countMatches(learningProfile.strengths, keywords);
+
+      const overallInsightScore =
+        countMatches(learningProfile.insights, keywords);
+
+      const courseId = String(course.id);
+      const completed = getCompleted(courseId);
+
+      // Give a small continuity bonus to courses already explored.
+      const hasStarted = progressRecords.some(
+        (record) => record.course_id === courseId
+      );
+
+      const hasReflections = reflectionCounts[courseId] ?? 0;
+
+      const progressScore =
+        course.lessons > 0
+          ? (completed / course.lessons) * 2
+          : 0;
+
+      const learningBehaviourScore =
+        (hasStarted ? 1 : 0) +
+        Math.min(hasReflections, 2) +
+        progressScore;
+
+      const score =
+        profileInterestScore +
+        profileChallengeScore +
+        insightInterestScore +
+        insightChallengeScore +
+        learningNeedsScore +
+        strategyScore +
+        strengthScore +
+        overallInsightScore +
+        learningBehaviourScore;
+
+      return { course, score };
+    });
+
+  return scored
+    .sort((a, b) => b.score - a.score || a.course.id - b.course.id)
+    .slice(0, 3)
+    .map((item) => item.course);
+}, [learningProfile, progressRecords, reflections]);
 
   // Find the most useful next step.
   const nextCourse = useMemo(() => {
