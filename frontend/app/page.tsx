@@ -259,6 +259,20 @@ setLoading(false);
     );
   });
 
+  const totalLessons = courses.reduce(
+  (total, course) => total + course.lessons,
+  0
+);
+
+const completedLessons = courses.reduce(
+  (total, course) => total + getCompleted(String(course.id)),
+  0
+);
+
+const overallProgress = totalLessons > 0
+  ? Math.round((completedLessons / totalLessons) * 100)
+  : 0;
+
   const coursesCompleted = courses.filter((course) => {
     return (
       course.lessons > 0 &&
@@ -308,84 +322,69 @@ const countMatches = (text: string, keywords: string[]) => {
   ).length;
 };
 
+// Explain why a course is relevant to the teacher.
+const getRecommendationReason = (
+  course: (typeof courses)[number]
+) => {
+  const keywords = courseKeywords[course.id] ?? [];
+
+  const challengeText = [
+    learningProfile.challenges,
+    learningProfile.insightChallenges,
+    learningProfile.insightNeeds,
+  ].join(" ");
+
+  const interestText = [
+    learningProfile.interests,
+    learningProfile.insightInterests,
+    learningProfile.insightStrategies,
+  ].join(" ");
+
+  if (countMatches(challengeText, keywords) > 0) {
+    return hi
+      ? "आपकी कक्षा की चुनौतियों को ध्यान में रखकर सुझाया गया।"
+      : "Suggested based on the challenges you face in your classroom.";
+  }
+
+  if (countMatches(interestText, keywords) > 0) {
+    return hi
+      ? "आपकी सीखने की रुचियों के आधार पर सुझाया गया।"
+      : "Suggested based on your learning interests.";
+  }
+
+  return hi
+    ? "आपके व्यावसायिक विकास के लिए सुझाया गया।"
+    : "Suggested to support your professional growth.";
+};
 // Rank courses using registration details, evolving insights and learning behaviour.
+// Recommend only courses the teacher has not started or completed.
 const recommendedCourses = useMemo(() => {
-  const reflectionCounts = reflections.reduce<Record<string, number>>(
-    (counts, reflection) => {
-      counts[reflection.course_id] =
-        (counts[reflection.course_id] ?? 0) + 1;
-
-      return counts;
-    },
-    {}
-  );
-
   const scored = courses
     .filter((course) => {
       const id = String(course.id);
 
-      return !(
-        course.lessons > 0 &&
-        getCompleted(id) >= course.lessons
+      const alreadyStarted = coursesStarted.some(
+        (started) => started.id === course.id
       );
+
+      const alreadyCompleted =
+        course.lessons > 0 &&
+        getCompleted(id) >= course.lessons;
+
+      return !alreadyStarted && !alreadyCompleted;
     })
     .map((course) => {
       const keywords = courseKeywords[course.id] ?? [];
 
-      const profileInterestScore =
-        countMatches(learningProfile.interests, keywords) * 4;
-
-      const profileChallengeScore =
-        countMatches(learningProfile.challenges, keywords) * 3;
-
-      const insightInterestScore =
-        countMatches(learningProfile.insightInterests, keywords) * 4;
-
-      const insightChallengeScore =
-        countMatches(learningProfile.insightChallenges, keywords) * 3;
-
-      const learningNeedsScore =
-        countMatches(learningProfile.insightNeeds, keywords) * 3;
-
-      const strategyScore =
-        countMatches(learningProfile.insightStrategies, keywords) * 2;
-
-      const strengthScore =
-        countMatches(learningProfile.strengths, keywords);
-
-      const overallInsightScore =
-        countMatches(learningProfile.insights, keywords);
-
-      const courseId = String(course.id);
-      const completed = getCompleted(courseId);
-
-      // Give a small continuity bonus to courses already explored.
-      const hasStarted = progressRecords.some(
-        (record) => record.course_id === courseId
-      );
-
-      const hasReflections = reflectionCounts[courseId] ?? 0;
-
-      const progressScore =
-        course.lessons > 0
-          ? (completed / course.lessons) * 2
-          : 0;
-
-      const learningBehaviourScore =
-        (hasStarted ? 1 : 0) +
-        Math.min(hasReflections, 2) +
-        progressScore;
-
       const score =
-        profileInterestScore +
-        profileChallengeScore +
-        insightInterestScore +
-        insightChallengeScore +
-        learningNeedsScore +
-        strategyScore +
-        strengthScore +
-        overallInsightScore +
-        learningBehaviourScore;
+        countMatches(learningProfile.interests, keywords) * 4 +
+        countMatches(learningProfile.challenges, keywords) * 3 +
+        countMatches(learningProfile.insightInterests, keywords) * 4 +
+        countMatches(learningProfile.insightChallenges, keywords) * 3 +
+        countMatches(learningProfile.insightNeeds, keywords) * 3 +
+        countMatches(learningProfile.insightStrategies, keywords) * 2 +
+        countMatches(learningProfile.strengths, keywords) +
+        countMatches(learningProfile.insights, keywords);
 
       return { course, score };
     });
@@ -394,7 +393,8 @@ const recommendedCourses = useMemo(() => {
     .sort((a, b) => b.score - a.score || a.course.id - b.course.id)
     .slice(0, 3)
     .map((item) => item.course);
-}, [learningProfile, progressRecords, reflections]);
+}, [learningProfile, coursesStarted, progressRecords]);
+
 
   // Find the most useful next step.
   const nextCourse = useMemo(() => {
@@ -425,7 +425,28 @@ const recommendedCourses = useMemo(() => {
 
     return recommendedCourses[0] ?? null;
   }, [coursesStarted, progressRecords, reflections, recommendedCourses]);
+  // Identify whether the next course has already been started.
+const nextCourseStarted = nextCourse
+  ? coursesStarted.some((course) => course.id === nextCourse.id)
+  : false;
 
+const nextCourseCompletedLessons = nextCourse
+  ? getCompleted(String(nextCourse.id))
+  : 0;
+
+const nextCourseProgress = nextCourse && nextCourse.lessons > 0
+  ? Math.round(
+      (nextCourseCompletedLessons / nextCourse.lessons) * 100
+    )
+  : 0;
+  // Select the most relevant available learning insight.
+const personalizedInsight =
+  insights?.overall_insight?.trim() ||
+  insights?.learning_needs?.[0] ||
+  insights?.classroom_challenges?.[0] ||
+  insights?.learning_interests?.[0] ||
+  null;
+  
   const quickActions = [
     {
       tool: "lesson",
@@ -471,24 +492,27 @@ const recommendedCourses = useMemo(() => {
 
   return (
     <DashboardShell
-      language={language}
-      onToggleLanguage={() => {
-        const next = hi ? "en" : "hi";
-        localStorage.setItem("language", next);
-        setLanguage(next);
-      }}
-      title={hi ? "आपका डैशबोर्ड" : "My Dashboard"}
-      activePath="/"
-    >
-      <PageBanner
-        eyebrow={hi ? "वापसी पर स्वागत है!" : "WELCOME BACK!"}
-        title={teacher?.full_name || (hi ? "शिक्षक" : "Teacher")}
-        text={
-          hi
-            ? "सीखें, प्रयोग करें, नए विचार बनाएँ और अपने शिक्षण में आगे बढ़ें। आपकी विकास यात्रा यहीं से शुरू होती है।"
-            : "Learn, experiment, create new ideas and grow as a teacher. Your journey towards better teaching starts here."
-        }
-      />
+  language={language}
+  onToggleLanguage={() => {
+    const next = hi ? "en" : "hi";
+    localStorage.setItem("language", next);
+    setLanguage(next);
+  }}
+  title={hi ? "आपका डैशबोर्ड" : "My Dashboard"}
+  activePath="/"
+>
+  <PageBanner
+    eyebrow={hi ? "वापसी पर स्वागत है!" : "WELCOME BACK!"}
+    title={teacher?.full_name || (hi ? "शिक्षक" : "Teacher")}
+    text={
+      personalizedInsight
+        ? personalizedInsight
+        : hi
+          ? "आपकी सीखने की यात्रा आपके कक्षा के अनुभवों के साथ आगे बढ़ रही है।"
+          : "Your learning journey is growing with your classroom experiences."
+    }
+  />
+    
 
       {/* PROFILE COMPLETION */}
 
@@ -538,8 +562,14 @@ const recommendedCourses = useMemo(() => {
 
               <div>
                 <p className="text-xs font-semibold text-[#0A7FA6] uppercase tracking-wide">
-                  {hi ? "सीखना जारी रखें" : "CONTINUE YOUR LEARNING"}
-                </p>
+                  {nextCourseStarted
+                ? hi
+                  ? "अपनी सीख जारी रखें"
+                  : "CONTINUE YOUR LEARNING"
+                : hi
+                  ? "आपके लिए अगला सुझाया गया कोर्स"
+                  : "YOUR RECOMMENDED NEXT COURSE"}
+                              </p>
 
                 <h3 className="text-lg font-bold text-[#081849] mt-1">
                   {hi ? nextCourse.hindi : nextCourse.title}
@@ -550,6 +580,34 @@ const recommendedCourses = useMemo(() => {
                     ? nextCourse.hindiDescription
                     : nextCourse.description}
                 </p>
+                {nextCourseStarted ? (
+  <div className="mt-3 max-w-md">
+    <div className="flex justify-between text-xs text-[#51607F] mb-2">
+      <span>
+        {hi ? "कोर्स की प्रगति" : "Course progress"}
+      </span>
+      <span className="font-semibold text-[#262671]">
+        {nextCourseProgress}%
+      </span>
+    </div>
+
+    <div className="h-2 bg-[#DCEBEE] rounded-full overflow-hidden">
+      <div
+        className="h-full bg-[#262671] rounded-full transition-all"
+        style={{ width: `${nextCourseProgress}%` }}
+      />
+    </div>
+
+    <p className="text-xs text-[#51607F] mt-2">
+      {nextCourseCompletedLessons} / {nextCourse.lessons}{" "}
+      {hi ? "पाठ पूरे हुए" : "lessons completed"}
+    </p>
+  </div>
+) : (
+  <p className="text-xs text-[#0A7FA6] mt-3 font-medium">
+    {getRecommendationReason(nextCourse)}
+  </p>
+)}
               </div>
             </div>
 
@@ -628,18 +686,40 @@ const recommendedCourses = useMemo(() => {
 
         <div className="grid sm:grid-cols-3 gap-4">
           <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5">
-            <p className="text-sm text-[#51607F]">
-              {hi ? "शुरू किए गए कोर्स" : "Courses Started"}
-            </p>
-            <p className="text-3xl font-bold mt-3 text-[#081849]">
-              {coursesStarted.length}
-            </p>
-            <p className="text-xs text-[#51607F] mt-2">
-              {hi
-                ? `${courses.length} उपलब्ध कोर्स में से`
-                : `Out of ${courses.length} available courses`}
-            </p>
-          </div>
+  <p className="text-sm text-[#51607F]">
+    {hi ? "शुरू किए गए कोर्स" : "Courses Started"}
+  </p>
+
+  <p className="text-3xl font-bold mt-3 text-[#081849]">
+    {coursesStarted.length}
+  </p>
+
+  <p className="text-xs text-[#51607F] mt-2">
+    {hi
+      ? `${courses.length} उपलब्ध कोर्स में से`
+      : `Out of ${courses.length} available courses`}
+  </p>
+
+  <div className="mt-4">
+    <div className="flex justify-between text-xs text-[#51607F] mb-2">
+      <span>{hi ? "कुल पाठ पूरे हुए" : "Overall lesson progress"}</span>
+      <span className="font-semibold text-[#262671]">
+        {overallProgress}%
+      </span>
+    </div>
+
+    <div className="h-2 bg-[#DCEBEE] rounded-full overflow-hidden">
+      <div
+        className="h-full bg-[#262671] rounded-full transition-all"
+        style={{ width: `${overallProgress}%` }}
+      />
+    </div>
+
+    <p className="text-xs text-[#51607F] mt-2">
+      {completedLessons} / {totalLessons} {hi ? "पाठ पूरे हुए" : "lessons completed"}
+    </p>
+  </div>
+</div>
 
           <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5">
             <p className="text-sm text-[#51607F]">
@@ -713,7 +793,9 @@ const recommendedCourses = useMemo(() => {
                         ? course.hindiDescription
                         : course.description}
                     </p>
-
+                    <p className="text-xs text-[#0A7FA6] mt-3 font-medium">
+                      {getRecommendationReason(course)}
+                    </p>
                     <div className="mt-4 bg-[#DCEBEE] h-1.5 rounded-full">
                       <div
                         className="bg-[#262671] h-1.5 rounded-full transition-all"
