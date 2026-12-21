@@ -6,6 +6,17 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import {
+  Document,
+  Packer,
+  Paragraph,
+  TextRun,
+  HeadingLevel,
+  Table,
+  TableRow,
+  TableCell,
+  WidthType,
+} from "docx";
 
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
@@ -121,9 +132,11 @@ export default function AIAssistantPage() {
   const [notice, setNotice] = useState("");
   const [generatedContent, setGeneratedContent] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isSavingResource, setIsSavingResource] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const [generationError, setGenerationError] = useState("");
   const responseRef = useRef<HTMLDivElement>(null);
-
+  const contentRef = useRef<HTMLDivElement>(null);
   // Conversation with the assistant
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
@@ -225,6 +238,136 @@ export default function AIAssistantPage() {
       setChatSending(false);
     }
   }
+  async function downloadPDF() {
+  const element = contentRef.current;
+
+  if (!element) return;
+
+  const html2pdf = (await import("html2pdf.js")).default;
+
+  const options = {
+    margin: 12,
+    filename: "Teacher-Growth-Hub-Teaching-Resource.pdf",
+    image: { type: "jpeg" as const, quality: 0.98 },
+    html2canvas: {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+    },
+    jsPDF: {
+      unit: "mm",
+      format: "a4",
+      orientation: "portrait" as const,
+    },
+    pagebreak: { mode: ["css", "legacy"] },
+  };
+
+  html2pdf().set(options).from(element).save();
+}
+async function downloadWord() {
+  const element = contentRef.current;
+
+  if (!element) return;
+
+  const paragraphs = Array.from(element.children).flatMap((child) => {
+    const tag = child.tagName.toLowerCase();
+    const text = child.textContent?.trim() || "";
+
+    if (!text) return [];
+
+    if (tag === "h1" || tag === "h2" || tag === "h3") {
+      return [
+        new Paragraph({
+          text,
+          heading:
+            tag === "h1"
+              ? HeadingLevel.HEADING_1
+              : tag === "h2"
+                ? HeadingLevel.HEADING_2
+                : HeadingLevel.HEADING_3,
+        }),
+      ];
+    }
+
+    if (tag === "ul" || tag === "ol") {
+      return Array.from(child.querySelectorAll("li")).map(
+        (item) =>
+          new Paragraph({
+            text: item.textContent?.trim() || "",
+            bullet: { level: 0 },
+          })
+      );
+    }
+
+    return [
+      new Paragraph({
+        children: [new TextRun(text)],
+      }),
+    ];
+  });
+
+  
+  const doc = new Document({
+    sections: [
+      {
+        properties: {},
+        children: paragraphs,
+      },
+    ],
+  });
+
+  const blob = await Packer.toBlob(doc);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "Teacher-Growth-Hub-Teaching-Resource.docx";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+async function saveResource() {
+  if (!generatedContent.trim()) return;
+
+  setIsSavingResource(true);
+  setSaveMessage("");
+
+  try {
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser();
+
+    if (authError || !authData.user) {
+      throw new Error("Please log in again.");
+    }
+
+    const resourceTitle =
+      `${selectedToolDetails?.title || "Teaching Resource"} - ${topic}`;
+
+    const { error } = await supabase
+      .from("saved_resources")
+      .insert({
+        teacher_id: authData.user.id,
+        title: resourceTitle,
+        resource_type: selectedToolDetails?.title || "Teaching Resource",
+        content: generatedContent,
+      });
+
+    if (error) throw error;
+
+    setSaveMessage(
+      hi ? "सामग्री सफलतापूर्वक सहेजी गई!" : "Resource saved successfully!"
+    );
+  } catch (error) {
+    console.error("Save resource error:", error);
+
+    setSaveMessage(
+      hi ? "सामग्री सहेजी नहीं जा सकी। पुनः प्रयास करें।" :
+      "Could not save resource. Please try again."
+    );
+  } finally {
+    setIsSavingResource(false);
+  }
+}
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -264,12 +407,15 @@ export default function AIAssistantPage() {
       }
 
       setGeneratedContent(data.result || "");
-      requestAnimationFrame(() => {
+
+requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
         responseRef.current?.scrollIntoView({
             behavior: "smooth",
             block: "start",
         });
     });
+});
     } catch (error) {
       console.error("AI generation error:", error);
 
@@ -680,86 +826,123 @@ export default function AIAssistantPage() {
           )}
 
           {generatedContent && (
-  <div className="text-[15px] text-[#081849] leading-7">
-    <ReactMarkdown
-      remarkPlugins={[remarkGfm, remarkMath]}
-      rehypePlugins={[rehypeKatex]}
-      components={{
-        h1: ({ children }) => (
-          <h1 className="text-2xl font-bold text-[#262671] mt-7 mb-4">
-            {children}
-          </h1>
-        ),
-        h2: ({ children }) => (
-          <h2 className="text-xl font-bold text-[#262671] mt-6 mb-3">
-            {children}
-          </h2>
-        ),
-        h3: ({ children }) => (
-          <h3 className="text-lg font-semibold text-[#0A7FA6] mt-5 mb-2">
-            {children}
-          </h3>
-        ),
-        p: ({ children }) => (
-          <p className="mb-4 leading-7 text-[#081849]">
-            {children}
-          </p>
-        ),
-        strong: ({ children }) => (
-          <strong className="font-bold text-[#081849]">
-            {children}
-          </strong>
-        ),
-        ul: ({ children }) => (
-          <ul className="list-disc pl-6 mb-4 space-y-2">
-            {children}
-          </ul>
-        ),
-        ol: ({ children }) => (
-          <ol className="list-decimal pl-6 mb-4 space-y-2">
-            {children}
-          </ol>
-        ),
-        li: ({ children }) => (
-          <li className="pl-1 leading-7">
-            {children}
-          </li>
-        ),
-        table: ({ children }) => (
-          <div className="overflow-x-auto my-5 rounded-lg border border-[#B9DCE3]">
-            <table className="w-full text-sm border-collapse">
-              {children}
-            </table>
-          </div>
-        ),
-        th: ({ children }) => (
-          <th className="bg-[#EAF4F6] text-[#262671] font-bold text-left p-3 border border-[#B9DCE3]">
-            {children}
-          </th>
-        ),
-        td: ({ children }) => (
-          <td className="p-3 border border-[#B9DCE3] align-top leading-6">
-            {children}
-          </td>
-        ),
-        blockquote: ({ children }) => (
-          <blockquote className="border-l-4 border-[#262671] pl-4 py-1 my-4 bg-[#F4FAFB]">
-            {children}
-          </blockquote>
-        ),
-        hr: () => (
-          <hr className="my-6 border-[#D3E6EA]" />
-        ),
-        code: ({ children }) => (
-          <code className="bg-[#EAF4F6] text-[#0A7FA6] px-1.5 py-0.5 rounded text-sm">
-            {children}
-          </code>
-        ),
-      }}
-    >
-      {formattedContent}
-    </ReactMarkdown>
-  </div>
+        <div><div
+              ref={contentRef}
+              className="text-[15px] text-[#081849] leading-7"
+            >
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm, remarkMath]}
+                rehypePlugins={[rehypeKatex]}
+                components={{
+                  h1: ({ children }) => (
+                    <h1 className="text-2xl font-bold text-[#262671] mt-7 mb-4">
+                      {children}
+                    </h1>
+                  ),
+                  h2: ({ children }) => (
+                    <h2 className="text-xl font-bold text-[#262671] mt-6 mb-3">
+                      {children}
+                    </h2>
+                  ),
+                  h3: ({ children }) => (
+                    <h3 className="text-lg font-semibold text-[#0A7FA6] mt-5 mb-2">
+                      {children}
+                    </h3>
+                  ),
+                  p: ({ children }) => (
+                    <p className="mb-4 leading-7 text-[#081849]">
+                      {children}
+                    </p>
+                  ),
+                  strong: ({ children }) => (
+                    <strong className="font-bold text-[#081849]">
+                      {children}
+                    </strong>
+                  ),
+                  ul: ({ children }) => (
+                    <ul className="list-disc pl-6 mb-4 space-y-2">
+                      {children}
+                    </ul>
+                  ),
+                  ol: ({ children }) => (
+                    <ol className="list-decimal pl-6 mb-4 space-y-2">
+                      {children}
+                    </ol>
+                  ),
+                  li: ({ children }) => (
+                    <li className="pl-1 leading-7">
+                      {children}
+                    </li>
+                  ),
+                  table: ({ children }) => (
+                    <div className="overflow-x-auto my-5 rounded-lg border border-[#B9DCE3]">
+                      <table className="w-full text-sm border-collapse">
+                        {children}
+                      </table>
+                    </div>
+                  ),
+                  th: ({ children }) => (
+                    <th className="bg-[#EAF4F6] text-[#262671] font-bold text-left p-3 border border-[#B9DCE3]">
+                      {children}
+                    </th>
+                  ),
+                  td: ({ children }) => (
+                    <td className="p-3 border border-[#B9DCE3] align-top leading-6">
+                      {children}
+                    </td>
+                  ),
+                  blockquote: ({ children }) => (
+                    <blockquote className="border-l-4 border-[#262671] pl-4 py-1 my-4 bg-[#F4FAFB]">
+                      {children}
+                    </blockquote>
+                  ),
+                  hr: () => (
+                    <hr className="my-6 border-[#D3E6EA]" />
+                  ),
+                  code: ({ children }) => (
+                    <code className="bg-[#EAF4F6] text-[#0A7FA6] px-1.5 py-0.5 rounded text-sm">
+                      {children}
+                    </code>
+                  ),
+                }}
+              >
+                {formattedContent}
+              </ReactMarkdown>
+            </div><div className="flex flex-wrap gap-3 mt-6">
+  <button
+    type="button"
+    onClick={downloadPDF}
+    className="px-5 py-2.5 rounded-lg bg-[#213885] text-white font-semibold text-sm hover:bg-[#081849] transition"
+  >
+    Download PDF
+  </button>
+
+  <button
+    type="button"
+    onClick={downloadWord}
+    className="px-5 py-2.5 rounded-lg border border-[#5F3475] text-[#5F3475] font-semibold text-sm hover:bg-[#F5F0F8] transition"
+  >
+    Download Word
+  </button>
+
+  <button
+    type="button"
+    onClick={saveResource}
+    disabled={isSavingResource}
+    className="px-5 py-2.5 rounded-lg bg-[#5F3475] text-white font-semibold text-sm hover:bg-[#43235A] transition disabled:opacity-50"
+  >
+    {isSavingResource
+      ? hi ? "सहेजा जा रहा है..." : "Saving..."
+      : hi ? "सहेजें" : "Save Resource"}
+  </button>
+</div>
+
+{saveMessage && (
+  <p className="text-sm mt-3 text-[#0A7FA6]">
+    {saveMessage}
+  </p>
+)}
+              </div>
 )}
         </section>
       )}

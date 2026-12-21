@@ -1,39 +1,122 @@
-"use client";
 
+"use client";
+import { useRef } from "react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { courses, categories } from "../../lib/courses";
-
-
+import { courseData, hindiCourseData } from "../../lib/courseContent";
+import { API_URL, authHeaders, errorText } from "../../lib/api";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import DashboardShell from "../../components/DashboardShell";
 import PageBanner from "../../components/PageBanner";
 import Icon from "../../components/Icon";
+
 export default function LearnPage() {
 	const router = useRouter();
+	const summaryRef = useRef<HTMLElement | null>(null);
 	const [language, setLanguage] = useState<"en" | "hi">("en");
-
-	// Read the saved language after the page loads, and re-check whenever the
-	// page is shown again, so a change made on the dashboard always applies.
-	useEffect(() => {
-	  const sync = () =>
-	    setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
-
-	  sync();
-	  window.addEventListener("pageshow", sync);
-	  window.addEventListener("focus", sync);
-	  window.addEventListener("storage", sync);
-
-	  return () => {
-	    window.removeEventListener("pageshow", sync);
-	    window.removeEventListener("focus", sync);
-	    window.removeEventListener("storage", sync);
-	  };
-	}, []);
+	const [summaryCourseId, setSummaryCourseId] = useState<number | null>(null);
+	const [summaryContent, setSummaryContent] = useState("");
+	const [summaryLoading, setSummaryLoading] = useState(false);
+	const [summaryError, setSummaryError] = useState("");
 
 	const [category, setCategory] = useState("All");
 	const [search, setSearch] = useState("");
+
 	const hi = language === "hi";
+
+	// Read the saved language after the page loads and re-check when returning.
+	useEffect(() => {
+		const sync = () =>
+			setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
+
+		sync();
+		window.addEventListener("pageshow", sync);
+		window.addEventListener("focus", sync);
+		window.addEventListener("storage", sync);
+
+		return () => {
+			window.removeEventListener("pageshow", sync);
+			window.removeEventListener("focus", sync);
+			window.removeEventListener("storage", sync);
+		};
+	}, []);
+
+	// Generate an AI summary using the actual course lesson content.
+	const generateCourseSummary = async (courseId: number) => {
+	
+		setSummaryCourseId(courseId);
+		setSummaryContent("");
+		setSummaryError("");
+		setSummaryLoading(true);
+		
+		try {
+			const selectedCourse =
+				language === "hi"
+					? hindiCourseData[String(courseId)]
+					: courseData[String(courseId)];
+
+			if (!selectedCourse) {
+				throw new Error("Course content could not be found.");
+			}
+
+			const lessonMaterial = selectedCourse.lessons
+				.map(
+					(lesson, index) =>
+						`Lesson ${index + 1}: ${lesson.title}\n` +
+						`${lesson.content.join(" ")}\n` +
+						`Classroom application: ${lesson.activity}`
+				)
+				.join("\n\n")
+				.slice(0, 1300);
+
+			const prompt =
+				`Create a concise, practical summary of this teacher-learning course: ` +
+				`${selectedCourse.title}.\n\n` +
+				`Use these actual lesson materials:\n${lessonMaterial}\n\n` +
+				`Include: 1. Main ideas 2. Important teaching strategies ` +
+				`3. Practical classroom applications. ` +
+				`Use simple language, clear headings and bullet points. ` +
+				`Reply entirely in ${language === "hi" ? "Hindi" : "English"}.`;
+
+			const response = await fetch(`${API_URL}/chat`, {
+				method: "POST",
+				headers: await authHeaders({ required: true }),
+				body: JSON.stringify({
+					messages: [{ role: "user", content: prompt }],
+					language,
+				}),
+			});
+
+			const data = await response.json();
+
+			if (!response.ok) {
+				throw new Error(
+					errorText(data.detail, "Unable to generate the course summary.")
+				);
+			}
+
+			setSummaryContent(data.reply || "No summary was returned.");
+			requestAnimationFrame(() => {
+	requestAnimationFrame(() => {
+		summaryRef.current?.scrollIntoView({
+			behavior: "smooth",
+			block: "start",
+		});
+	});
+});
+		} catch (error) {
+			setSummaryError(
+				error instanceof Error
+					? error.message
+					: "Something went wrong. Please try again."
+			);
+		} finally {
+			setSummaryLoading(false);
+		}
+	};
 
 	const filteredCourses = courses.filter((course) => {
 		const matchesCategory =
@@ -63,6 +146,7 @@ export default function LearnPage() {
 		},
 	];
 
+	// Course card
 	function CourseCard({ course }: { course: (typeof courses)[number] }) {
 		return (
 			<article
@@ -102,10 +186,33 @@ export default function LearnPage() {
 					<span className="block text-xs font-semibold text-[#262671] mt-3">
 						{hi ? "पाठ्यक्रम देखें" : "Explore Course"} →
 					</span>
+
+					<button
+						type="button"
+						onClick={(event) => {
+							event.stopPropagation();
+							void generateCourseSummary(course.id);
+						}}
+						onKeyDown={(event) => event.stopPropagation()}
+						disabled={summaryLoading && summaryCourseId === course.id}
+						className="w-full mt-4 px-3 py-2 rounded-lg border border-[#262671] text-[#262671] text-xs font-semibold hover:bg-[#F0F0FA] transition disabled:opacity-60"
+					>
+						{summaryLoading && summaryCourseId === course.id
+							? hi
+								? "सारांश तैयार हो रहा है..."
+								: "Generating summary..."
+							: hi
+								? "AI से सारांश देखें"
+								: "AI Summary"}
+					</button>
 				</div>
 			</article>
 		);
 	}
+
+	const summaryCourse = courses.find(
+		(course) => course.id === summaryCourseId
+	);
 
 	return (
 		<DashboardShell
@@ -152,14 +259,14 @@ export default function LearnPage() {
 									? "सभी"
 									: "All"
 								: hi
-								? ({
-										"Teaching Methods": "शिक्षण विधियाँ",
-										"Classroom Strategies": "कक्षा रणनीतियाँ",
-										"Inclusive Education": "समावेशी शिक्षा",
-										"Digital Teaching": "डिजिटल शिक्षण",
-										"Professional Development": "व्यावसायिक विकास",
-								  }[item] || item)
-								: item}
+									? ({
+											"Teaching Methods": "शिक्षण विधियाँ",
+											"Classroom Strategies": "कक्षा रणनीतियाँ",
+											"Inclusive Education": "समावेशी शिक्षा",
+											"Digital Teaching": "डिजिटल शिक्षण",
+											"Professional Development": "व्यावसायिक विकास",
+										}[item] || item)
+									: item}
 						</button>
 					))}
 				</div>
@@ -204,6 +311,75 @@ export default function LearnPage() {
 					</div>
 				)}
 			</section>
+
+			{/* AI COURSE SUMMARY */}
+
+			{summaryCourseId !== null && (
+				<section
+					ref={summaryRef}
+					className="mt-6 mb-10 scroll-mt-8"
+					id="course-ai-summary"
+				>
+					<div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5 sm:p-6">
+						<div className="flex justify-between items-start gap-3 mb-4">
+							<div>
+								<p className="text-xs font-semibold text-[#5F3475]">
+									{hi ? "AI शिक्षण सहायक" : "AI TEACHING ASSISTANT"}
+								</p>
+								<h2 className="text-lg font-bold text-[#081849] mt-1">
+									{hi
+										? summaryCourse?.hindi
+										: summaryCourse?.title}
+								</h2>
+								<p className="text-sm text-[#51607F] mt-1">
+									{hi ? "पाठ्यक्रम का सारांश" : "Course Summary"}
+								</p>
+							</div>
+
+							<button
+								type="button"
+								onClick={() => {
+									setSummaryCourseId(null);
+									setSummaryContent("");
+									setSummaryError("");
+								}}
+								className="text-sm text-[#51607F] hover:text-[#262671]"
+							>
+								{hi ? "बंद करें" : "Close"} ✕
+							</button>
+						</div>
+
+						{summaryLoading && (
+							<p className="text-sm text-[#51607F] py-4">
+								{hi
+									? "आपके पाठ्यक्रम का सारांश तैयार किया जा रहा है..."
+									: "Preparing your course summary..."}
+							</p>
+						)}
+
+						{summaryError && (
+							<div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-4">
+								{summaryError}
+								<button
+									type="button"
+									onClick={() => void generateCourseSummary(summaryCourseId)}
+									className="block mt-3 font-semibold text-[#262671]"
+								>
+									{hi ? "फिर से प्रयास करें" : "Try again"}
+								</button>
+							</div>
+						)}
+
+						{summaryContent && !summaryLoading && (
+							<div className="text-sm text-[#263653] leading-7 space-y-3">
+								<ReactMarkdown remarkPlugins={[remarkGfm]}>
+									{summaryContent}
+								</ReactMarkdown>
+							</div>
+						)}
+					</div>
+				</section>
+			)}
 
 			{/* VIDEOS */}
 
