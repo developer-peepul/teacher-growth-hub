@@ -187,6 +187,14 @@ function advanceStage(current: ProjectStatus, reached: ProjectStatus) {
   return stages.indexOf(current) < stages.indexOf(reached) ? reached : current;
 }
 
+const statusStyles: Record<ProjectStatus, string> = {
+  idea: "bg-slate-100 text-slate-700",
+  planning: "bg-[#EDEDF8] text-[#262671]",
+  ready_to_try: "bg-[#EAF4F6] text-[#086987]",
+  testing: "bg-amber-50 text-amber-800",
+  improved: "bg-emerald-50 text-emerald-800",
+};
+
 async function fetchInnovations(teacherId: string) {
   return supabase
     .from("teacher_innovations")
@@ -797,7 +805,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
   const mentorPanel = (
       <section
         id="innovation-mentor"
-        className="bg-white border border-[#D3E6EA] rounded-2xl overflow-hidden"
+        className="bg-white border border-[#D3E6EA] rounded-xl overflow-hidden"
       >
         <div className="px-5 py-4 border-b border-[#D3E6EA] flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
@@ -906,7 +914,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
           <button
             type="submit"
             disabled={!mentorInput.trim() || mentorSending}
-            className="shrink-0 bg-[#262671] text-white rounded-xl px-5 py-3 text-sm font-semibold disabled:opacity-40 hover:bg-[#181850]"
+            className="shrink-0 bg-[#262671] text-white rounded-lg px-5 py-3 text-sm font-semibold disabled:opacity-40 hover:bg-[#181850]"
           >
             {hi ? "भेजें" : "Send"}
           </button>
@@ -949,6 +957,12 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
     },
   ];
 
+  const workspaceSteps = [
+    { tab: "develop", done: canContinueProject, label: hi ? "विचार विकसित करें" : "Develop an Idea" },
+    { tab: "plan", done: draft.plan_completed, label: hi ? "योजना बनाएं" : "Plan & Implement" },
+    { tab: "experiment", done: draft.experiment_completed, label: hi ? "प्रयोग और चिंतन" : "Experiment & Reflect" },
+  ] as const;
+
   return (
     <DashboardShell
       language={language}
@@ -956,60 +970,59 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
       title={hi ? "इनोवेशन लैब" : "Innovation Lab"}
       activePath="/innovation-lab"
       onBeforeLeave={confirmLeavePage}
+      // The workspace has its own mentor, and the floating button covers it.
+      showChatWidget={activeTab === "projects" || activeTab === "discover"}
     >
       <div className="space-y-6">
 
         {/* PAGE INTRODUCTION */}
 
         <section className="rounded-2xl bg-gradient-to-r from-[#262671] to-[#0A7FA6] p-6 md:p-8 text-white">
-          <p className="text-xs font-semibold tracking-wider text-[#CFF1F5] mb-2">
-            {hi ? "सोचें। प्रयोग करें। सुधारें।" : "THINK. EXPERIMENT. IMPROVE."}
-          </p>
+          <div>
+            <p className="text-xs font-semibold text-[#CFF1F5] mb-2">
+              {hi ? "सोचें। प्रयोग करें। सुधारें।" : "Think. Experiment. Improve."}
+            </p>
 
-          <h1 className="text-2xl md:text-3xl font-bold mb-2">
-            {hi
-              ? "अपने शिक्षण विचारों को नवाचार में बदलें"
-              : "Turn Your Teaching Ideas into Innovations"}
-          </h1>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">
+              {hi
+                ? "अपने शिक्षण विचारों को नवाचार में बदलें"
+                : "Turn your teaching ideas into innovations"}
+            </h1>
 
-          <p className="text-sm text-white/90 max-w-2xl">
-            {hi
-              ? "अपना प्रोजेक्ट शुरू करें, उसे सहेजें और अपनी सुविधानुसार आगे बढ़ाएं।"
-              : "Start a project, save your work and return whenever you are ready to take it further."}
-          </p>
+            <p className="text-sm text-white/85 max-w-xl leading-relaxed">
+              {hi
+                ? "अपना प्रोजेक्ट शुरू करें, उसे सहेजें और अपनी सुविधानुसार आगे बढ़ाएं।"
+                : "Start a project, save your work and return whenever you are ready to take it further."}
+            </p>
+          </div>
+
         </section>
 
         {/* MAIN NAVIGATION */}
 
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => leaveWorkspace("projects")}
-            aria-pressed={activeTab === "projects"}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
-              activeTab === "projects"
-                ? "bg-[#262671] text-white"
-                : "bg-white border border-[#D3E6EA] text-[#51607F] hover:bg-[#F0F7F9]"
-            }`}
-          >
-            <Icon name="folder" className="w-4 h-4" />
-            {hi ? "मेरे प्रोजेक्ट" : "My Projects"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => leaveWorkspace("discover")}
-            aria-pressed={activeTab === "discover"}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
-              activeTab === "discover"
-                ? "bg-[#262671] text-white"
-                : "bg-white border border-[#D3E6EA] text-[#51607F] hover:bg-[#F0F7F9]"
-            }`}
-          >
-            <Icon name="compass" className="w-4 h-4" />
-            {hi ? "खोजें और जानें" : "Discover & Explore"}
-          </button>
-        </div>
+        <nav className="flex gap-6 border-b border-[#D3E6EA]">
+          {(
+            [
+              { tab: "projects", icon: "folder", en: "My Projects", hin: "मेरे प्रोजेक्ट" },
+              { tab: "discover", icon: "compass", en: "Discover & Explore", hin: "खोजें और जानें" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.tab}
+              type="button"
+              onClick={() => leaveWorkspace(item.tab)}
+              aria-pressed={activeTab === item.tab}
+              className={`-mb-px inline-flex items-center gap-2 border-b-2 px-1 pb-3 text-sm font-semibold ${
+                activeTab === item.tab
+                  ? "border-[#262671] text-[#262671]"
+                  : "border-transparent text-[#51607F] hover:text-[#081849]"
+              }`}
+            >
+              <Icon name={item.icon} className="w-4 h-4" />
+              {hi ? item.hin : item.en}
+            </button>
+          ))}
+        </nav>
 
         {/* MY PROJECTS: DEFAULT LANDING PAGE */}
 
@@ -1017,10 +1030,6 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold text-[#0A7FA6] mb-1">
-                  {hi ? "आपकी नवाचार यात्रा" : "YOUR INNOVATION JOURNEY"}
-                </p>
-
                 <h2 className="text-xl font-bold text-[#081849]">
                   {hi ? "मेरे प्रोजेक्ट" : "My Projects"}
                 </h2>
@@ -1035,7 +1044,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
               <button
                 type="button"
                 onClick={() => startNewProject()}
-                className="inline-flex items-center justify-center gap-2 bg-[#262671] hover:bg-[#181850] text-white rounded-xl px-5 py-3 text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 bg-[#262671] hover:bg-[#181850] text-white rounded-lg px-5 py-3 text-sm font-semibold transition-colors"
               >
                 <Icon name="plus" className="w-4 h-4" />
                 {hi ? "नया प्रोजेक्ट शुरू करें" : "Start a New Project"}
@@ -1060,7 +1069,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                 <button
                   type="button"
                   onClick={retryLoading}
-                  className="mt-4 bg-[#262671] hover:bg-[#181850] text-white rounded-xl px-5 py-3 text-sm font-semibold"
+                  className="mt-4 bg-[#262671] hover:bg-[#181850] text-white rounded-lg px-5 py-3 text-sm font-semibold"
                 >
                   {hi ? "पुनः प्रयास करें" : "Try Again"}
                 </button>
@@ -1084,7 +1093,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                 <button
                   type="button"
                   onClick={() => startNewProject()}
-                  className="mt-5 inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] text-white rounded-xl px-5 py-3 text-sm font-semibold"
+                  className="mt-5 inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] text-white rounded-lg px-5 py-3 text-sm font-semibold"
                 >
                   <Icon name="plus" className="w-4 h-4" />
                   {hi ? "अपना पहला प्रोजेक्ट बनाएं" : "Create Your First Project"}
@@ -1092,103 +1101,114 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
               </div>
             ) : (
               <div className="grid md:grid-cols-2 gap-4">
-                {innovations.map((item) => (
-                  <article
-                    key={item.id}
-                    className="bg-white border border-[#D3E6EA] rounded-2xl p-5 flex flex-col"
-                  >
-                    <div className="flex justify-between items-start gap-3 mb-3">
-                      <h3 className="font-bold text-[#081849] text-base break-words">
-                        {item.title}
-                      </h3>
+                {innovations.map((item) => {
+                  const project = toDraft(item);
+                  const nextStep = getNextProjectStep(item);
+                  const stepsDone = [
+                    isComplete(project),
+                    project.plan_completed,
+                    project.experiment_completed,
+                  ];
+                  const doneCount = stepsDone.filter(Boolean).length;
 
-                      <span className="shrink-0 rounded-full bg-[#EAF4F6] text-[#0A7FA6] px-3 py-1 text-xs font-semibold">
-                        {getStatusLabel(item.status || "idea", hi)}
-                      </span>
-                    </div>
+                  return (
+                    <article
+                      key={item.id}
+                      className="bg-white border border-[#D3E6EA] rounded-xl flex flex-col hover:border-[#B9DCE3] hover:shadow-md transition-shadow"
+                    >
+                      <div className="p-5 flex-1">
+                        <div className="flex justify-between items-start gap-3">
+                          <h3 className="min-w-0 font-bold text-[#081849] text-base break-words">
+                            {item.title}
+                          </h3>
 
-                    <p className="text-xs font-semibold text-[#0A7FA6] mb-1">
-                      {hi ? "कक्षा की चुनौती" : "CLASSROOM CHALLENGE"}
-                    </p>
+                          <span className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold ${statusStyles[project.status]}`}>
+                            {getStatusLabel(project.status, hi)}
+                          </span>
+                        </div>
 
-                    <p className="text-sm text-[#51607F] mb-4 whitespace-pre-wrap break-words line-clamp-3">
-                      {item.challenge}
-                    </p>
-
-                    <p className="text-xs font-semibold text-[#0A7FA6] mb-1">
-                      {hi ? "प्रस्तावित समाधान" : "PROPOSED SOLUTION"}
-                    </p>
-
-                    <p className="text-sm text-[#51607F] whitespace-pre-wrap break-words line-clamp-3">
-                      {item.solution ||
-                        (hi
-                          ? "अभी समाधान विकसित किया जा रहा है।"
-                          : "No proposed solution added yet.")}
-                    </p>
-
-                    <div className="mt-auto pt-4">
-                      <div className="flex items-center justify-between border-t border-[#E5EBEF] pt-3 mb-3">
-                        <span className="text-xs text-[#718096]">
+                        <p className="text-xs text-[#718096] mt-1">
                           {hi ? "अंतिम बार अपडेट:" : "Last updated:"}{" "}
                           {new Date(
                             item.updated_at || item.created_at
-                          ).toLocaleDateString(
-                            hi ? "hi-IN" : "en-IN"
-                          )}
-                        </span>
+                          ).toLocaleDateString(hi ? "hi-IN" : "en-IN", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </p>
+
+                        <p className="text-xs font-semibold text-[#081849] mt-4 mb-1">
+                          {hi ? "कक्षा की चुनौती" : "Classroom challenge"}
+                        </p>
+                        <p className="text-sm text-[#51607F] leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
+                          {item.challenge}
+                        </p>
+
+                        <p className="text-xs font-semibold text-[#081849] mt-3 mb-1">
+                          {hi ? "प्रस्तावित समाधान" : "Proposed solution"}
+                        </p>
+                        <p className="text-sm text-[#51607F] leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
+                          {item.solution ||
+                            (hi
+                              ? "अभी समाधान विकसित किया जा रहा है।"
+                              : "No proposed solution added yet.")}
+                        </p>
+
+                        <div className="mt-4 flex items-center gap-3">
+                          <div aria-hidden="true" className="flex flex-1 gap-1">
+                            {stepsDone.map((done, index) => (
+                              <span
+                                key={index}
+                                className={`h-1.5 flex-1 rounded-full ${done ? "bg-[#0A7FA6]" : "bg-[#E5EBEF]"}`}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-xs text-[#51607F]">
+                            {doneCount === 3
+                              ? hi ? "सभी चरण पूरे हुए" : "All Steps Completed"
+                              : hi ? `3 में से ${doneCount} चरण` : `${doneCount} of 3 steps`}
+                          </span>
+                        </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2 border-t border-[#E5EBEF] px-5 py-3">
+                        {nextStep && (
+                          <button
+                            type="button"
+                            onClick={() => openProject(item, nextStep)}
+                            className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] text-white rounded-lg px-3.5 py-2 text-xs font-semibold"
+                          >
+                            {nextStep === "plan"
+                              ? hi ? "योजना और क्रियान्वयन" : "Continue: Plan & Implement"
+                              : hi ? "प्रयोग और चिंतन" : "Continue: Experiment & Reflect"}
+                            <Icon name="arrow-right" className="w-4 h-4" />
+                          </button>
+                        )}
+
                         <button
                           type="button"
                           onClick={() => openProject(item, "develop")}
-                          className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] text-white rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors"
+                          className="inline-flex items-center gap-2 rounded-lg border border-[#B9DCE3] bg-white hover:bg-[#F0F7F9] text-[#262671] px-3.5 py-2 text-xs font-semibold"
                         >
                           <Icon name="folder-open" className="w-4 h-4" />
                           {hi ? "खोलें और संपादित करें" : "Open & Edit"}
                         </button>
-                        {getNextProjectStep(item) ? (
-  <button
-    type="button"
-    onClick={() => {
-      const nextStep = getNextProjectStep(item);
 
-      if (nextStep) {
-        openProject(item, nextStep);
-      }
-    }}
-    className="inline-flex items-center gap-2 bg-[#0A7FA6] hover:bg-[#086987] text-white rounded-lg px-4 py-2.5 text-xs font-semibold"
-  >
-    {getNextProjectStep(item) === "plan"
-      ? hi
-        ? "योजना और क्रियान्वयन"
-        : "Continue: Plan & Implement"
-      : hi
-        ? "प्रयोग और चिंतन"
-        : "Continue: Experiment & Reflect"}
-
-    <Icon name="arrow-right" className="w-4 h-4" />
-  </button>
-) : isComplete(toDraft(item)) ? (
-  <span className="text-xs font-semibold text-[#0A7FA6]">
-    {hi ? "सभी चरण पूरे हुए" : "All Steps Completed"}
-  </span>
-) : null}
                         <button
                           type="button"
                           disabled={deletingId === item.id}
                           onClick={() => deleteInnovation(item.id)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#893172] hover:text-[#6E245B] disabled:opacity-50"
+                          aria-label={hi ? "हटाएं" : "Delete"}
+                          title={hi ? "हटाएं" : "Delete"}
+                          className="ml-auto rounded-lg p-2 text-[#718096] hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
                         >
                           <Icon name="trash-2" className="w-4 h-4" />
-                          {deletingId === item.id
-                            ? hi ? "हटाया जा रहा है..." : "Deleting..."
-                            : hi ? "हटाएं" : "Delete"}
                         </button>
                       </div>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -1199,10 +1219,6 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
         {activeTab === "discover" && (
           <section className="space-y-5">
             <div>
-              <p className="text-xs font-semibold text-[#0A7FA6] mb-1">
-                {hi ? "नई संभावनाएँ खोजें" : "FIND INSPIRATION"}
-              </p>
-
               <h2 className="text-xl font-bold text-[#081849]">
                 {hi ? "कक्षा में नवाचार के विचार" : "Explore Innovation Ideas"}
               </h2>
@@ -1270,7 +1286,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
               <button
                 type="button"
                 onClick={() => startNewProject()}
-                className="shrink-0 bg-[#262671] hover:bg-[#181850] text-white rounded-xl px-5 py-3 text-sm font-semibold"
+                className="shrink-0 bg-[#262671] hover:bg-[#181850] text-white rounded-lg px-5 py-3 text-sm font-semibold"
               >
                 {hi ? "नया प्रोजेक्ट शुरू करें" : "Start a New Project"}
               </button>
@@ -1297,12 +1313,6 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                   <Icon name="arrow-left" className="w-3.5 h-3.5" />
                   {hi ? "मेरे प्रोजेक्ट पर वापस जाएं" : "Back to My Projects"}
                 </button>
-
-                <p className="text-xs font-semibold text-[#0A7FA6] mb-1">
-                  {editingId
-                    ? hi ? "सहेजा गया प्रोजेक्ट" : "SAVED PROJECT"
-                    : hi ? "नया प्रोजेक्ट" : "NEW PROJECT"}
-                </p>
 
                 <h2 className="text-xl font-bold text-[#081849]">
                   {activeTab === "develop"
@@ -1357,52 +1367,44 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
 
             {/* WORKSPACE STAGE NAVIGATION */}
 
-            <div className="bg-white border border-[#D3E6EA] rounded-2xl p-2">
-              <div className="flex gap-2 overflow-x-auto">
-                <button
-                  type="button"
-                  onClick={() => openWorkspaceTab("develop")}
-                  className={`shrink-0 rounded-xl px-4 py-3 text-sm font-semibold ${
-                    activeTab === "develop"
-                      ? "bg-[#262671] text-white"
-                      : "text-[#51607F] hover:bg-[#F0F7F9]"
-                  }`}
-                >
-                  {hi ? "01. विचार विकसित करें" : "01. Develop an Idea"}
-                </button>
-
+            <div className="bg-white border border-[#D3E6EA] rounded-xl p-2">
+              <ol className="grid sm:grid-cols-3 gap-1">
+                {workspaceSteps.map((step, index) => (
+                  <li key={step.tab}>
                     <button
                       type="button"
-                      disabled={!canContinueProject}
-                      onClick={() => openWorkspaceTab("plan")}
-                      className={`shrink-0 rounded-xl px-4 py-3 text-sm font-semibold ${
-                        activeTab === "plan"
-                          ? "bg-[#262671] text-white"
-                          : "text-[#51607F] hover:bg-[#F0F7F9] disabled:opacity-40 disabled:cursor-not-allowed"
+                      disabled={step.tab !== "develop" && !canContinueProject}
+                      onClick={() => openWorkspaceTab(step.tab)}
+                      aria-current={activeTab === step.tab ? "step" : undefined}
+                      className={`w-full flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed ${
+                        activeTab === step.tab
+                          ? "bg-[#EDEDF8] text-[#262671]"
+                          : "text-[#51607F] enabled:hover:bg-[#F0F7F9]"
                       }`}
                     >
-                      {hi ? "02. योजना बनाएं" : "02. Plan & Implement"}
+                      <span
+                        aria-hidden="true"
+                        className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs ${
+                          activeTab === step.tab
+                            ? "bg-[#262671] text-white"
+                            : step.done
+                              ? "bg-[#0A7FA6] text-white"
+                              : "border border-[#B9DCE3] bg-white"
+                        }`}
+                      >
+                        {step.done && activeTab !== step.tab ? "✓" : index + 1}
+                      </span>
+                      {step.label}
                     </button>
-
-                    <button
-                      type="button"
-                      disabled={!canContinueProject}
-                      onClick={() => openWorkspaceTab("experiment")}
-                      className={`shrink-0 rounded-xl px-4 py-3 text-sm font-semibold ${
-                        activeTab === "experiment"
-                          ? "bg-[#262671] text-white"
-                          : "text-[#51607F] hover:bg-[#F0F7F9] disabled:opacity-40 disabled:cursor-not-allowed"
-                      }`}
-                    >
-                      {hi ? "03. प्रयोग और चिंतन" : "03. Experiment & Reflect"}
-                    </button>
-              </div>
+                  </li>
+                ))}
+              </ol>
 
               {!canContinueProject && (
                 <p className="px-3 pt-2 pb-1 text-xs text-[#51607F]">
                   {hi
-                    ? "चरण 02 और 03 खोलने के लिए नाम, चुनौती और समाधान भरकर प्रोजेक्ट सहेजें।"
-                    : "Save a title, challenge and solution to unlock steps 02 and 03."}
+                    ? "चरण 2 और 3 खोलने के लिए नाम, चुनौती और समाधान भरकर प्रोजेक्ट सहेजें।"
+                    : "Save a title, challenge and solution to unlock steps 2 and 3."}
                 </p>
               )}
             </div>
@@ -1411,7 +1413,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
 
             <form
               onSubmit={saveInnovation}
-              className="bg-white border border-[#D3E6EA] rounded-2xl p-5 md:p-7 space-y-5"
+              className="bg-white border border-[#D3E6EA] rounded-xl p-5 md:p-7 space-y-5"
             >
               {activeTab === "develop" ? (
                 <>
@@ -1477,7 +1479,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
               ) : (
                 <div className="bg-[#F7FBFC] rounded-xl p-4 border border-[#D3E6EA]">
                   <p className="text-xs font-semibold text-[#0A7FA6] mb-1">
-                    {hi ? "आपका प्रोजेक्ट" : "YOUR PROJECT"}
+                    {hi ? "आपका प्रोजेक्ट" : "Your project"}
                   </p>
                   <h3 className="font-bold text-[#081849] break-words">{draft.title}</h3>
                   <p className="text-sm text-[#51607F] mt-1 whitespace-pre-wrap break-words">
@@ -1514,7 +1516,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                   <div className="rounded-xl border border-[#D3E6EA] bg-[#F7FBFC] p-4">
                     <p className="text-sm font-semibold text-[#081849] mb-2">
                       {hi
-                        ? "चरण 02 पूरा होने पर इसे चिह्नित करें"
+                        ? "चरण 2 पूरा होने पर इसे चिह्नित करें"
                         : "When you finish this step, mark it as complete"}
                     </p>
                     <button
@@ -1528,8 +1530,8 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       }`}
                     >
                       {draft.plan_completed
-                        ? hi ? "चरण 02 पूरा हुआ" : "Step 02 Completed"
-                        : hi ? "चरण 02 को पूरा चिह्नित करें" : "Mark Step 02 as Complete"}
+                        ? hi ? "चरण 2 पूरा हुआ" : "Step 2 Completed"
+                        : hi ? "चरण 2 को पूरा चिह्नित करें" : "Mark Step 2 as Complete"}
                     </button>
                     <p className="text-xs text-[#718096] mt-2">
                       {hi
@@ -1606,7 +1608,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                   <div className="rounded-xl border border-[#D3E6EA] bg-[#F7FBFC] p-4">
                     <p className="text-sm font-semibold text-[#081849] mb-2">
                       {hi
-                        ? "चरण 03 पूरा होने पर इसे चिह्नित करें"
+                        ? "चरण 3 पूरा होने पर इसे चिह्नित करें"
                         : "When you finish this step, mark it as complete"}
                     </p>
                     <button
@@ -1622,8 +1624,8 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       }`}
                     >
                       {draft.experiment_completed
-                        ? hi ? "चरण 03 पूरा हुआ" : "Step 03 Completed"
-                        : hi ? "चरण 03 को पूरा चिह्नित करें" : "Mark Step 03 as Complete"}
+                        ? hi ? "चरण 3 पूरा हुआ" : "Step 3 Completed"
+                        : hi ? "चरण 3 को पूरा चिह्नित करें" : "Mark Step 3 as Complete"}
                     </button>
                     <p className="text-xs text-[#718096] mt-2">
                       {hi
@@ -1640,7 +1642,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                 <button
                   type="submit"
                   disabled={saving || !dirty}
-                  className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] disabled:opacity-50 text-white rounded-xl px-6 py-3 text-sm font-semibold"
+                  className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] disabled:opacity-50 text-white rounded-lg px-6 py-3 text-sm font-semibold"
                 >
                   <Icon name="save" className="w-4 h-4" />
                   {saving
@@ -1664,7 +1666,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                         activeTab === "develop" ? "plan" : "experiment"
                       )
                     }
-                    className="inline-flex items-center gap-2 bg-[#0A7FA6] hover:bg-[#086987] text-white rounded-xl px-6 py-3 text-sm font-semibold"
+                    className="inline-flex items-center gap-2 bg-[#0A7FA6] hover:bg-[#086987] text-white rounded-lg px-6 py-3 text-sm font-semibold"
                   >
                     {hi ? "अगला चरण" : "Next Step"}
                     <Icon name="arrow-right" className="w-4 h-4" />
