@@ -5,7 +5,7 @@
 import { useState, type FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
 import Image from "next/image";
-import { useLanguage } from "../../lib/preferences";
+import { setLanguage, useLanguage } from "../../lib/preferences";
 
 type Mode = "login" | "signup";
 
@@ -162,6 +162,13 @@ export default function LoginPage() {
             </p>
           </div>
 
+          <button
+            type="button"
+            onClick={() => setLanguage(hi ? "en" : "hi")}
+            className="text-sm border border-[#B9DCE3] rounded-lg px-3 py-2 text-[#081849] bg-[#CFF1F5] hover:bg-[#A8E6EE] self-start"
+          >
+            {hi ? "English" : "हिन्दी"}
+          </button>
         </div>
 
         {/* Heading */}
