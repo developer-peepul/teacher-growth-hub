@@ -12,6 +12,15 @@ const iconPaths = {
   target: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z",
   monitor: "M3 4h18v12H3zM8 20h8M12 16v4",
   play: "M8 5l11 7-11 7z",
+  folder: "M3 6a2 2 0 012-2h5l2 2h7a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V6z",
+  compass: "M12 22a10 10 0 110-20 10 10 0 010 20zm3.5-13.5-2 5-5 2 2-5 5-2z",
+  plus: "M12 5v14M5 12h14",
+  "folder-plus": "M3 6a2 2 0 012-2h5l2 2h7a2 2 0 012 2v4M3 6v12a2 2 0 002 2h8m3-4h6m-3-3v6",
+  "folder-open": "M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v2H5l-2 8V7zm0 12h15l3-8H5l-2 8z",
+  "trash-2": "M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6",
+  "arrow-left": "M19 12H5m7 7-7-7 7-7",
+  "arrow-right": "M5 12h14m-7-7 7 7-7 7",
+  save: "M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2zM17 21v-8H7v8M7 3v5h8",
   logout: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
 };
 
