@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import DashboardShell from "../../components/DashboardShell";
 import PageBanner from "../../components/PageBanner";
+import { useLanguage } from "../../lib/preferences";
 
 type Comment = {
   id: string;
@@ -48,7 +49,7 @@ const categories = [
 export default function TeacherCommunityPage() {
   const router = useRouter();
 
-  const [language, setLanguage] = useState<"en" | "hi">("en");
+  const language = useLanguage();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [innovations, setInnovations] = useState<Innovation[]>([]);
   const [sharedInnovations, setSharedInnovations] = useState<Innovation[]>([]);
@@ -76,21 +77,6 @@ export default function TeacherCommunityPage() {
     (item) => item.id === selectedInnovationId
   );
 
-  useEffect(() => {
-    const sync = () =>
-      setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
-
-    sync();
-    window.addEventListener("pageshow", sync);
-    window.addEventListener("focus", sync);
-    window.addEventListener("storage", sync);
-
-    return () => {
-      window.removeEventListener("pageshow", sync);
-      window.removeEventListener("focus", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
 
   async function loadPosts(userId: string) {
     const { data, error: postsError } = await supabase

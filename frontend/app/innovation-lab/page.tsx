@@ -9,6 +9,7 @@ import DashboardShell from "../../components/DashboardShell";
 import Icon from "../../components/Icon";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useLanguage } from "../../lib/preferences";
 
 type ProjectStatus =
   | "idea"
@@ -260,7 +261,7 @@ function getStatusLabel(status: ProjectStatus, hi: boolean) {
 export default function InnovationLabPage() {
   const router = useRouter();
 
-  const [language, setLanguage] = useState<"en" | "hi">("en");
+  const language = useLanguage();
   const [teacherId, setTeacherId] = useState<string | null>(null);
   const [innovations, setInnovations] = useState<Innovation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -322,26 +323,6 @@ export default function InnovationLabPage() {
     });
   }
 
-  // Use the same saved language as the other pages, and pick up changes made
-  // elsewhere.
-  useEffect(() => {
-    const sync = () => {
-      const next = localStorage.getItem("language") === "hi" ? "hi" : "en";
-      setLanguage(next);
-      document.documentElement.lang = next;
-    };
-
-    sync();
-    window.addEventListener("pageshow", sync);
-    window.addEventListener("focus", sync);
-    window.addEventListener("storage", sync);
-
-    return () => {
-      window.removeEventListener("pageshow", sync);
-      window.removeEventListener("focus", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
 
   useEffect(() => {
     async function loadPage() {
@@ -409,14 +390,6 @@ export default function InnovationLabPage() {
       dirty ? { id: editingId, draft, tab: activeTab } : null
     );
   }, [teacherId, loading, loadFailed, dirty, editingId, draft, activeTab]);
-
-  function toggleLanguage() {
-    const next = hi ? "en" : "hi";
-    setLanguage(next);
-    localStorage.setItem("language", next);
-    document.documentElement.lang = next;
-    window.dispatchEvent(new Event("language-change"));
-  }
 
   function updateDraft<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((previous) => {
@@ -1026,7 +999,6 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
   return (
     <DashboardShell
       language={language}
-      onToggleLanguage={toggleLanguage}
       title={hi ? "इनोवेशन लैब" : "Innovation Lab"}
       activePath="/innovation-lab"
       onBeforeLeave={confirmLeavePage}

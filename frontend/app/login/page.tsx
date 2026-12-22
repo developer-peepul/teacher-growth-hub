@@ -2,41 +2,19 @@
 
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
 import Image from "next/image";
+import { useLanguage } from "../../lib/preferences";
 
 type Mode = "login" | "signup";
 
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
-  const [language, setLanguage] = useState<"en" | "hi">("en");
+  const language = useLanguage();
 
-  // Read the saved language after the page loads, and re-check whenever the
-  // page is shown again, so a change made on the dashboard always applies.
-  useEffect(() => {
-    const sync = () =>
-      setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
-
-    sync();
-    window.addEventListener("pageshow", sync);
-    window.addEventListener("focus", sync);
-    window.addEventListener("storage", sync);
-
-    return () => {
-      window.removeEventListener("pageshow", sync);
-      window.removeEventListener("focus", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
 
   const hi = language === "hi";
-
-  function toggleLanguage() {
-    const next = hi ? "en" : "hi";
-    localStorage.setItem("language", next);
-    setLanguage(next);
-  }
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -184,13 +162,6 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={toggleLanguage}
-            className="text-sm border border-[#B9DCE3] rounded-lg px-3 py-2 text-[#081849] bg-[#CFF1F5] hover:bg-[#A8E6EE] self-start"
-          >
-            {hi ? "English" : "हिन्दी"}
-          </button>
         </div>
 
         {/* Heading */}

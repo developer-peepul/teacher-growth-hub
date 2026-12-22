@@ -29,6 +29,7 @@ import rehypeKatex from "rehype-katex";
 import DashboardShell from "../../components/DashboardShell";
 import PageBanner from "../../components/PageBanner";
 import Icon, { type IconName } from "../../components/Icon";
+import { useLanguage } from "../../lib/preferences";
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
@@ -98,25 +99,8 @@ const tools: Tool[] = [
 export default function AIAssistantPage() {
   const router = useRouter();
 
-  const [language, setLanguage] = useState<"en" | "hi">("en");
+  const language = useLanguage();
 
-  // Read the saved language after the page loads, and re-check whenever the
-  // page is shown again, so a change made on the dashboard always applies.
-  useEffect(() => {
-    const sync = () =>
-      setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
-
-    sync();
-    window.addEventListener("pageshow", sync);
-    window.addEventListener("focus", sync);
-    window.addEventListener("storage", sync);
-
-    return () => {
-      window.removeEventListener("pageshow", sync);
-      window.removeEventListener("focus", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
   const [selectedTool, setSelectedTool] = useState(() => {
     if (typeof window === "undefined") return "lesson";
 
@@ -253,6 +237,8 @@ export default function AIAssistantPage() {
       scale: 2,
       useCORS: true,
       backgroundColor: "#ffffff",
+      // The PDF is always light, even when the app is in dark mode.
+      onclone: (page: globalThis.Document) => page.documentElement.classList.remove("dark"),
     },
     jsPDF: {
       unit: "mm",

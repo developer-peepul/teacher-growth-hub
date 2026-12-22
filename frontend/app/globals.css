@@ -129,3 +129,80 @@ select {
 .katex-display > .katex {
   max-width: 100%;
 }
+
+/* Dark theme (Settings > Theme). Each rule replaces one light colour class. */
+html.dark {
+  --background: #0f1322;
+  --foreground: #e8ecf8;
+  color-scheme: dark;
+}
+html.dark .bg-white { background-color: #171c2e; }
+html.dark .bg-\[\#F4FAFB\] { background-color: #0f1322; }
+html.dark .bg-\[\#F7FBFC\] { background-color: #1f263b; }
+html.dark .bg-\[\#EAF4F6\] { background-color: #1d3040; }
+html.dark .bg-\[\#CFF1F5\] { background-color: #1f3f4d; }
+html.dark .bg-\[\#DCEBEE\] { background-color: #2e3752; }
+html.dark .bg-\[\#E5EBEF\] { background-color: #2e3752; }
+html.dark .bg-\[\#F0F4F8\] { background-color: #1f263b; }
+html.dark .bg-\[\#EDEDF8\] { background-color: #2a2b55; }
+html.dark .bg-\[\#F5F0F8\] { background-color: #32213d; }
+html.dark .bg-\[\#F0F8FA\] { background-color: #1f263b; }
+html.dark .bg-slate-100 { background-color: #2a3147; }
+html.dark .bg-emerald-50 { background-color: #12352b; }
+html.dark .bg-amber-50 { background-color: #3a2e12; }
+html.dark .bg-red-50 { background-color: #3a1d24; }
+html.dark .bg-\[\#262671\] { background-color: #47479f; }
+html.dark .bg-\[\#213885\] { background-color: #3b55b0; }
+html.dark .bg-\[\#081849\] { background-color: #3b55b0; }
+html.dark .text-\[\#081849\] { color: #e8ecf8; }
+html.dark .text-\[\#263653\] { color: #e8ecf8; }
+html.dark .text-\[\#51607F\] { color: #aab4cf; }
+html.dark .text-\[\#718096\] { color: #8d98b5; }
+html.dark .text-\[\#7A849A\] { color: #8d98b5; }
+html.dark .text-\[\#8793A8\] { color: #8d98b5; }
+html.dark .text-gray-500 { color: #8d98b5; }
+html.dark .text-\[\#262671\] { color: #b7b7f5; }
+html.dark .text-\[\#0A7FA6\] { color: #5cc8e8; }
+html.dark .text-\[\#086987\] { color: #5cc8e8; }
+html.dark .text-\[\#5F3475\] { color: #d3a9ea; }
+html.dark .text-\[\#893172\] { color: #f09ad8; }
+html.dark .text-red-500 { color: #ff8f8f; }
+html.dark .text-red-600 { color: #ff8f8f; }
+html.dark .text-red-700 { color: #ffa3a3; }
+html.dark .text-green-700 { color: #7fd99a; }
+html.dark .text-emerald-800 { color: #7fdcb8; }
+html.dark .text-amber-800 { color: #f0cd7a; }
+html.dark .text-slate-700 { color: #aab4cf; }
+html.dark .border-\[\#D3E6EA\] { border-color: #2e3752; }
+html.dark .border-\[\#B9DCE3\] { border-color: #3d4b6b; }
+html.dark .border-\[\#E6EFF1\] { border-color: #2e3752; }
+html.dark .border-\[\#E5EBEF\] { border-color: #2e3752; }
+html.dark .border-\[\#E5EEF0\] { border-color: #2e3752; }
+html.dark .border-red-200 { border-color: #6b2f3a; }
+html.dark .border-\[\#262671\] { border-color: #8f8fe0; }
+html.dark .border-\[\#0A7FA6\] { border-color: #3aa9cc; }
+html.dark .border-\[\#5F3475\] { border-color: #a56cc4; }
+html.dark .divide-\[\#D3E6EA\] > * { border-color: #2e3752; }
+html.dark .hover\:bg-\[\#181850\]:hover { background-color: #5656b8; }
+html.dark .hover\:bg-\[\#081849\]:hover { background-color: #4c68c8; }
+html.dark .hover\:bg-\[\#CFF1F5\]:hover { background-color: #1f3f4d; }
+html.dark .hover\:bg-\[\#A8E6EE\]:hover { background-color: #275263; }
+html.dark .hover\:bg-\[\#F0F7F9\]:hover { background-color: #1f263b; }
+html.dark .hover\:bg-\[\#F0F0FA\]:hover { background-color: #2a2b55; }
+html.dark .hover\:bg-\[\#F5F0F8\]:hover { background-color: #32213d; }
+html.dark .hover\:bg-red-50:hover { background-color: #3a1d24; }
+html.dark .hover\:bg-\[\#43235A\]:hover { background-color: #7a4599; }
+html.dark .enabled\:hover\:bg-\[\#F0F7F9\]:enabled:hover { background-color: #1f263b; }
+html.dark .hover\:text-\[\#081849\]:hover { color: #e8ecf8; }
+html.dark .hover\:text-\[\#262671\]:hover { color: #b7b7f5; }
+html.dark .hover\:text-red-700:hover { color: #ffa3a3; }
+html.dark .hover\:border-\[\#262671\]:hover { border-color: #8f8fe0; }
+html.dark .hover\:border-\[\#B9DCE3\]:hover { border-color: #3d4b6b; }
+html.dark .focus\:border-\[\#262671\]:focus { border-color: #8f8fe0; }
+html.dark .from-\[\#CFF1F5\] { --tw-gradient-from: #1f3f4d; }
+html.dark .to-\[\#EAF4F6\] { --tw-gradient-to: #1d3040; }
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea,
+html.dark select { background-color: #171c2e; color: #e8ecf8; }
+/* The logo has dark lettering, so give it a light backing. */
+html.dark img[src*="peepul-logo"] { background: #fff; border-radius: 6px; padding: 3px 6px; }

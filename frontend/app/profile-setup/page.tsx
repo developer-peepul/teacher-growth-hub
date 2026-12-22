@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import Image from "next/image";
+import { useLanguage } from "../../lib/preferences";
 
 const indianStates = [
   "Andhra Pradesh",
@@ -158,29 +159,15 @@ export default function ProfileSetup() {
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [selectedChallenges, setSelectedChallenges] = useState<string[]>([]);
 
-  const [language, setLanguage] = useState<"en" | "hi">("en");
+  const language = useLanguage();
 
-  // Read the saved language after the page loads, and re-check whenever the
-  // page is shown again, so a change made on the dashboard always applies.
-  useEffect(() => {
-    const sync = () =>
-      setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
-
-    sync();
-    window.addEventListener("pageshow", sync);
-    window.addEventListener("focus", sync);
-    window.addEventListener("storage", sync);
-
-    return () => {
-      window.removeEventListener("pageshow", sync);
-      window.removeEventListener("focus", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  // True when a finished profile is opened from Settings.
+  const [editing, setEditing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const hi = language === "hi";
 
@@ -190,6 +177,11 @@ export default function ProfileSetup() {
 
   useEffect(() => {
     async function loadProfile() {
+      const wantsEdit =
+        new URLSearchParams(window.location.search).get("edit") === "1";
+      setEditing(wantsEdit);
+      setMessage("");
+
       const { data: authData, error: authError } =
         await supabase.auth.getSession();
 
@@ -211,7 +203,10 @@ export default function ProfileSetup() {
         console.error("Profile loading error:", error.message);
       }
 
-      if (profile?.profile_completed) {
+      // Do not offer a blank form that could overwrite a saved profile.
+      setLoadFailed(wantsEdit && Boolean(error));
+
+      if (profile?.profile_completed && !wantsEdit) {
         router.replace("/");
         return;
       }
@@ -312,13 +307,32 @@ export default function ProfileSetup() {
       return;
     }
 
-    router.replace("/");
+    router.replace(editing ? "/settings" : "/");
   }
 
   if (loading) {
     return (
       <main className="font-sans min-h-screen flex items-center justify-center bg-[#F4FAFB] text-[#081849]">
         {hi ? "लोड हो रहा है..." : "Loading..."}
+      </main>
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <main className="font-sans min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center bg-[#F4FAFB] text-[#081849]">
+        <p role="alert">
+          {hi
+            ? "आपकी प्रोफ़ाइल लोड नहीं हो सकी।"
+            : "We couldn't load your profile."}
+        </p>
+        <button
+          type="button"
+          onClick={() => router.replace("/settings")}
+          className="bg-[#262671] text-white rounded-lg px-5 py-3 text-sm font-semibold"
+        >
+          {hi ? "सेटिंग्स पर वापस जाएँ" : "Back to Settings"}
+        </button>
       </main>
     );
   }
@@ -336,12 +350,16 @@ export default function ProfileSetup() {
     <DashboardShell
       language={language}
       title={hi ? "शिक्षक प्रोफ़ाइल" : "Teacher Profile"}
-      activePath="/profile-setup"
+      activePath={editing ? "/settings" : "/profile-setup"}
     >
       <div className="max-w-3xl mx-auto">
         <PageBanner
           eyebrow={hi ? "आइए आपको जानें" : "LET'S GET TO KNOW YOU"}
-          title={hi ? "अपनी शिक्षक प्रोफ़ाइल बनाएँ" : "Set Up Your Teacher Profile"}
+          title={
+            editing
+              ? hi ? "अपनी प्रोफ़ाइल संपादित करें" : "Edit Your Profile"
+              : hi ? "अपनी शिक्षक प्रोफ़ाइल बनाएँ" : "Set Up Your Teacher Profile"
+          }
           text={
             hi
               ? "कुछ सवालों के जवाब दें ताकि हम आपकी ज़रूरतों और रुचियों के अनुसार सीखने का अनुभव बना सकें।"
@@ -584,10 +602,22 @@ export default function ProfileSetup() {
               ? hi
                 ? "सेव हो रहा है..."
                 : "Saving your profile..."
-              : hi
-                ? "प्रोफ़ाइल सेव करें और आगे बढ़ें"
-                : "Save Profile & Continue"}
+              : editing
+                ? hi ? "बदलाव सेव करें" : "Save Changes"
+                : hi
+                  ? "प्रोफ़ाइल सेव करें और आगे बढ़ें"
+                  : "Save Profile & Continue"}
           </button>
+
+          {editing && (
+            <button
+              type="button"
+              onClick={() => router.replace("/settings")}
+              className="w-full border border-[#B9DCE3] bg-white text-[#51607F] hover:bg-[#F0F7F9] rounded-lg py-3 text-sm font-medium"
+            >
+              {hi ? "रद्द करें" : "Cancel"}
+            </button>
+          )}
 
         </form>
 

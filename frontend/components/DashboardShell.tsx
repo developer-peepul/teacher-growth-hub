@@ -6,6 +6,7 @@ import Image from "next/image";
 import { supabase } from "../lib/supabase";
 import AIChatWidgetLoader from "./AIChatWidgetLoader";
 import Icon from "./Icon";
+import SettingsMenu from "./SettingsMenu";
 
 const navItems = [
   { icon: "home" as const, en: "Home", hi: "होम", path: "/" },
@@ -39,8 +40,6 @@ const navItems = [
 
 type ShellProps = {
   language: "en" | "hi";
-  // Shows a language toggle button in the header when provided.
-  onToggleLanguage?: () => void;
   // The floating AI chat widget; pages with their own chat turn it off.
   showChatWidget?: boolean;
   title: string;
@@ -52,7 +51,6 @@ type ShellProps = {
 
 export default function DashboardShell({
   language,
-  onToggleLanguage,
   showChatWidget = true,
   title,
   activePath,
@@ -225,15 +223,7 @@ export default function DashboardShell({
               </div>
 
               <div className="flex items-center gap-3">
-                {onToggleLanguage && (
-                  <button
-                    type="button"
-                    onClick={onToggleLanguage}
-                    className="border border-[#B9DCE3] rounded-lg px-3 py-2 text-sm bg-[#CFF1F5] text-[#081849] hover:bg-[#A8E6EE]"
-                  >
-                    {hi ? "English" : "हिन्दी"}
-                  </button>
-                )}
+                <SettingsMenu onNavigate={navigate} />
 
                 {/* Mobile Logout */}
                 {name && (

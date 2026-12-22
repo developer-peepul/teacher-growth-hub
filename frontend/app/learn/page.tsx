@@ -12,6 +12,7 @@ import { supabase } from "../../lib/supabase";
 import DashboardShell from "../../components/DashboardShell";
 import PageBanner from "../../components/PageBanner";
 import Icon from "../../components/Icon";
+import { useLanguage } from "../../lib/preferences";
 
 type ReflectionRecord = {
   course_id: string;
@@ -46,7 +47,7 @@ type CourseProgress = {
 export default function LearnPage() {
 	const router = useRouter();
 	const summaryRef = useRef<HTMLElement | null>(null);
-	const [language, setLanguage] = useState<"en" | "hi">("en");
+	const language = useLanguage();
 	const [summaryCourseId, setSummaryCourseId] = useState<number | null>(null);
 	const [summaryContent, setSummaryContent] = useState("");
 	const [summaryLoading, setSummaryLoading] = useState(false);
@@ -62,22 +63,6 @@ export default function LearnPage() {
 	const [reflectionDataError, setReflectionDataError] = useState("");
 	const hi = language === "hi";
 
-	// Read the saved language after the page loads and re-check when returning.
-	useEffect(() => {
-		const sync = () =>
-			setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
-
-		sync();
-		window.addEventListener("pageshow", sync);
-		window.addEventListener("focus", sync);
-		window.addEventListener("storage", sync);
-
-		return () => {
-			window.removeEventListener("pageshow", sync);
-			window.removeEventListener("focus", sync);
-			window.removeEventListener("storage", sync);
-		};
-	}, []);
 
 	useEffect(() => {
   let isMounted = true;

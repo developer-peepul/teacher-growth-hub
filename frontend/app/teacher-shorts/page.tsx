@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import DashboardShell from "../../components/DashboardShell";
 import PageBanner from "../../components/PageBanner";
+import { useLanguage } from "../../lib/preferences";
 type ShortVideo = {
     id: string;
     title: string;
@@ -39,26 +40,11 @@ const hindiCategories: Record<string, string> = {
 };
 
 export default function TeacherShortsPage() {
-    const [language, setLanguage] = useState<"en" | "hi">("en");
+    const language = useLanguage();
     const [category, setCategory] = useState("All");
     const [search, setSearch] = useState("");
     const hi = language === "hi";
 
-    useEffect(() => {
-        const sync = () =>
-            setLanguage(localStorage.getItem("language") === "hi" ? "hi" : "en");
-
-        sync();
-        window.addEventListener("pageshow", sync);
-        window.addEventListener("focus", sync);
-        window.addEventListener("storage", sync);
-
-        return () => {
-            window.removeEventListener("pageshow", sync);
-            window.removeEventListener("focus", sync);
-            window.removeEventListener("storage", sync);
-        };
-    }, []);
 
     const filteredShorts = shorts.filter((video) => {
         const query = search.trim().toLowerCase();
