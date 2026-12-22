@@ -17,6 +17,7 @@ export default function LoginPage() {
   const hi = language === "hi";
 
   const [name, setName] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -227,7 +228,7 @@ export default function LoginPage() {
             </label>
 
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
               minLength={6}
               value={password}
@@ -244,7 +245,7 @@ export default function LoginPage() {
               </label>
 
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -253,7 +254,15 @@ export default function LoginPage() {
               />
             </div>
           )}
-
+<label className="flex w-fit items-center gap-2 text-sm text-[#51607F] cursor-pointer">
+  <input
+    type="checkbox"
+    checked={showPassword}
+    onChange={(e) => setShowPassword(e.target.checked)}
+    className="w-4 h-4 accent-[#262671]"
+  />
+  {hi ? "पासवर्ड दिखाएँ" : "Show password"}
+</label>
           <button
             type="submit"
             disabled={loading}
@@ -283,6 +292,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => {
                   setMode("signup");
+                  setShowPassword(false);
                   setMessage("");
                 }}
                 className="font-bold text-[#081849] underline decoration-[#262671] decoration-2 underline-offset-4"
@@ -297,6 +307,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => {
                   setMode("login");
+                  setShowPassword(false);
                   setMessage("");
                 }}
                 className="font-bold text-[#081849] underline decoration-[#262671] decoration-2 underline-offset-4"
