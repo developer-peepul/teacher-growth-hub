@@ -33,6 +33,8 @@ type Innovation = {
   experiment_notes: string | null;
   outcome: string | null;
   next_steps: string | null;
+  plan_completed: boolean;
+  experiment_completed: boolean;
   created_at: string;
   updated_at?: string | null;
 };
@@ -44,7 +46,15 @@ type ChatMessage = {
 };
 
 // The fields a teacher edits; names match the database columns.
-type Draft = Pick<Innovation, "title" | "challenge" | "solution" | "status"> & {
+type Draft = Pick<
+  Innovation,
+  | "title"
+  | "challenge"
+  | "solution"
+  | "status"
+  | "plan_completed"
+  | "experiment_completed"
+> & {
   implementation_plan: string;
   experiment_notes: string;
   outcome: string;
@@ -62,6 +72,8 @@ const emptyDraft: Draft = {
   experiment_notes: "",
   outcome: "",
   next_steps: "",
+  plan_completed: false,
+  experiment_completed: false,
 };
 
 // The /chat API rejects any message longer than this.
@@ -86,6 +98,8 @@ function toDraft(project: Innovation): Draft {
     experiment_notes: project.experiment_notes || "",
     outcome: project.outcome || "",
     next_steps: project.next_steps || "",
+    plan_completed: project.plan_completed || false,
+    experiment_completed: project.experiment_completed || false,
   };
 }
 
@@ -99,6 +113,8 @@ function trimDraft(draft: Draft): Draft {
     experiment_notes: draft.experiment_notes.trim(),
     outcome: draft.outcome.trim(),
     next_steps: draft.next_steps.trim(),
+    plan_completed: draft.plan_completed,
+    experiment_completed: draft.experiment_completed,
   };
 }
 
@@ -114,6 +130,26 @@ function isComplete(draft: Draft) {
   return Boolean(
     draft.title.trim() && draft.challenge.trim() && draft.solution.trim()
   );
+}
+
+function getNextProjectStep(
+  project: Innovation
+): "plan" | "experiment" | null {
+  const projectDraft = toDraft(project);
+
+  if (!isComplete(projectDraft)) {
+    return null;
+  }
+
+  if (!projectDraft.plan_completed) {
+    return "plan";
+  }
+
+  if (!projectDraft.experiment_completed) {
+    return "experiment";
+  }
+
+  return null;
 }
 
 async function fetchInnovations(teacherId: string) {
@@ -288,9 +324,28 @@ export default function InnovationLabPage() {
   }
 
   function updateDraft<K extends keyof Draft>(key: K, value: Draft[K]) {
-    setDraft((previous) => ({ ...previous, [key]: value }));
-    setNotice(null);
-  }
+  setDraft((previous) => {
+    const updated = { ...previous, [key]: value };
+
+    // Editing a completed plan means it needs to be completed again.
+    if (key === "implementation_plan") {
+      updated.plan_completed = false;
+    }
+
+    // Editing experiment details means the reflection needs to be completed again.
+    if (
+      key === "experiment_notes" ||
+      key === "outcome" ||
+      key === "next_steps"
+    ) {
+      updated.experiment_completed = false;
+    }
+
+    return updated;
+  });
+
+  setNotice(null);
+}
 
   function confirmDiscard() {
     return (
@@ -335,8 +390,13 @@ export default function InnovationLabPage() {
     showTab("develop");
   }
 
-  function openProject(project: Innovation, tab: InnovationTab = "develop") {
-    resetWorkspace(project.id, toDraft(project), toDraft(project));
+  // Open a saved project only after protecting any unsaved work in the
+  // currently open project. The destination stage is always passed explicitly.
+  function openProject(project: Innovation, tab: InnovationTab) {
+    if (!confirmDiscard()) return;
+
+    const projectDraft = toDraft(project);
+    resetWorkspace(project.id, projectDraft, projectDraft);
     showTab(tab);
   }
 
@@ -881,7 +941,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                 {hi ? "नया प्रोजेक्ट शुरू करें" : "Start a New Project"}
               </button>
             </div>
-
+            
             {noticeBanner}
 
             {loading ? (
@@ -981,22 +1041,39 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <button
                           type="button"
-                          onClick={() => openProject(item)}
+                          onClick={() => openProject(item, "develop")}
                           className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] text-white rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors"
                         >
                           <Icon name="folder-open" className="w-4 h-4" />
                           {hi ? "खोलें और संपादित करें" : "Open & Edit"}
                         </button>
-                        {isComplete(toDraft(item)) && (
-                          <button
-                            type="button"
-                            onClick={() => openProject(item, "experiment")}
-                            className="inline-flex items-center gap-2 bg-[#0A7FA6] hover:bg-[#086987] text-white rounded-lg px-4 py-2.5 text-xs font-semibold"
-                          >
-                            {hi ? "प्रयोग और चिंतन" : "Experiment & Reflect"}
-                            <Icon name="arrow-right" className="w-4 h-4" />
-                          </button>
-                        )}
+                        {getNextProjectStep(item) ? (
+  <button
+    type="button"
+    onClick={() => {
+      const nextStep = getNextProjectStep(item);
+
+      if (nextStep) {
+        openProject(item, nextStep);
+      }
+    }}
+    className="inline-flex items-center gap-2 bg-[#0A7FA6] hover:bg-[#086987] text-white rounded-lg px-4 py-2.5 text-xs font-semibold"
+  >
+    {getNextProjectStep(item) === "plan"
+      ? hi
+        ? "योजना और क्रियान्वयन"
+        : "Continue: Plan & Implement"
+      : hi
+        ? "प्रयोग और चिंतन"
+        : "Continue: Experiment & Reflect"}
+
+    <Icon name="arrow-right" className="w-4 h-4" />
+  </button>
+) : isComplete(toDraft(item)) ? (
+  <span className="text-xs font-semibold text-[#0A7FA6]">
+    {hi ? "सभी चरण पूरे हुए" : "All Steps Completed"}
+  </span>
+) : null}
                         <button
                           type="button"
                           disabled={deletingId === item.id}
@@ -1307,6 +1384,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
               )}
 
               {activeTab === "plan" && (
+                <>
                   <div>
                     <label htmlFor="project-plan" className={labelClass}>
                       {hi ? "कार्यान्वयन योजना" : "Implementation Plan"}
@@ -1330,6 +1408,33 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       className={inputClass}
                     />
                   </div>
+                  <div className="rounded-xl border border-[#D3E6EA] bg-[#F7FBFC] p-4">
+                    <p className="text-sm font-semibold text-[#081849] mb-2">
+                      {hi
+                        ? "चरण 02 पूरा होने पर इसे चिह्नित करें"
+                        : "When you finish this step, mark it as complete"}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={!draft.implementation_plan.trim()}
+                      onClick={() => updateDraft("plan_completed", true)}
+                      className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${
+                        draft.plan_completed
+                          ? "bg-[#EAF4F6] text-[#0A7FA6] border border-[#B9DCE3]"
+                          : "bg-[#0A7FA6] hover:bg-[#086987] text-white disabled:opacity-40"
+                      }`}
+                    >
+                      {draft.plan_completed
+                        ? hi ? "चरण 02 पूरा हुआ" : "Step 02 Completed"
+                        : hi ? "चरण 02 को पूरा चिह्नित करें" : "Mark Step 02 as Complete"}
+                    </button>
+                    <p className="text-xs text-[#718096] mt-2">
+                      {hi
+                        ? "इस बदलाव को सहेजने के लिए नीचे योजना सहेजें पर क्लिक करें।"
+                        : "Click Save Plan below to save your completion status."}
+                    </p>
+                  </div>
+                </>
               )}
 
               {activeTab === "experiment" && (
@@ -1394,6 +1499,34 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       }
                       className={inputClass}
                     />
+                  </div>
+                  <div className="rounded-xl border border-[#D3E6EA] bg-[#F7FBFC] p-4">
+                    <p className="text-sm font-semibold text-[#081849] mb-2">
+                      {hi
+                        ? "चरण 03 पूरा होने पर इसे चिह्नित करें"
+                        : "When you finish this step, mark it as complete"}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={
+                        !draft.experiment_notes.trim() || !draft.outcome.trim()
+                      }
+                      onClick={() => updateDraft("experiment_completed", true)}
+                      className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${
+                        draft.experiment_completed
+                          ? "bg-[#EAF4F6] text-[#0A7FA6] border border-[#B9DCE3]"
+                          : "bg-[#0A7FA6] hover:bg-[#086987] text-white disabled:opacity-40"
+                      }`}
+                    >
+                      {draft.experiment_completed
+                        ? hi ? "चरण 03 पूरा हुआ" : "Step 03 Completed"
+                        : hi ? "चरण 03 को पूरा चिह्नित करें" : "Mark Step 03 as Complete"}
+                    </button>
+                    <p className="text-xs text-[#718096] mt-2">
+                      {hi
+                        ? "इस बदलाव को सहेजने के लिए नीचे अनुभव सहेजें पर क्लिक करें।"
+                        : "Click Save Reflection below to save your completion status."}
+                    </p>
                   </div>
                 </>
               )}
