@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { API_URL, authHeaders, errorText } from "../../lib/api";
@@ -41,7 +40,89 @@ type Innovation = {
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
+  addedToProject?: boolean;
 };
+
+// The fields a teacher edits; names match the database columns.
+type Draft = Pick<Innovation, "title" | "challenge" | "solution" | "status"> & {
+  implementation_plan: string;
+  experiment_notes: string;
+  outcome: string;
+  next_steps: string;
+};
+
+type Notice = { type: "success" | "error"; text: string };
+
+const emptyDraft: Draft = {
+  title: "",
+  challenge: "",
+  solution: "",
+  status: "idea",
+  implementation_plan: "",
+  experiment_notes: "",
+  outcome: "",
+  next_steps: "",
+};
+
+// The /chat API rejects any message longer than this.
+const MAX_MESSAGE_LENGTH = 2000;
+// The API keeps the last 12 messages; three are used for the mentor brief.
+const HISTORY_LIMIT = 9;
+
+function clip(text: string, max: number) {
+  const characters = Array.from(text.trim());
+  return characters.length > max
+    ? `${characters.slice(0, max - 1).join("")}…`
+    : characters.join("");
+}
+
+function toDraft(project: Innovation): Draft {
+  return {
+    title: project.title || "",
+    challenge: project.challenge || "",
+    solution: project.solution || "",
+    status: project.status || "idea",
+    implementation_plan: project.implementation_plan || "",
+    experiment_notes: project.experiment_notes || "",
+    outcome: project.outcome || "",
+    next_steps: project.next_steps || "",
+  };
+}
+
+function trimDraft(draft: Draft): Draft {
+  return {
+    title: draft.title.trim(),
+    challenge: draft.challenge.trim(),
+    solution: draft.solution.trim(),
+    status: draft.status,
+    implementation_plan: draft.implementation_plan.trim(),
+    experiment_notes: draft.experiment_notes.trim(),
+    outcome: draft.outcome.trim(),
+    next_steps: draft.next_steps.trim(),
+  };
+}
+
+function isSameDraft(a: Draft, b: Draft) {
+  const first = trimDraft(a);
+  const second = trimDraft(b);
+  return (Object.keys(first) as (keyof Draft)[]).every(
+    (key) => first[key] === second[key]
+  );
+}
+
+function isComplete(draft: Draft) {
+  return Boolean(
+    draft.title.trim() && draft.challenge.trim() && draft.solution.trim()
+  );
+}
+
+async function fetchInnovations(teacherId: string) {
+  return supabase
+    .from("teacher_innovations")
+    .select("*")
+    .eq("teacher_id", teacherId)
+    .order("updated_at", { ascending: false });
+}
 
 const stages: ProjectStatus[] = [
   "idea",
@@ -103,48 +184,35 @@ export default function InnovationLabPage() {
   const [teacherId, setTeacherId] = useState<string | null>(null);
   const [innovations, setInnovations] = useState<Innovation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // My Projects is the default landing page.
   const [activeTab, setActiveTab] =
     useState<InnovationTab>("projects");
 
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
-  const [challenge, setChallenge] = useState("");
-  const [solution, setSolution] = useState("");
-  const [status, setStatus] = useState<ProjectStatus>("idea");
-  const [implementationPlan, setImplementationPlan] = useState("");
-  const [experimentNotes, setExperimentNotes] = useState("");
-  const [outcome, setOutcome] = useState("");
-  const [nextSteps, setNextSteps] = useState("");
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  // What is currently stored in the database for the open project.
+  const [savedDraft, setSavedDraft] = useState<Draft>(emptyDraft);
 
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState<Notice | null>(null);
 
   const [mentorMessages, setMentorMessages] = useState<ChatMessage[]>([]);
   const [mentorInput, setMentorInput] = useState("");
   const [mentorSending, setMentorSending] = useState(false);
   const [mentorError, setMentorError] = useState("");
 
+  // Changes whenever another project is opened, so that a slow save or mentor
+  // reply can never land in the wrong project.
+  const workspaceRef = useRef(0);
+
   const hi = language === "hi";
+  const dirty = !isSameDraft(draft, savedDraft);
 
   // Later stages are available only for a saved, complete project.
-  const canContinueProject = Boolean(
-    editingId &&
-      title.trim() &&
-      challenge.trim() &&
-      solution.trim()
-  );
-
-  useEffect(() => {
-    if (
-      !canContinueProject &&
-      (activeTab === "plan" || activeTab === "experiment")
-    ) {
-      setActiveTab("develop");
-    }
-  }, [canContinueProject, activeTab]);
+  const canContinueProject = Boolean(editingId) && isComplete(savedDraft);
 
   useEffect(() => {
     async function loadPage() {
@@ -165,16 +233,13 @@ export default function InnovationLabPage() {
       const id = sessionData.session.user.id;
       setTeacherId(id);
 
-      const { data, error } = await supabase
-        .from("teacher_innovations")
-        .select("*")
-        .eq("teacher_id", id)
-        .order("updated_at", { ascending: false });
+      const { data, error } = await fetchInnovations(id);
 
-      if (!error && data) {
-        setInnovations(data as Innovation[]);
-      } else if (error) {
+      if (error) {
         console.error("Loading innovations error:", error);
+        setLoadFailed(true);
+      } else {
+        setInnovations((data ?? []) as Innovation[]);
       }
 
       setLoading(false);
@@ -182,6 +247,37 @@ export default function InnovationLabPage() {
 
     loadPage();
   }, [router]);
+
+  // Warn before closing or reloading the tab with unsaved work.
+  useEffect(() => {
+    if (!dirty) return;
+
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  async function retryLoading() {
+    if (!teacherId) return;
+
+    setLoading(true);
+    setLoadFailed(false);
+
+    const { data, error } = await fetchInnovations(teacherId);
+
+    if (error) {
+      console.error("Loading innovations error:", error);
+      setLoadFailed(true);
+    } else {
+      setInnovations((data ?? []) as Innovation[]);
+    }
+
+    setLoading(false);
+  }
 
   function toggleLanguage() {
     const next = hi ? "en" : "hi";
@@ -191,92 +287,96 @@ export default function InnovationLabPage() {
     window.dispatchEvent(new Event("language-change"));
   }
 
-  function resetWorkspace() {
-    setEditingId(null);
-    setTitle("");
-    setChallenge("");
-    setSolution("");
-    setStatus("idea");
-    setImplementationPlan("");
-    setExperimentNotes("");
-    setOutcome("");
-    setNextSteps("");
+  function updateDraft<K extends keyof Draft>(key: K, value: Draft[K]) {
+    setDraft((previous) => ({ ...previous, [key]: value }));
+    setNotice(null);
+  }
+
+  function confirmDiscard() {
+    return (
+      !dirty ||
+      window.confirm(
+        hi
+          ? "आपके कुछ बदलाव सहेजे नहीं गए हैं। क्या आप उन्हें छोड़ना चाहते हैं?"
+          : "You have unsaved changes. Discard them?"
+      )
+    );
+  }
+
+  function resetWorkspace(id: string | null, next: Draft, saved: Draft) {
+    workspaceRef.current += 1;
+    setEditingId(id);
+    setDraft(next);
+    setSavedDraft(saved);
     setMentorMessages([]);
     setMentorInput("");
     setMentorError("");
-    setMessage("");
+    setMentorSending(false);
+    setNotice(null);
   }
 
-  function startNewProject() {
-    resetWorkspace();
-    setActiveTab("develop");
+  function showTab(tab: InnovationTab) {
+    setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function openProject(project: Innovation) {
-    setEditingId(project.id);
-    setTitle(project.title);
-    setChallenge(project.challenge);
-    setSolution(project.solution || "");
-    setStatus(project.status || "idea");
-    setImplementationPlan(project.implementation_plan || "");
-    setExperimentNotes(project.experiment_notes || "");
-    setOutcome(project.outcome || "");
-    setNextSteps(project.next_steps || "");
-    setMentorMessages([]);
-    setMentorInput("");
-    setMentorError("");
-    setMessage("");
+  // Leaves the workspace for My Projects or Discover.
+  function leaveWorkspace(tab: "projects" | "discover") {
+    if (!confirmDiscard()) return;
 
-    setActiveTab("develop");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    resetWorkspace(null, emptyDraft, emptyDraft);
+    showTab(tab);
   }
 
-  function goToExperiment(project: Innovation) {
-    openProject(project);
-    setActiveTab("experiment");
+  function startNewProject(title = "") {
+    if (!confirmDiscard()) return;
+
+    resetWorkspace(null, { ...emptyDraft, title }, emptyDraft);
+    showTab("develop");
   }
 
-  async function goToMyProjects() {
-    const saved = await saveInnovation();
-
-    if (saved) {
-      setMessage("");
-      setActiveTab("projects");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+  function openProject(project: Innovation, tab: InnovationTab = "develop") {
+    resetWorkspace(project.id, toDraft(project), toDraft(project));
+    showTab(tab);
   }
 
+  function openWorkspaceTab(tab: InnovationTab) {
+    if (tab !== "develop" && !canContinueProject) return;
+
+    setNotice(null);
+    showTab(tab);
+  }
+
+  // Each part stays under the API's per-message limit.
   function getProjectContext() {
-    return `
-Current classroom innovation project:
+    const or = (value: string, max: number, fallback: string) =>
+      clip(value, max) || fallback;
 
-Title: ${title}
-Classroom challenge: ${challenge}
-Original solution or idea: ${solution || "Not yet defined"}
-Project stage: ${status}
-Implementation plan: ${implementationPlan || "Not yet prepared"}
-Classroom experiment notes: ${experimentNotes || "No experiment recorded yet"}
-Observed outcome: ${outcome || "No outcome recorded yet"}
-Next steps: ${nextSteps || "Not yet decided"}
+    return [
+      `Current classroom innovation project (long entries are shortened):
 
-Please use this project context when advising the teacher.
-Do not assume that an experiment has taken place unless it is recorded above.
-`;
+Title: ${or(draft.title, 150, "Not yet named")}
+Classroom challenge: ${or(draft.challenge, 700, "Not yet described")}
+Original solution or idea: ${or(draft.solution, 950, "Not yet defined")}
+Project stage: ${draft.status}`,
+      `Implementation plan: ${or(draft.implementation_plan, 650, "Not yet prepared")}
+Classroom experiment notes: ${or(draft.experiment_notes, 450, "No experiment recorded yet")}
+Observed outcome: ${or(draft.outcome, 400, "No outcome recorded yet")}
+Next steps: ${or(draft.next_steps, 250, "Not yet decided")}
+
+Do not assume that an experiment has taken place unless it is recorded above.`,
+    ];
   }
 
-  async function sendMentorMessage(
-    text?: string,
-    resetConversation = false
-  ) {
-    const messageText = (text ?? mentorInput).trim();
+  async function sendMentorMessage(text: string) {
+    const messageText = text.trim();
 
     if (!messageText || mentorSending) return;
 
-    const baseMessages = resetConversation ? [] : mentorMessages;
-
+    const workspace = workspaceRef.current;
+    const history = mentorMessages;
     const updated: ChatMessage[] = [
-      ...baseMessages,
+      ...history,
       { role: "user", content: messageText },
     ];
 
@@ -291,56 +391,68 @@ Do not assume that an experiment has taken place unless it is recorded above.
         headers: await authHeaders({ required: true }),
         body: JSON.stringify({
           messages: [
-            {
+            ...[mentorInstructions, ...getProjectContext()].map((content) => ({
               role: "user",
-              content:
-                mentorInstructions +
-                "\n\n" +
-                getProjectContext(),
-            },
-            ...updated.slice(-10).map((item) => ({
+              content,
+            })),
+            ...updated.slice(-HISTORY_LIMIT).map((item) => ({
               role: item.role,
-              content: item.content.slice(0, 2000),
+              content: item.content.slice(0, MAX_MESSAGE_LENGTH),
             })),
           ],
           language,
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(errorText(data.detail, "Innovation Mentor failed."));
+        throw new Error(
+          errorText(
+            data.detail,
+            hi
+              ? "AI मेंटर उत्तर नहीं दे सका। कृपया पुनः प्रयास करें।"
+              : "The AI Mentor could not reply. Please try again."
+          )
+        );
       }
 
-      setMentorMessages((previous) => [
-        ...previous,
-        {
-          role: "assistant",
-          content:
-            data.reply ||
-            (hi
-              ? "उत्तर तैयार नहीं हो सका। कृपया पुनः प्रयास करें।"
-              : "I couldn't generate a response. Please try again."),
-        },
+      if (!data.reply) {
+        throw new Error(
+          hi
+            ? "उत्तर तैयार नहीं हो सका। कृपया पुनः प्रयास करें।"
+            : "I couldn't generate a response. Please try again."
+        );
+      }
+
+      if (workspace !== workspaceRef.current) return;
+
+      setMentorMessages([
+        ...updated,
+        { role: "assistant", content: data.reply },
       ]);
     } catch (error) {
       console.error("Innovation Mentor error:", error);
 
+      if (workspace !== workspaceRef.current) return;
+
+      // Give the teacher their question back so they can send it again.
+      setMentorMessages(history);
+      setMentorInput(messageText);
       setMentorError(
-        error instanceof Error
+        error instanceof Error && !(error instanceof TypeError)
           ? error.message
           : hi
             ? "AI से संपर्क नहीं हो सका। कृपया पुनः प्रयास करें।"
             : "Unable to connect to the AI Mentor. Please try again."
       );
     } finally {
-      setMentorSending(false);
+      if (workspace === workspaceRef.current) setMentorSending(false);
     }
   }
 
   function startMentor() {
-    if (!title.trim() || !challenge.trim()) {
+    if (!draft.title.trim() || !draft.challenge.trim()) {
       setMentorError(
         hi
           ? "पहले अपने विचार का नाम और कक्षा की चुनौती लिखें।"
@@ -349,135 +461,125 @@ Do not assume that an experiment has taken place unless it is recorded above.
       return;
     }
 
-    const prompt = `
-Please review my classroom innovation project.
+    const questions = {
+      plan: hi
+        ? "मेरी कार्यान्वयन योजना को बेहतर बनाने में मदद करें।"
+        : "Help me improve my implementation plan.",
+      experiment: hi
+        ? "मेरे प्रयोग पर विचार करने और अगले कदम तय करने में मदद करें।"
+        : "Help me reflect on my experiment and decide what to do next.",
+      other: hi
+        ? "मेरे प्रोजेक्ट को देखें और सबसे उपयोगी अगला कदम सुझाएं।"
+        : "Review my project and suggest the most useful next step.",
+    };
 
-${getProjectContext()}
-
-Help me with the most useful next step for this project.
-Preserve my original idea and ask questions if more information is needed.
-Respond in ${hi ? "Hindi" : "English"}.
-`;
-
-    sendMentorMessage(prompt, true);
+    sendMentorMessage(
+      activeTab === "plan" || activeTab === "experiment"
+        ? questions[activeTab]
+        : questions.other
+    );
   }
 
-  function useMentorResponse(content: string) {
-    // Preserve the teacher's original idea instead of replacing it.
-    setSolution((previous) =>
-      previous.trim()
-        ? `${previous.trim()}\n\nAI Mentor suggestion:\n${content}`
-        : content
-    );
+  // Adds a suggestion to the field that belongs to the open stage, without
+  // replacing what the teacher wrote.
+  function addMentorSuggestion(index: number) {
+    const field =
+      activeTab === "plan"
+        ? "implementation_plan"
+        : activeTab === "experiment"
+          ? "next_steps"
+          : "solution";
+    const heading = hi ? "AI मेंटर का सुझाव:" : "AI Mentor suggestion:";
+    const addition = `${heading}\n${mentorMessages[index].content}`;
+    const current = draft[field].trim();
 
-    setMessage(
-      hi
-        ? "AI का सुझाव आपके विचार में जोड़ दिया गया है। आप इसे संपादित कर सकते हैं।"
-        : "The AI suggestion has been added to your idea. You can edit it."
+    updateDraft(field, current ? `${current}\n\n${addition}` : addition);
+    setMentorMessages((previous) =>
+      previous.map((item, i) =>
+        i === index ? { ...item, addedToProject: true } : item
+      )
     );
-
-    setActiveTab("develop");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setNotice({
+      type: "success",
+      text: hi
+        ? "सुझाव जोड़ दिया गया है। इसे संपादित करें और सहेजें।"
+        : "Suggestion added. Edit it as you like, then save.",
+    });
   }
 
-  async function saveInnovation(returnToProjects = false) {
-    if (
-      !teacherId ||
-      !title.trim() ||
-      !challenge.trim() ||
-      !solution.trim()
-    ) {
-      setMessage(
-        hi
+  async function saveInnovation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!teacherId || saving) return;
+
+    if (!isComplete(draft)) {
+      setNotice({
+        type: "error",
+        text: hi
           ? "कृपया प्रोजेक्ट का नाम, कक्षा की चुनौती और अपना समाधान भरें।"
-          : "Please complete the project title, classroom challenge and proposed solution."
-      );
-      setActiveTab("develop");
-      return false;
+          : "Please complete the project title, classroom challenge and proposed solution.",
+      });
+      return;
     }
 
     setSaving(true);
-    setMessage("");
+    setNotice(null);
 
+    const workspace = workspaceRef.current;
     const projectData = {
+      ...trimDraft(draft),
       teacher_id: teacherId,
-      title: title.trim(),
-      challenge: challenge.trim(),
-      solution: solution.trim(),
-      status,
-      implementation_plan: implementationPlan.trim(),
-      experiment_notes: experimentNotes.trim(),
-      outcome: outcome.trim(),
-      next_steps: nextSteps.trim(),
       updated_at: new Date().toISOString(),
     };
+    const table = supabase.from("teacher_innovations");
 
-    try {
-      if (editingId) {
-        const { data, error } = await supabase
-          .from("teacher_innovations")
+    const { data, error } = await (editingId
+      ? table
           .update(projectData)
           .eq("id", editingId)
           .eq("teacher_id", teacherId)
-          .select()
-          .single();
+      : table.insert(projectData)
+    )
+      .select()
+      .single();
 
-        if (error) throw error;
+    setSaving(false);
 
-        setInnovations((previous) =>
-          previous
-            .map((item) =>
-              item.id === editingId ? (data as Innovation) : item
-            )
-            .sort(
-              (a, b) =>
-                new Date(b.updated_at || b.created_at).getTime() -
-                new Date(a.updated_at || a.created_at).getTime()
-            )
-        );
-      } else {
-        const { data, error } = await supabase
-          .from("teacher_innovations")
-          .insert(projectData)
-          .select()
-          .single();
-
-        if (error) throw error;
-
-        setEditingId(data.id);
-        setInnovations((previous) => [
-          data as Innovation,
-          ...previous,
-        ]);
-      }
-
-      setMessage(
-        hi ? "प्रोजेक्ट सफलतापूर्वक सहेज लिया गया!" : "Project saved successfully!"
-      );
-
-      // Saving the idea returns the teacher to My Projects.
-      if (returnToProjects) {
-        setActiveTab("projects");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      return true;
-    } catch (error) {
+    if (error) {
       console.error("Saving innovation error:", error);
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : hi
-            ? "प्रोजेक्ट सहेजा नहीं जा सका।"
-            : "Could not save the project."
-      );
-          return false;
-    } finally {
-      setSaving(false);
+
+      if (workspace === workspaceRef.current) {
+        setNotice({
+          type: "error",
+          text: hi
+            ? "प्रोजेक्ट सहेजा नहीं जा सका। कृपया पुनः प्रयास करें।"
+            : "Could not save the project. Please try again.",
+        });
+      }
+      return;
     }
+
+    const saved = data as Innovation;
+
+    // The most recently saved project goes to the top of the list.
+    setInnovations((previous) => [
+      saved,
+      ...previous.filter((item) => item.id !== saved.id),
+    ]);
+
+    if (workspace !== workspaceRef.current) return;
+
+    setEditingId(saved.id);
+    setSavedDraft(toDraft(saved));
+    setNotice({
+      type: "success",
+      text: hi ? "प्रोजेक्ट सफलतापूर्वक सहेज लिया गया!" : "Project saved successfully!",
+    });
   }
 
   async function deleteInnovation(id: string) {
     if (
+      !teacherId ||
       !window.confirm(
         hi
           ? "क्या आप इस प्रोजेक्ट को हमेशा के लिए हटाना चाहते हैं? यह कार्रवाई वापस नहीं की जा सकती।"
@@ -487,9 +589,8 @@ Respond in ${hi ? "Hindi" : "English"}.
       return;
     }
 
-    if (!teacherId) return;
-
     setDeletingId(id);
+    setNotice(null);
 
     const { error } = await supabase
       .from("teacher_innovations")
@@ -497,32 +598,44 @@ Respond in ${hi ? "Hindi" : "English"}.
       .eq("id", id)
       .eq("teacher_id", teacherId);
 
+    setDeletingId(null);
+
     if (error) {
-      window.alert(error.message);
-      setDeletingId(null);
+      console.error("Deleting innovation error:", error);
+      setNotice({
+        type: "error",
+        text: hi
+          ? "प्रोजेक्ट हटाया नहीं जा सका। कृपया पुनः प्रयास करें।"
+          : "Could not delete the project. Please try again.",
+      });
       return;
     }
 
     setInnovations((previous) =>
       previous.filter((item) => item.id !== id)
     );
-
-    if (editingId === id) {
-      resetWorkspace();
-      setActiveTab("projects");
-    }
-
-    setDeletingId(null);
   }
-  
+
   const inputClass =
-    "w-full border border-[#B9DCE3] rounded-xl p-3 text-sm text-[#081849] outline-none focus:border-[#0A7FA6] bg-white";
+    "w-full border border-[#B9DCE3] rounded-xl p-3 text-sm text-[#081849] outline-none focus:border-[#0A7FA6] focus:ring-2 focus:ring-[#CFF1F5] bg-white";
 
   const labelClass =
     "block text-sm font-semibold text-[#081849] mb-2";
 
+  const noticeBanner = notice && (
+    <p
+      role={notice.type === "error" ? "alert" : "status"}
+      className={`rounded-lg border p-3 text-sm ${
+        notice.type === "error"
+          ? "bg-red-50 border-red-200 text-red-700"
+          : "bg-[#EAF4F6] border-[#B9DCE3] text-[#081849]"
+      }`}
+    >
+      {notice.text}
+    </p>
+  );
+
   const mentorPanel = (
-    (mentorMessages.length > 0 || mentorSending || mentorError) && (
       <section
         id="innovation-mentor"
         className="bg-white border border-[#D3E6EA] rounded-2xl overflow-hidden"
@@ -538,13 +651,26 @@ Respond in ${hi ? "Hindi" : "English"}.
             </h2>
             <p className="text-xs text-[#51607F]">
               {hi
-                ? "अपने प्रोजेक्ट पर बातचीत जारी रखें।"
-                : "Continue the conversation about your project."}
+                ? "अपने विचार को बेहतर बनाने के लिए मार्गदर्शन प्राप्त करें।"
+                : "Get guidance to strengthen your classroom idea."}
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={startMentor}
+            disabled={mentorSending}
+            className="ml-auto shrink-0 bg-[#262671] hover:bg-[#181850] disabled:opacity-50 text-white rounded-xl px-4 py-2.5 text-sm font-semibold"
+          >
+            {hi ? "मेंटर से पूछें" : "Ask Your Mentor"}
+          </button>
         </div>
 
-        <div className="p-5 space-y-4 bg-[#F7FBFC] max-h-[550px] overflow-y-auto">
+        {(mentorMessages.length > 0 || mentorSending || mentorError) && (
+        <div
+          aria-live="polite"
+          className="p-5 space-y-4 bg-[#F7FBFC] max-h-[550px] overflow-y-auto"
+        >
           {mentorMessages.map((item, index) => (
             <div
               key={index}
@@ -553,23 +679,28 @@ Respond in ${hi ? "Hindi" : "English"}.
               }`}
             >
               {item.role === "user" ? (
-                <div className="max-w-[90%] rounded-2xl rounded-br-sm bg-[#262671] text-white px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap">
+                <div className="max-w-[90%] rounded-2xl rounded-br-sm bg-[#262671] text-white px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap break-words">
                   {item.content}
                 </div>
               ) : (
-                <div className="max-w-[95%] rounded-2xl rounded-bl-sm bg-white border border-[#D3E6EA] text-[#081849] px-4 py-4 text-sm leading-relaxed [&_p]:mb-3 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_strong]:font-bold [&_h2]:font-bold [&_h2]:text-[#262671] [&_h2]:text-base [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:font-semibold [&_h3]:text-[#0A7FA6] [&_h3]:mt-3 [&_h3]:mb-2">
+                <div className="max-w-[95%] min-w-0 break-words rounded-2xl rounded-bl-sm bg-white border border-[#D3E6EA] text-[#081849] px-4 py-4 text-sm leading-relaxed [&_p]:mb-3 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_strong]:font-bold [&_h2]:font-bold [&_h2]:text-[#262671] [&_h2]:text-base [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:font-semibold [&_h3]:text-[#0A7FA6] [&_h3]:mt-3 [&_h3]:mb-2">
                   <ReactMarkdown remarkPlugins={[remarkGfm]}>
                     {item.content}
                   </ReactMarkdown>
 
                   <button
                     type="button"
-                    onClick={() => useMentorResponse(item.content)}
-                    className="mt-3 text-xs font-semibold text-[#0A7FA6] hover:underline"
+                    onClick={() => addMentorSuggestion(index)}
+                    disabled={item.addedToProject}
+                    className="mt-3 text-xs font-semibold text-[#0A7FA6] hover:underline disabled:no-underline disabled:opacity-60"
                   >
-                    {hi
-                      ? "इस सुझाव को अपने विचार में जोड़ें"
-                      : "Add this suggestion to my idea"}
+                    {item.addedToProject
+                      ? hi ? "जोड़ दिया गया" : "Added"
+                      : activeTab === "plan"
+                        ? hi ? "इस सुझाव को योजना में जोड़ें" : "Add to my plan"
+                        : activeTab === "experiment"
+                          ? hi ? "इस सुझाव को अगले कदमों में जोड़ें" : "Add to my next steps"
+                          : hi ? "इस सुझाव को अपने विचार में जोड़ें" : "Add to my idea"}
                   </button>
                 </div>
               )}
@@ -590,23 +721,25 @@ Respond in ${hi ? "Hindi" : "English"}.
             </div>
           )}
         </div>
+        )}
 
         <form
           onSubmit={(e: FormEvent<HTMLFormElement>) => {
             e.preventDefault();
-            sendMentorMessage();
+            sendMentorMessage(mentorInput);
           }}
           className="p-4 border-t border-[#D3E6EA] bg-white flex items-center gap-3"
         >
           <input
             value={mentorInput}
             onChange={(e) => setMentorInput(e.target.value)}
-            maxLength={2000}
+            maxLength={MAX_MESSAGE_LENGTH}
             disabled={mentorSending}
+            aria-label={hi ? "मेंटर के लिए सवाल" : "Question for the mentor"}
             placeholder={
               hi
-                ? "अपने प्रोजेक्ट के बारे में अगला सवाल पूछें..."
-                : "Ask a follow-up question about your project..."
+                ? "अपने प्रोजेक्ट के बारे में सवाल पूछें..."
+                : "Ask a question about your project..."
             }
             className="flex-1 min-w-0 border border-[#D3E6EA] rounded-xl px-4 py-3 text-sm text-[#081849] outline-none focus:border-[#262671]"
           />
@@ -620,7 +753,6 @@ Respond in ${hi ? "Hindi" : "English"}.
           </button>
         </form>
       </section>
-    )
   );
 
   const discoveryThemes = [
@@ -658,19 +790,6 @@ Respond in ${hi ? "Hindi" : "English"}.
     },
   ];
 
-  function openWorkspaceTab(tab: InnovationTab) {
-    if (
-      (tab === "plan" || tab === "experiment") &&
-      !canContinueProject
-    ) {
-      return;
-    }
-
-    setMessage("");
-    setActiveTab(tab);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
   return (
     <DashboardShell
       language={language}
@@ -705,10 +824,8 @@ Respond in ${hi ? "Hindi" : "English"}.
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => {
-              setActiveTab("projects");
-              setMessage("");
-            }}
+            onClick={() => leaveWorkspace("projects")}
+            aria-pressed={activeTab === "projects"}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
               activeTab === "projects"
                 ? "bg-[#262671] text-white"
@@ -721,10 +838,8 @@ Respond in ${hi ? "Hindi" : "English"}.
 
           <button
             type="button"
-            onClick={() => {
-              setActiveTab("discover");
-              setMessage("");
-            }}
+            onClick={() => leaveWorkspace("discover")}
+            aria-pressed={activeTab === "discover"}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
               activeTab === "discover"
                 ? "bg-[#262671] text-white"
@@ -759,7 +874,7 @@ Respond in ${hi ? "Hindi" : "English"}.
 
               <button
                 type="button"
-                onClick={startNewProject}
+                onClick={() => startNewProject()}
                 className="inline-flex items-center justify-center gap-2 bg-[#262671] hover:bg-[#181850] text-white rounded-xl px-5 py-3 text-sm font-semibold transition-colors"
               >
                 <Icon name="plus" className="w-4 h-4" />
@@ -767,11 +882,28 @@ Respond in ${hi ? "Hindi" : "English"}.
               </button>
             </div>
 
+            {noticeBanner}
+
             {loading ? (
               <div className="bg-white border border-[#D3E6EA] rounded-xl p-8 text-center">
                 <p className="text-sm text-[#51607F]">
                   {hi ? "आपके प्रोजेक्ट लोड हो रहे हैं..." : "Loading your projects..."}
                 </p>
+              </div>
+            ) : loadFailed ? (
+              <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-8 text-center">
+                <p className="text-sm text-red-700">
+                  {hi
+                    ? "आपके प्रोजेक्ट लोड नहीं हो सके। वे हटाए नहीं गए हैं।"
+                    : "We couldn't load your projects. They have not been deleted."}
+                </p>
+                <button
+                  type="button"
+                  onClick={retryLoading}
+                  className="mt-4 bg-[#262671] hover:bg-[#181850] text-white rounded-xl px-5 py-3 text-sm font-semibold"
+                >
+                  {hi ? "पुनः प्रयास करें" : "Try Again"}
+                </button>
               </div>
             ) : innovations.length === 0 ? (
               <div className="bg-white border border-dashed border-[#B9DCE3] rounded-2xl p-8 md:p-12 text-center">
@@ -791,7 +923,7 @@ Respond in ${hi ? "Hindi" : "English"}.
 
                 <button
                   type="button"
-                  onClick={startNewProject}
+                  onClick={() => startNewProject()}
                   className="mt-5 inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] text-white rounded-xl px-5 py-3 text-sm font-semibold"
                 >
                   <Icon name="plus" className="w-4 h-4" />
@@ -819,7 +951,7 @@ Respond in ${hi ? "Hindi" : "English"}.
                       {hi ? "कक्षा की चुनौती" : "CLASSROOM CHALLENGE"}
                     </p>
 
-                    <p className="text-sm text-[#51607F] mb-4 whitespace-pre-wrap line-clamp-3">
+                    <p className="text-sm text-[#51607F] mb-4 whitespace-pre-wrap break-words line-clamp-3">
                       {item.challenge}
                     </p>
 
@@ -827,7 +959,7 @@ Respond in ${hi ? "Hindi" : "English"}.
                       {hi ? "प्रस्तावित समाधान" : "PROPOSED SOLUTION"}
                     </p>
 
-                    <p className="text-sm text-[#51607F] whitespace-pre-wrap line-clamp-3">
+                    <p className="text-sm text-[#51607F] whitespace-pre-wrap break-words line-clamp-3">
                       {item.solution ||
                         (hi
                           ? "अभी समाधान विकसित किया जा रहा है।"
@@ -855,15 +987,16 @@ Respond in ${hi ? "Hindi" : "English"}.
                           <Icon name="folder-open" className="w-4 h-4" />
                           {hi ? "खोलें और संपादित करें" : "Open & Edit"}
                         </button>
+                        {isComplete(toDraft(item)) && (
                           <button
-                          type="button"
-                          onClick={() => goToExperiment(item)}
-                          disabled={saving}
-                          className="inline-flex items-center gap-2 bg-[#0A7FA6] hover:bg-[#086987] disabled:opacity-50 text-white rounded-xl px-6 py-3 text-sm font-semibold"
-                        >
-                          {hi ? "अगला: प्रयोग और चिंतन" : "Next: Experiment & Reflect"}
-                          <Icon name="arrow-right" className="w-4 h-4" />
-                        </button>
+                            type="button"
+                            onClick={() => openProject(item, "experiment")}
+                            className="inline-flex items-center gap-2 bg-[#0A7FA6] hover:bg-[#086987] text-white rounded-lg px-4 py-2.5 text-xs font-semibold"
+                          >
+                            {hi ? "प्रयोग और चिंतन" : "Experiment & Reflect"}
+                            <Icon name="arrow-right" className="w-4 h-4" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           disabled={deletingId === item.id}
@@ -913,7 +1046,7 @@ Respond in ${hi ? "Hindi" : "English"}.
                   <div className="overflow-hidden">
                     <img
                       src={item.image}
-                      alt={item.title}
+                      alt=""
                       className="w-full h-40 object-cover group-hover:scale-[1.02] transition-transform duration-300"
                       loading="lazy"
                     />
@@ -927,6 +1060,15 @@ Respond in ${hi ? "Hindi" : "English"}.
                     <p className="text-xs text-[#718096] mt-1 leading-relaxed">
                       {item.description}
                     </p>
+
+                    <button
+                      type="button"
+                      onClick={() => startNewProject(item.title)}
+                      className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0A7FA6] hover:underline"
+                    >
+                      {hi ? "इस विषय पर प्रोजेक्ट शुरू करें" : "Start a project on this"}
+                      <Icon name="arrow-right" className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </article>
               ))}
@@ -947,7 +1089,7 @@ Respond in ${hi ? "Hindi" : "English"}.
 
               <button
                 type="button"
-                onClick={startNewProject}
+                onClick={() => startNewProject()}
                 className="shrink-0 bg-[#262671] hover:bg-[#181850] text-white rounded-xl px-5 py-3 text-sm font-semibold"
               >
                 {hi ? "नया प्रोजेक्ट शुरू करें" : "Start a New Project"}
@@ -969,10 +1111,7 @@ Respond in ${hi ? "Hindi" : "English"}.
               <div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveTab("projects");
-                    setMessage("");
-                  }}
+                  onClick={() => leaveWorkspace("projects")}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#0A7FA6] hover:underline mb-3"
                 >
                   <Icon name="arrow-left" className="w-3.5 h-3.5" />
@@ -1010,11 +1149,30 @@ Respond in ${hi ? "Hindi" : "English"}.
                 </p>
               </div>
 
-              {editingId && (
-                <span className="rounded-full bg-[#EAF4F6] text-[#0A7FA6] px-3 py-1.5 text-xs font-semibold">
-                  {getStatusLabel(status, hi)}
-                </span>
-              )}
+              <div className="flex flex-col items-end gap-2">
+                <label className="flex items-center gap-2 text-xs font-semibold text-[#51607F]">
+                  {hi ? "स्थिति" : "Stage"}
+                  <select
+                    value={draft.status}
+                    onChange={(e) =>
+                      updateDraft("status", e.target.value as ProjectStatus)
+                    }
+                    className="rounded-lg border border-[#B9DCE3] bg-white px-3 py-2 text-xs text-[#081849]"
+                  >
+                    {stages.map((stage) => (
+                      <option key={stage} value={stage}>
+                        {getStatusLabel(stage, hi)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                {dirty && (
+                  <span className="text-xs font-semibold text-[#893172]">
+                    {hi ? "बदलाव सहेजे नहीं गए" : "Unsaved changes"}
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* WORKSPACE STAGE NAVIGATION */}
@@ -1033,8 +1191,6 @@ Respond in ${hi ? "Hindi" : "English"}.
                   {hi ? "01. विचार विकसित करें" : "01. Develop an Idea"}
                 </button>
 
-                {editingId && (
-                  <>
                     <button
                       type="button"
                       disabled={!canContinueProject}
@@ -1060,24 +1216,35 @@ Respond in ${hi ? "Hindi" : "English"}.
                     >
                       {hi ? "03. प्रयोग और चिंतन" : "03. Experiment & Reflect"}
                     </button>
-                  </>
-                )}
               </div>
+
+              {!canContinueProject && (
+                <p className="px-3 pt-2 pb-1 text-xs text-[#51607F]">
+                  {hi
+                    ? "चरण 02 और 03 खोलने के लिए नाम, चुनौती और समाधान भरकर प्रोजेक्ट सहेजें।"
+                    : "Save a title, challenge and solution to unlock steps 02 and 03."}
+                </p>
+              )}
             </div>
 
-            {/* DEVELOP AN IDEA */}
+            {/* STAGE FORM */}
 
-            {activeTab === "develop" && (
-              <>
-                <section className="bg-white border border-[#D3E6EA] rounded-2xl p-5 md:p-7 space-y-5">
+            <form
+              onSubmit={saveInnovation}
+              className="bg-white border border-[#D3E6EA] rounded-2xl p-5 md:p-7 space-y-5"
+            >
+              {activeTab === "develop" ? (
+                <>
                   <div>
-                    <label className={labelClass}>
-                      {hi ? "प्रोजेक्ट का नाम" : "Project Title"}
+                    <label htmlFor="project-title" className={labelClass}>
+                      {hi ? "प्रोजेक्ट का नाम *" : "Project Title *"}
                     </label>
 
                     <input
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
+                      id="project-title"
+                      value={draft.title}
+                      onChange={(e) => updateDraft("title", e.target.value)}
+                      aria-required="true"
                       placeholder={
                         hi
                           ? "अपने प्रोजेक्ट का नाम लिखें"
@@ -1088,14 +1255,16 @@ Respond in ${hi ? "Hindi" : "English"}.
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      {hi ? "कक्षा की चुनौती" : "Classroom Challenge"}
+                    <label htmlFor="project-challenge" className={labelClass}>
+                      {hi ? "कक्षा की चुनौती *" : "Classroom Challenge *"}
                     </label>
 
                     <textarea
-                      value={challenge}
-                      onChange={(e) => setChallenge(e.target.value)}
+                      id="project-challenge"
+                      value={draft.challenge}
+                      onChange={(e) => updateDraft("challenge", e.target.value)}
                       rows={3}
+                      aria-required="true"
                       placeholder={
                         hi
                           ? "आपकी कक्षा में कौन-सी समस्या या चुनौती है?"
@@ -1106,14 +1275,16 @@ Respond in ${hi ? "Hindi" : "English"}.
                   </div>
 
                   <div>
-                    <label className={labelClass}>
-                      {hi ? "प्रस्तावित समाधान" : "Proposed Solution"}
+                    <label htmlFor="project-solution" className={labelClass}>
+                      {hi ? "प्रस्तावित समाधान *" : "Proposed Solution *"}
                     </label>
 
                     <textarea
-                      value={solution}
-                      onChange={(e) => setSolution(e.target.value)}
+                      id="project-solution"
+                      value={draft.solution}
+                      onChange={(e) => updateDraft("solution", e.target.value)}
                       rows={5}
+                      aria-required="true"
                       placeholder={
                         hi
                           ? "आप इस चुनौती का समाधान कैसे करना चाहते हैं?"
@@ -1122,108 +1293,35 @@ Respond in ${hi ? "Hindi" : "English"}.
                       className={inputClass}
                     />
                   </div>
+                </>
+              ) : (
+                <div className="bg-[#F7FBFC] rounded-xl p-4 border border-[#D3E6EA]">
+                  <p className="text-xs font-semibold text-[#0A7FA6] mb-1">
+                    {hi ? "आपका प्रोजेक्ट" : "YOUR PROJECT"}
+                  </p>
+                  <h3 className="font-bold text-[#081849] break-words">{draft.title}</h3>
+                  <p className="text-sm text-[#51607F] mt-1 whitespace-pre-wrap break-words">
+                    {draft.challenge}
+                  </p>
+                </div>
+              )}
 
-                  <div className="rounded-xl border border-[#D3E6EA] bg-[#F7FBFC] p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#E5F3F5] text-[#0A7FA6] flex items-center justify-center">
-                          <Icon name="sparkles" className="w-5 h-5" />
-                        </div>
-
-                        <div>
-                          <h3 className="font-bold text-[#081849]">
-                            {hi ? "AI इनोवेशन मेंटर" : "AI Innovation Mentor"}
-                          </h3>
-
-                          <p className="text-xs text-[#51607F]">
-                            {hi
-                              ? "अपने विचार को बेहतर बनाने के लिए मार्गदर्शन प्राप्त करें।"
-                              : "Get guidance to strengthen your classroom idea."}
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={startMentor}
-                        disabled={mentorSending}
-                        className="bg-[#262671] hover:bg-[#181850] disabled:opacity-50 text-white rounded-xl px-4 py-2.5 text-sm font-semibold"
-                      >
-                        {mentorSending
-                          ? hi ? "सोच रहा है..." : "Thinking..."
-                          : hi ? "मेंटर से बात करें" : "Ask Your Mentor"}
-                      </button>
-                    </div>
-                  </div>
-
-                  {message && (
-                    <p className="text-sm text-[#0A7FA6]">{message}</p>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => saveInnovation(true)}
-                      disabled={saving}
-                      className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] disabled:opacity-50 text-white rounded-xl px-6 py-3 text-sm font-semibold"
-                    >
-                      <Icon name="save" className="w-4 h-4" />
-                      {saving
-                        ? hi ? "सहेजा जा रहा है..." : "Saving..."
-                        : editingId
-                          ? hi ? "बदलाव सहेजें" : "Save Changes"
-                          : hi ? "प्रोजेक्ट सहेजें" : "Save Project"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab("projects");
-                        setMessage("");
-                      }}
-                      className="text-sm font-semibold text-[#51607F] hover:text-[#081849]"
-                    >
-                      {hi ? "रद्द करें" : "Cancel"}
-                    </button>
-                  </div>
-                </section>
-
-                {mentorPanel}
-              </>
-            )}
-
-            {/* PLAN & IMPLEMENT */}
-
-            {activeTab === "plan" && canContinueProject && (
-              <>
-                <section className="bg-white border border-[#D3E6EA] rounded-2xl p-5 md:p-7 space-y-5">
-                  <div className="bg-[#F7FBFC] rounded-xl p-4 border border-[#D3E6EA]">
-                    <p className="text-xs font-semibold text-[#0A7FA6] mb-1">
-                      {hi ? "आपका प्रोजेक्ट" : "YOUR PROJECT"}
-                    </p>
-
-                    <h3 className="font-bold text-[#081849]">{title}</h3>
-
-                    <p className="text-sm text-[#51607F] mt-1 whitespace-pre-wrap">
-                      {challenge}
-                    </p>
-                  </div>
-
+              {activeTab === "plan" && (
                   <div>
-                    <label className={labelClass}>
+                    <label htmlFor="project-plan" className={labelClass}>
                       {hi ? "कार्यान्वयन योजना" : "Implementation Plan"}
                     </label>
 
-                    <p className="text-xs text-[#51607F] mb-2">
-                      {hi
-                        ? "चरण, आवश्यक सामग्री और कक्षा में लागू करने का तरीका लिखें।"
-                        : "Describe the steps, resources required and how you will implement the idea."}
+                    <p id="project-plan-help" className="text-xs text-[#51607F] mb-2">
+                      {hi ? "चरण, आवश्यक सामग्री और कक्षा में लागू करने का तरीका लिखें।" : "Describe the steps, resources required and how you will implement the idea."}
                     </p>
 
                     <textarea
-                      value={implementationPlan}
-                      onChange={(e) => setImplementationPlan(e.target.value)}
+                      id="project-plan"
+                      value={draft.implementation_plan}
+                      onChange={(e) => updateDraft("implementation_plan", e.target.value)}
                       rows={7}
+                      aria-describedby="project-plan-help"
                       placeholder={
                         hi
                           ? "1. पहला चरण...\n2. आवश्यक सामग्री...\n3. कक्षा में लागू करने का तरीका..."
@@ -1232,81 +1330,25 @@ Respond in ${hi ? "Hindi" : "English"}.
                       className={inputClass}
                     />
                   </div>
+              )}
 
+              {activeTab === "experiment" && (
+                <>
                   <div>
-                    <label className={labelClass}>
-                      {hi ? "प्रोजेक्ट की वर्तमान स्थिति" : "Current Project Stage"}
-                    </label>
-
-                    <select
-                      value={status}
-                      onChange={(e) =>
-                        setStatus(e.target.value as ProjectStatus)
-                      }
-                      className={inputClass}
-                    >
-                      {stages.map((stage) => (
-                        <option key={stage} value={stage}>
-                          {getStatusLabel(stage, hi)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {message && (
-                    <p className="text-sm text-[#0A7FA6]">{message}</p>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => saveInnovation(false)}
-                    disabled={saving}
-                    className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] disabled:opacity-50 text-white rounded-xl px-6 py-3 text-sm font-semibold"
-                  >
-                    <Icon name="save" className="w-4 h-4" />
-                    {saving
-                      ? hi ? "सहेजा जा रहा है..." : "Saving..."
-                      : hi ? "योजना सहेजें" : "Save Plan"}
-                  </button>
-                </section>
-
-                {mentorPanel}
-              </>
-            )}
-
-            {/* EXPERIMENT & REFLECT */}
-
-            {activeTab === "experiment" && canContinueProject && (
-              <>
-                <section className="bg-white border border-[#D3E6EA] rounded-2xl p-5 md:p-7 space-y-5">
-                  <div className="bg-[#F7FBFC] rounded-xl p-4 border border-[#D3E6EA]">
-                    <p className="text-xs font-semibold text-[#0A7FA6] mb-1">
-                      {hi ? "आपका प्रोजेक्ट" : "YOUR PROJECT"}
-                    </p>
-
-                    <h3 className="font-bold text-[#081849]">{title}</h3>
-
-                    <p className="text-sm text-[#51607F] mt-1">
-                      {hi ? "वर्तमान स्थिति: " : "Current stage: "}
-                      {getStatusLabel(status, hi)}
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>
+                    <label htmlFor="project-notes" className={labelClass}>
                       {hi ? "प्रयोग के नोट्स" : "Experiment Notes"}
                     </label>
 
-                    <p className="text-xs text-[#51607F] mb-2">
-                      {hi
-                        ? "आपने कक्षा में क्या किया? विद्यार्थियों ने कैसी प्रतिक्रिया दी?"
-                        : "What did you try? How did students respond? What did you observe?"}
+                    <p id="project-notes-help" className="text-xs text-[#51607F] mb-2">
+                      {hi ? "आपने कक्षा में क्या किया? विद्यार्थियों ने कैसी प्रतिक्रिया दी?" : "What did you try? How did students respond? What did you observe?"}
                     </p>
 
                     <textarea
-                      value={experimentNotes}
-                      onChange={(e) => setExperimentNotes(e.target.value)}
+                      id="project-notes"
+                      value={draft.experiment_notes}
+                      onChange={(e) => updateDraft("experiment_notes", e.target.value)}
                       rows={4}
+                      aria-describedby="project-notes-help"
                       placeholder={
                         hi
                           ? "कक्षा में किए गए प्रयोग और विद्यार्थियों की प्रतिक्रियाएं लिखें..."
@@ -1317,13 +1359,14 @@ Respond in ${hi ? "Hindi" : "English"}.
                   </div>
 
                   <div>
-                    <label className={labelClass}>
+                    <label htmlFor="project-outcome" className={labelClass}>
                       {hi ? "परिणाम और सीख" : "Outcome and Learning"}
                     </label>
 
                     <textarea
-                      value={outcome}
-                      onChange={(e) => setOutcome(e.target.value)}
+                      id="project-outcome"
+                      value={draft.outcome}
+                      onChange={(e) => updateDraft("outcome", e.target.value)}
                       rows={4}
                       placeholder={
                         hi
@@ -1335,13 +1378,14 @@ Respond in ${hi ? "Hindi" : "English"}.
                   </div>
 
                   <div>
-                    <label className={labelClass}>
+                    <label htmlFor="project-next" className={labelClass}>
                       {hi ? "अगले कदम" : "Next Steps"}
                     </label>
 
                     <textarea
-                      value={nextSteps}
-                      onChange={(e) => setNextSteps(e.target.value)}
+                      id="project-next"
+                      value={draft.next_steps}
+                      onChange={(e) => updateDraft("next_steps", e.target.value)}
                       rows={3}
                       placeholder={
                         hi
@@ -1351,38 +1395,57 @@ Respond in ${hi ? "Hindi" : "English"}.
                       className={inputClass}
                     />
                   </div>
+                </>
+              )}
 
-                  {message && (
-                    <p className="text-sm text-[#0A7FA6]">{message}</p>
-                  )}
+              {noticeBanner}
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => saveInnovation(false)}
-                      disabled={saving}
-                      className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] disabled:opacity-50 text-white rounded-xl px-6 py-3 text-sm font-semibold"
-                    >
-                      <Icon name="save" className="w-4 h-4" />
-                      {saving
-                        ? hi ? "सहेजा जा रहा है..." : "Saving..."
-                        : hi ? "अनुभव सहेजें" : "Save Reflection"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={goToMyProjects}
-                      disabled={saving}
-                      className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#1D1D5C] disabled:opacity-50 text-white rounded-xl px-6 py-3 text-sm font-semibold"
-                    >
-                      {hi ? "अगला: मेरी परियोजनाएँ" : "Next: My Projects"}
-                      <Icon name="arrow-right" className="w-4 h-4" />
-                    </button>
-                  </div>
-                </section>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={saving || !dirty}
+                  className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] disabled:opacity-50 text-white rounded-xl px-6 py-3 text-sm font-semibold"
+                >
+                  <Icon name="save" className="w-4 h-4" />
+                  {saving
+                    ? hi ? "सहेजा जा रहा है..." : "Saving..."
+                    : editingId && !dirty
+                      ? hi ? "सहेजा गया" : "Saved"
+                      : activeTab === "plan"
+                        ? hi ? "योजना सहेजें" : "Save Plan"
+                        : activeTab === "experiment"
+                          ? hi ? "अनुभव सहेजें" : "Save Reflection"
+                          : editingId
+                            ? hi ? "बदलाव सहेजें" : "Save Changes"
+                            : hi ? "प्रोजेक्ट सहेजें" : "Save Project"}
+                </button>
 
-                {mentorPanel}
-              </>
-            )}
+                {canContinueProject && !dirty && activeTab !== "experiment" && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openWorkspaceTab(
+                        activeTab === "develop" ? "plan" : "experiment"
+                      )
+                    }
+                    className="inline-flex items-center gap-2 bg-[#0A7FA6] hover:bg-[#086987] text-white rounded-xl px-6 py-3 text-sm font-semibold"
+                  >
+                    {hi ? "अगला चरण" : "Next Step"}
+                    <Icon name="arrow-right" className="w-4 h-4" />
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => leaveWorkspace("projects")}
+                  className="text-sm font-semibold text-[#51607F] hover:text-[#081849]"
+                >
+                  {hi ? "मेरे प्रोजेक्ट" : "My Projects"}
+                </button>
+              </div>
+            </form>
+
+            {mentorPanel}
           </section>
         )}
       </div>
