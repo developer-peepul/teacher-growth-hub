@@ -45,6 +45,8 @@ type ShellProps = {
   showChatWidget?: boolean;
   title: string;
   activePath: string;
+  // Return false to stay on the page, for example when there is unsaved work.
+  onBeforeLeave?: () => boolean;
   children: ReactNode;
 };
 
@@ -54,6 +56,7 @@ export default function DashboardShell({
   showChatWidget = true,
   title,
   activePath,
+  onBeforeLeave,
   children,
 }: ShellProps) {
   const router = useRouter();
@@ -87,7 +90,14 @@ export default function DashboardShell({
     };
   }, []);
 
+  function navigate(path: string) {
+    if (path !== activePath && onBeforeLeave && !onBeforeLeave()) return;
+    router.push(path);
+  }
+
   async function handleLogout() {
+    if (onBeforeLeave && !onBeforeLeave()) return;
+
     const { error } = await supabase.auth.signOut();
 
     if (error) {
@@ -135,7 +145,7 @@ export default function DashboardShell({
                     key={item.en}
                     type="button"
                     disabled={!item.path}
-                    onClick={() => item.path && router.push(item.path)}
+                    onClick={() => item.path && navigate(item.path)}
                     className={`w-full text-left flex items-center gap-2 px-2.5 py-3 rounded-xl text-[13px] text-[#081849] transition-colors ${
                       isActive
                         ? "bg-[#CFF1F5] border-l-4 border-[#262671] font-semibold"
@@ -244,7 +254,7 @@ export default function DashboardShell({
                   <button
                     key={item.en}
                     type="button"
-                    onClick={() => router.push(item.path!)}
+                    onClick={() => navigate(item.path!)}
                     className={`shrink-0 rounded-lg px-3 py-2 text-sm text-[#081849] border border-[#D3E6EA] ${
                       item.path === activePath
                         ? "bg-[#CFF1F5] font-semibold"

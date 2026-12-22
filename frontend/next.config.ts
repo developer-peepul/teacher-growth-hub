@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Theme photos on the Innovation Lab page.
+    remotePatterns: [new URL("https://www.peepulindia.org/wp-content/uploads/**")],
+  },
   turbopack: {
     rules: {
       "*.css": {

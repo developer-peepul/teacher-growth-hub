@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { supabase } from "../../lib/supabase";
 import { API_URL, authHeaders, errorText } from "../../lib/api";
 import DashboardShell from "../../components/DashboardShell";
@@ -152,6 +153,40 @@ function getNextProjectStep(
   return null;
 }
 
+// Unsaved work is backed up in this browser tab, so that the Back button or a
+// reload does not lose it.
+const backupKey = (teacherId: string) => `gv-innovation-draft:${teacherId}`;
+
+type Backup = { id: string | null; draft: Draft; tab: InnovationTab };
+
+function readBackup(teacherId: string): Backup | null {
+  try {
+    const backup = JSON.parse(
+      sessionStorage.getItem(backupKey(teacherId)) || "null"
+    );
+    return backup?.draft ? (backup as Backup) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeBackup(teacherId: string, backup: Backup | null) {
+  try {
+    if (backup) {
+      sessionStorage.setItem(backupKey(teacherId), JSON.stringify(backup));
+    } else {
+      sessionStorage.removeItem(backupKey(teacherId));
+    }
+  } catch {
+    // Storage can be unavailable; the page still works without a backup.
+  }
+}
+
+// Completing a step moves the stage forward, never backward.
+function advanceStage(current: ProjectStatus, reached: ProjectStatus) {
+  return stages.indexOf(current) < stages.indexOf(reached) ? reached : current;
+}
+
 async function fetchInnovations(teacherId: string) {
   return supabase
     .from("teacher_innovations")
@@ -250,6 +285,34 @@ export default function InnovationLabPage() {
   // Later stages are available only for a saved, complete project.
   const canContinueProject = Boolean(editingId) && isComplete(savedDraft);
 
+  // Lists the projects and reopens any work that was left unsaved.
+  function showLoaded(id: string, projects: Innovation[]) {
+    setInnovations(projects);
+
+    const backup = readBackup(id);
+    if (!backup) return;
+
+    const project = projects.find((item) => item.id === backup.id);
+    // The project was deleted since the backup was made.
+    if (backup.id && !project) return;
+
+    const restored = { ...emptyDraft, ...backup.draft };
+    const saved = project ? toDraft(project) : emptyDraft;
+    if (isSameDraft(restored, saved)) return;
+
+    setEditingId(backup.id);
+    setDraft(restored);
+    setSavedDraft(saved);
+    setActiveTab(backup.tab);
+    setNotice({
+      type: "success",
+      text:
+        localStorage.getItem("gv-language") === "hi"
+          ? "आपके वे बदलाव वापस आ गए हैं जो सहेजे नहीं गए थे।"
+          : "We restored the changes you had not saved.",
+    });
+  }
+
   useEffect(() => {
     async function loadPage() {
       const savedLanguage = localStorage.getItem("gv-language");
@@ -275,7 +338,7 @@ export default function InnovationLabPage() {
         console.error("Loading innovations error:", error);
         setLoadFailed(true);
       } else {
-        setInnovations((data ?? []) as Innovation[]);
+        showLoaded(id, (data ?? []) as Innovation[]);
       }
 
       setLoading(false);
@@ -309,11 +372,20 @@ export default function InnovationLabPage() {
       console.error("Loading innovations error:", error);
       setLoadFailed(true);
     } else {
-      setInnovations((data ?? []) as Innovation[]);
+      showLoaded(teacherId, (data ?? []) as Innovation[]);
     }
 
     setLoading(false);
   }
+
+  useEffect(() => {
+    if (!teacherId || loading || loadFailed) return;
+
+    writeBackup(
+      teacherId,
+      dirty ? { id: editingId, draft, tab: activeTab } : null
+    );
+  }, [teacherId, loading, loadFailed, dirty, editingId, draft, activeTab]);
 
   function toggleLanguage() {
     const next = hi ? "en" : "hi";
@@ -332,12 +404,9 @@ export default function InnovationLabPage() {
       updated.plan_completed = false;
     }
 
-    // Editing experiment details means the reflection needs to be completed again.
-    if (
-      key === "experiment_notes" ||
-      key === "outcome" ||
-      key === "next_steps"
-    ) {
+    // Changing what happened means the reflection needs to be completed again.
+    // Next steps can be refined without undoing it.
+    if (key === "experiment_notes" || key === "outcome") {
       updated.experiment_completed = false;
     }
 
@@ -356,6 +425,19 @@ export default function InnovationLabPage() {
           : "You have unsaved changes. Discard them?"
       )
     );
+  }
+
+  function confirmLeavePage() {
+    if (!confirmDiscard()) return false;
+
+    // The teacher chose to discard. Clear the page too, because Next.js can
+    // keep it in memory and show it again.
+    if (dirty) {
+      if (teacherId) writeBackup(teacherId, null);
+      resetWorkspace(null, emptyDraft, emptyDraft);
+      setActiveTab("projects");
+    }
+    return true;
   }
 
   function resetWorkspace(id: string | null, next: Draft, saved: Draft) {
@@ -405,6 +487,23 @@ export default function InnovationLabPage() {
 
     setNotice(null);
     showTab(tab);
+  }
+
+  function completeStep(step: "plan" | "experiment") {
+    setDraft((previous) =>
+      step === "plan"
+        ? {
+            ...previous,
+            plan_completed: true,
+            status: advanceStage(previous.status, "ready_to_try"),
+          }
+        : {
+            ...previous,
+            experiment_completed: true,
+            status: advanceStage(previous.status, "improved"),
+          }
+    );
+    setNotice(null);
   }
 
   // Each part stays under the API's per-message limit.
@@ -856,6 +955,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
       onToggleLanguage={toggleLanguage}
       title={hi ? "इनोवेशन लैब" : "Innovation Lab"}
       activePath="/innovation-lab"
+      onBeforeLeave={confirmLeavePage}
     >
       <div className="space-y-6">
 
@@ -1121,9 +1221,12 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                   className="group overflow-hidden rounded-xl border border-[#E5EBEF] bg-white hover:shadow-md transition-shadow"
                 >
                   <div className="overflow-hidden">
-                    <img
+                    <Image
                       src={item.image}
                       alt=""
+                      width={640}
+                      height={320}
+                      sizes="(min-width: 640px) 50vw, 100vw"
                       className="w-full h-40 object-cover group-hover:scale-[1.02] transition-transform duration-300"
                       loading="lazy"
                     />
@@ -1417,7 +1520,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                     <button
                       type="button"
                       disabled={!draft.implementation_plan.trim()}
-                      onClick={() => updateDraft("plan_completed", true)}
+                      onClick={() => completeStep("plan")}
                       className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${
                         draft.plan_completed
                           ? "bg-[#EAF4F6] text-[#0A7FA6] border border-[#B9DCE3]"
@@ -1511,7 +1614,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       disabled={
                         !draft.experiment_notes.trim() || !draft.outcome.trim()
                       }
-                      onClick={() => updateDraft("experiment_completed", true)}
+                      onClick={() => completeStep("experiment")}
                       className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${
                         draft.experiment_completed
                           ? "bg-[#EAF4F6] text-[#0A7FA6] border border-[#B9DCE3]"
