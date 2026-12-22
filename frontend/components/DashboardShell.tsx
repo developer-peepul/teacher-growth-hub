@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { supabase } from "../lib/supabase";
-import AIChatWidget from "./AIChatWidget";
+import AIChatWidgetLoader from "./AIChatWidgetLoader";
 import Icon from "./Icon";
 
 const navItems = [
@@ -139,21 +139,23 @@ export default function DashboardShell({
             <nav className="space-y-1">
               {navItems.map((item) => {
                 const isActive = item.path === activePath;
-
+                
                 return (
                   <button
-                    key={item.en}
-                    type="button"
-                    disabled={!item.path}
-                    onClick={() => item.path && navigate(item.path)}
-                    className={`w-full text-left flex items-center gap-2 px-2.5 py-3 rounded-xl text-[13px] text-[#081849] transition-colors ${
-                      isActive
-                        ? "bg-[#CFF1F5] border-l-4 border-[#262671] font-semibold"
-                        : item.path
-                          ? "hover:bg-[#CFF1F5]"
-                          : "cursor-default"
-                    }`}
-                  >
+  key={item.en}
+  type="button"
+  disabled={!item.path}
+  onClick={() => item.path && navigate(item.path)}
+  onMouseEnter={() => item.path && router.prefetch(item.path)}
+  onFocus={() => item.path && router.prefetch(item.path)}
+  className={`w-full text-left flex items-center gap-2 px-2.5 py-3 rounded-xl text-[13px] text-[#081849] transition-colors ${
+    isActive
+      ? "bg-[#CFF1F5] border-l-4 border-[#262671] font-semibold"
+      : item.path
+        ? "hover:bg-[#CFF1F5]"
+        : "cursor-default"
+  }`}
+>
                     <Icon
                       name={item.icon}
                       className="w-5 h-5 shrink-0 text-[#0A7FA6]"
@@ -252,15 +254,17 @@ export default function DashboardShell({
                 .filter((item) => item.path)
                 .map((item) => (
                   <button
-                    key={item.en}
-                    type="button"
-                    onClick={() => navigate(item.path!)}
-                    className={`shrink-0 rounded-lg px-3 py-2 text-sm text-[#081849] border border-[#D3E6EA] ${
-                      item.path === activePath
-                        ? "bg-[#CFF1F5] font-semibold"
-                        : "bg-white"
-                    }`}
-                  >
+  key={item.en}
+  type="button"
+  onClick={() => navigate(item.path!)}
+  onMouseEnter={() => router.prefetch(item.path!)}
+  onFocus={() => router.prefetch(item.path!)}
+  className={`shrink-0 rounded-lg px-3 py-2 text-sm text-[#081849] border border-[#D3E6EA] ${
+    item.path === activePath
+      ? "bg-[#CFF1F5] font-semibold"
+      : "bg-white"
+  }`}
+>
                     {hi ? item.hi : item.en}
                   </button>
                 ))}
@@ -275,7 +279,9 @@ export default function DashboardShell({
             </footer>
           </div>
         </div>
-        {showChatWidget && <AIChatWidget language={language} />}
+        {showChatWidget && (
+  <AIChatWidgetLoader language={language} />
+)}
       </div>
     </main>
   );
