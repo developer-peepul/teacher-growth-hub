@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -38,6 +39,7 @@ type Innovation = {
   experiment_completed: boolean;
   created_at: string;
   updated_at?: string | null;
+  community_post_id?: string | null;
 };
 
 type ChatMessage = {
@@ -404,25 +406,25 @@ export default function InnovationLabPage() {
   }
 
   function updateDraft<K extends keyof Draft>(key: K, value: Draft[K]) {
-  setDraft((previous) => {
-    const updated = { ...previous, [key]: value };
+    setDraft((previous) => {
+      const updated = { ...previous, [key]: value };
 
-    // Editing a completed plan means it needs to be completed again.
-    if (key === "implementation_plan") {
-      updated.plan_completed = false;
-    }
+      // Editing a completed plan means it needs to be completed again.
+      if (key === "implementation_plan") {
+        updated.plan_completed = false;
+      }
 
-    // Changing what happened means the reflection needs to be completed again.
-    // Next steps can be refined without undoing it.
-    if (key === "experiment_notes" || key === "outcome") {
-      updated.experiment_completed = false;
-    }
+      // Changing what happened means the reflection needs to be completed again.
+      // Next steps can be refined without undoing it.
+      if (key === "experiment_notes" || key === "outcome") {
+        updated.experiment_completed = false;
+      }
 
-    return updated;
-  });
+      return updated;
+    });
 
-  setNotice(null);
-}
+    setNotice(null);
+  }
 
   function confirmDiscard() {
     return (
@@ -740,7 +742,9 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
     setSavedDraft(toDraft(saved));
     setNotice({
       type: "success",
-      text: hi ? "प्रोजेक्ट सफलतापूर्वक सहेज लिया गया!" : "Project saved successfully!",
+      text: hi
+        ? "प्रोजेक्ट सफलतापूर्वक सहेज लिया गया!"
+        : "Project saved successfully!",
     });
   }
 
@@ -783,6 +787,29 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
     );
   }
 
+  // Sharing now opens Teacher Community. The teacher can add a personal
+  // message, preview the innovation and publish it from the community composer.
+  function shareInnovation(item: Innovation) {
+    const complete =
+      isComplete(toDraft(item)) &&
+      item.plan_completed &&
+      item.experiment_completed;
+
+    if (!complete) {
+      setNotice({
+        type: "error",
+        text: hi
+          ? "साझा करने से पहले तीनों चरण पूरे करें।"
+          : "Complete all three steps before sharing your project.",
+      });
+      return;
+    }
+
+    router.push(
+      `/teacher-community?shareInnovation=${encodeURIComponent(item.id)}`
+    );
+  }
+
   const inputClass =
     "w-full border border-[#B9DCE3] rounded-xl p-3 text-sm text-[#081849] outline-none focus:border-[#0A7FA6] focus:ring-2 focus:ring-[#CFF1F5] bg-white";
 
@@ -803,37 +830,37 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
   );
 
   const mentorPanel = (
-      <section
-        id="innovation-mentor"
-        className="bg-white border border-[#D3E6EA] rounded-xl overflow-hidden"
-      >
-        <div className="px-5 py-4 border-b border-[#D3E6EA] flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
-            <Icon name="sparkles" className="w-5 h-5" />
-          </div>
-
-          <div>
-            <h2 className="font-bold text-[#081849]">
-              {hi ? "AI इनोवेशन मेंटर" : "AI Innovation Mentor"}
-            </h2>
-            <p className="text-xs text-[#51607F]">
-              {hi
-                ? "अपने विचार को बेहतर बनाने के लिए मार्गदर्शन प्राप्त करें।"
-                : "Get guidance to strengthen your classroom idea."}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={startMentor}
-            disabled={mentorSending}
-            className="ml-auto shrink-0 bg-[#262671] hover:bg-[#181850] disabled:opacity-50 text-white rounded-xl px-4 py-2.5 text-sm font-semibold"
-          >
-            {hi ? "मेंटर से पूछें" : "Ask Your Mentor"}
-          </button>
+    <section
+      id="innovation-mentor"
+      className="bg-white border border-[#D3E6EA] rounded-xl overflow-hidden"
+    >
+      <div className="px-5 py-4 border-b border-[#D3E6EA] flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
+          <Icon name="sparkles" className="w-5 h-5" />
         </div>
 
-        {(mentorMessages.length > 0 || mentorSending || mentorError) && (
+        <div>
+          <h2 className="font-bold text-[#081849]">
+            {hi ? "AI इनोवेशन मेंटर" : "AI Innovation Mentor"}
+          </h2>
+          <p className="text-xs text-[#51607F]">
+            {hi
+              ? "अपने विचार को बेहतर बनाने के लिए मार्गदर्शन प्राप्त करें।"
+              : "Get guidance to strengthen your classroom idea."}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={startMentor}
+          disabled={mentorSending}
+          className="ml-auto shrink-0 bg-[#262671] hover:bg-[#181850] disabled:opacity-50 text-white rounded-xl px-4 py-2.5 text-sm font-semibold"
+        >
+          {hi ? "मेंटर से पूछें" : "Ask Your Mentor"}
+        </button>
+      </div>
+
+      {(mentorMessages.length > 0 || mentorSending || mentorError) && (
         <div
           aria-live="polite"
           className="p-5 space-y-4 bg-[#F7FBFC] max-h-[550px] overflow-y-auto"
@@ -862,12 +889,20 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                     className="mt-3 text-xs font-semibold text-[#0A7FA6] hover:underline disabled:no-underline disabled:opacity-60"
                   >
                     {item.addedToProject
-                      ? hi ? "जोड़ दिया गया" : "Added"
+                      ? hi
+                        ? "जोड़ दिया गया"
+                        : "Added"
                       : activeTab === "plan"
-                        ? hi ? "इस सुझाव को योजना में जोड़ें" : "Add to my plan"
+                        ? hi
+                          ? "इस सुझाव को योजना में जोड़ें"
+                          : "Add to my plan"
                         : activeTab === "experiment"
-                          ? hi ? "इस सुझाव को अगले कदमों में जोड़ें" : "Add to my next steps"
-                          : hi ? "इस सुझाव को अपने विचार में जोड़ें" : "Add to my idea"}
+                          ? hi
+                            ? "इस सुझाव को अगले कदमों में जोड़ें"
+                            : "Add to my next steps"
+                          : hi
+                            ? "इस सुझाव को अपने विचार में जोड़ें"
+                            : "Add to my idea"}
                   </button>
                 </div>
               )}
@@ -888,38 +923,38 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
             </div>
           )}
         </div>
-        )}
+      )}
 
-        <form
-          onSubmit={(e: FormEvent<HTMLFormElement>) => {
-            e.preventDefault();
-            sendMentorMessage(mentorInput);
-          }}
-          className="p-4 border-t border-[#D3E6EA] bg-white flex items-center gap-3"
+      <form
+        onSubmit={(e: FormEvent<HTMLFormElement>) => {
+          e.preventDefault();
+          sendMentorMessage(mentorInput);
+        }}
+        className="p-4 border-t border-[#D3E6EA] bg-white flex items-center gap-3"
+      >
+        <input
+          value={mentorInput}
+          onChange={(e) => setMentorInput(e.target.value)}
+          maxLength={MAX_MESSAGE_LENGTH}
+          disabled={mentorSending}
+          aria-label={hi ? "मेंटर के लिए सवाल" : "Question for the mentor"}
+          placeholder={
+            hi
+              ? "अपने प्रोजेक्ट के बारे में सवाल पूछें..."
+              : "Ask a question about your project..."
+          }
+          className="flex-1 min-w-0 border border-[#D3E6EA] rounded-xl px-4 py-3 text-sm text-[#081849] outline-none focus:border-[#262671]"
+        />
+
+        <button
+          type="submit"
+          disabled={!mentorInput.trim() || mentorSending}
+          className="shrink-0 bg-[#262671] text-white rounded-lg px-5 py-3 text-sm font-semibold disabled:opacity-40 hover:bg-[#181850]"
         >
-          <input
-            value={mentorInput}
-            onChange={(e) => setMentorInput(e.target.value)}
-            maxLength={MAX_MESSAGE_LENGTH}
-            disabled={mentorSending}
-            aria-label={hi ? "मेंटर के लिए सवाल" : "Question for the mentor"}
-            placeholder={
-              hi
-                ? "अपने प्रोजेक्ट के बारे में सवाल पूछें..."
-                : "Ask a question about your project..."
-            }
-            className="flex-1 min-w-0 border border-[#D3E6EA] rounded-xl px-4 py-3 text-sm text-[#081849] outline-none focus:border-[#262671]"
-          />
-
-          <button
-            type="submit"
-            disabled={!mentorInput.trim() || mentorSending}
-            className="shrink-0 bg-[#262671] text-white rounded-lg px-5 py-3 text-sm font-semibold disabled:opacity-40 hover:bg-[#181850]"
-          >
-            {hi ? "भेजें" : "Send"}
-          </button>
-        </form>
-      </section>
+          {hi ? "भेजें" : "Send"}
+        </button>
+      </form>
+    </section>
   );
 
   const discoveryThemes = [
@@ -958,9 +993,21 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
   ];
 
   const workspaceSteps = [
-    { tab: "develop", done: canContinueProject, label: hi ? "विचार विकसित करें" : "Develop an Idea" },
-    { tab: "plan", done: draft.plan_completed, label: hi ? "योजना बनाएं" : "Plan & Implement" },
-    { tab: "experiment", done: draft.experiment_completed, label: hi ? "प्रयोग और चिंतन" : "Experiment & Reflect" },
+    {
+      tab: "develop",
+      done: canContinueProject,
+      label: hi ? "विचार विकसित करें" : "Develop an Idea",
+    },
+    {
+      tab: "plan",
+      done: draft.plan_completed,
+      label: hi ? "योजना बनाएं" : "Plan & Implement",
+    },
+    {
+      tab: "experiment",
+      done: draft.experiment_completed,
+      label: hi ? "प्रयोग और चिंतन" : "Experiment & Reflect",
+    },
   ] as const;
 
   return (
@@ -995,7 +1042,6 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                 : "Start a project, save your work and return whenever you are ready to take it further."}
             </p>
           </div>
-
         </section>
 
         {/* MAIN NAVIGATION */}
@@ -1003,8 +1049,18 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
         <nav className="flex gap-6 border-b border-[#D3E6EA]">
           {(
             [
-              { tab: "projects", icon: "folder", en: "My Projects", hin: "मेरे प्रोजेक्ट" },
-              { tab: "discover", icon: "compass", en: "Discover & Explore", hin: "खोजें और जानें" },
+              {
+                tab: "projects",
+                icon: "folder",
+                en: "My Projects",
+                hin: "मेरे प्रोजेक्ट",
+              },
+              {
+                tab: "discover",
+                icon: "compass",
+                en: "Discover & Explore",
+                hin: "खोजें और जानें",
+              },
             ] as const
           ).map((item) => (
             <button
@@ -1050,17 +1106,22 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                 {hi ? "नया प्रोजेक्ट शुरू करें" : "Start a New Project"}
               </button>
             </div>
-            
+
             {noticeBanner}
 
             {loading ? (
               <div className="bg-white border border-[#D3E6EA] rounded-xl p-8 text-center">
                 <p className="text-sm text-[#51607F]">
-                  {hi ? "आपके प्रोजेक्ट लोड हो रहे हैं..." : "Loading your projects..."}
+                  {hi
+                    ? "आपके प्रोजेक्ट लोड हो रहे हैं..."
+                    : "Loading your projects..."}
                 </p>
               </div>
             ) : loadFailed ? (
-              <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-8 text-center">
+              <div
+                role="alert"
+                className="bg-red-50 border border-red-200 rounded-xl p-8 text-center"
+              >
                 <p className="text-sm text-red-700">
                   {hi
                     ? "आपके प्रोजेक्ट लोड नहीं हो सके। वे हटाए नहीं गए हैं।"
@@ -1081,7 +1142,9 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                 </div>
 
                 <h3 className="font-bold text-lg text-[#081849]">
-                  {hi ? "अभी कोई प्रोजेक्ट नहीं है" : "You haven't created a project yet"}
+                  {hi
+                    ? "अभी कोई प्रोजेक्ट नहीं है"
+                    : "You haven't created a project yet"}
                 </h3>
 
                 <p className="text-sm text-[#51607F] mt-2 max-w-md mx-auto">
@@ -1122,7 +1185,9 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                             {item.title}
                           </h3>
 
-                          <span className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold ${statusStyles[project.status]}`}>
+                          <span
+                            className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold ${statusStyles[project.status]}`}
+                          >
                             {getStatusLabel(project.status, hi)}
                           </span>
                         </div>
@@ -1156,18 +1221,27 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                         </p>
 
                         <div className="mt-4 flex items-center gap-3">
-                          <div aria-hidden="true" className="flex flex-1 gap-1">
+                          <div
+                            aria-hidden="true"
+                            className="flex flex-1 gap-1"
+                          >
                             {stepsDone.map((done, index) => (
                               <span
                                 key={index}
-                                className={`h-1.5 flex-1 rounded-full ${done ? "bg-[#0A7FA6]" : "bg-[#E5EBEF]"}`}
+                                className={`h-1.5 flex-1 rounded-full ${
+                                  done ? "bg-[#0A7FA6]" : "bg-[#E5EBEF]"
+                                }`}
                               />
                             ))}
                           </div>
                           <span className="text-xs text-[#51607F]">
                             {doneCount === 3
-                              ? hi ? "सभी चरण पूरे हुए" : "All Steps Completed"
-                              : hi ? `3 में से ${doneCount} चरण` : `${doneCount} of 3 steps`}
+                              ? hi
+                                ? "सभी चरण पूरे हुए"
+                                : "All Steps Completed"
+                              : hi
+                                ? `3 में से ${doneCount} चरण`
+                                : `${doneCount} of 3 steps`}
                           </span>
                         </div>
                       </div>
@@ -1180,8 +1254,12 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                             className="inline-flex items-center gap-2 bg-[#262671] hover:bg-[#181850] text-white rounded-lg px-3.5 py-2 text-xs font-semibold"
                           >
                             {nextStep === "plan"
-                              ? hi ? "योजना और क्रियान्वयन" : "Continue: Plan & Implement"
-                              : hi ? "प्रयोग और चिंतन" : "Continue: Experiment & Reflect"}
+                              ? hi
+                                ? "योजना और क्रियान्वयन"
+                                : "Continue: Plan & Implement"
+                              : hi
+                                ? "प्रयोग और चिंतन"
+                                : "Continue: Experiment & Reflect"}
                             <Icon name="arrow-right" className="w-4 h-4" />
                           </button>
                         )}
@@ -1194,6 +1272,23 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                           <Icon name="folder-open" className="w-4 h-4" />
                           {hi ? "खोलें और संपादित करें" : "Open & Edit"}
                         </button>
+
+                        {doneCount === 3 && (
+                          <button
+                            type="button"
+                            onClick={() => shareInnovation(item)}
+                            className="inline-flex items-center gap-2 rounded-lg border border-[#B9DCE3] bg-white hover:bg-[#F0F7F9] text-[#0A7FA6] px-3.5 py-2 text-xs font-semibold"
+                          >
+                            <Icon name="share-2" className="w-4 h-4" />
+                            {item.community_post_id
+                              ? hi
+                                ? "पोस्ट संपादित करें"
+                                : "Edit Community Post"
+                              : hi
+                                ? "समुदाय में साझा करें"
+                                : "Share with Community"}
+                          </button>
+                        )}
 
                         <button
                           type="button"
@@ -1262,7 +1357,9 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       onClick={() => startNewProject(item.title)}
                       className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0A7FA6] hover:underline"
                     >
-                      {hi ? "इस विषय पर प्रोजेक्ट शुरू करें" : "Start a project on this"}
+                      {hi
+                        ? "इस विषय पर प्रोजेक्ट शुरू करें"
+                        : "Start a project on this"}
                       <Icon name="arrow-right" className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1273,7 +1370,9 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
             <div className="rounded-2xl border border-[#D3E6EA] bg-[#F7FBFC] p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-bold text-[#081849]">
-                  {hi ? "क्या आपके पास पहले से कोई विचार है?" : "Have an idea of your own?"}
+                  {hi
+                    ? "क्या आपके पास पहले से कोई विचार है?"
+                    : "Have an idea of your own?"}
                 </h3>
 
                 <p className="text-sm text-[#51607F] mt-1">
@@ -1317,11 +1416,19 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                 <h2 className="text-xl font-bold text-[#081849]">
                   {activeTab === "develop"
                     ? editingId
-                      ? hi ? "प्रोजेक्ट संपादित करें" : "Edit Your Project"
-                      : hi ? "नया प्रोजेक्ट बनाएं" : "Create a New Project"
+                      ? hi
+                        ? "प्रोजेक्ट संपादित करें"
+                        : "Edit Your Project"
+                      : hi
+                        ? "नया प्रोजेक्ट बनाएं"
+                        : "Create a New Project"
                     : activeTab === "plan"
-                      ? hi ? "योजना और क्रियान्वयन" : "Plan & Implement"
-                      : hi ? "प्रयोग और चिंतन" : "Experiment & Reflect"}
+                      ? hi
+                        ? "योजना और क्रियान्वयन"
+                        : "Plan & Implement"
+                      : hi
+                        ? "प्रयोग और चिंतन"
+                        : "Experiment & Reflect"}
                 </h2>
 
                 <p className="text-sm text-[#51607F] mt-1">
@@ -1373,9 +1480,13 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                   <li key={step.tab}>
                     <button
                       type="button"
-                      disabled={step.tab !== "develop" && !canContinueProject}
+                      disabled={
+                        step.tab !== "develop" && !canContinueProject
+                      }
                       onClick={() => openWorkspaceTab(step.tab)}
-                      aria-current={activeTab === step.tab ? "step" : undefined}
+                      aria-current={
+                        activeTab === step.tab ? "step" : undefined
+                      }
                       className={`w-full flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed ${
                         activeTab === step.tab
                           ? "bg-[#EDEDF8] text-[#262671]"
@@ -1392,7 +1503,9 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                               : "border border-[#B9DCE3] bg-white"
                         }`}
                       >
-                        {step.done && activeTab !== step.tab ? "✓" : index + 1}
+                        {step.done && activeTab !== step.tab
+                          ? "✓"
+                          : index + 1}
                       </span>
                       {step.label}
                     </button>
@@ -1444,7 +1557,9 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                     <textarea
                       id="project-challenge"
                       value={draft.challenge}
-                      onChange={(e) => updateDraft("challenge", e.target.value)}
+                      onChange={(e) =>
+                        updateDraft("challenge", e.target.value)
+                      }
                       rows={3}
                       aria-required="true"
                       placeholder={
@@ -1464,7 +1579,9 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                     <textarea
                       id="project-solution"
                       value={draft.solution}
-                      onChange={(e) => updateDraft("solution", e.target.value)}
+                      onChange={(e) =>
+                        updateDraft("solution", e.target.value)
+                      }
                       rows={5}
                       aria-required="true"
                       placeholder={
@@ -1481,7 +1598,9 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                   <p className="text-xs font-semibold text-[#0A7FA6] mb-1">
                     {hi ? "आपका प्रोजेक्ट" : "Your project"}
                   </p>
-                  <h3 className="font-bold text-[#081849] break-words">{draft.title}</h3>
+                  <h3 className="font-bold text-[#081849] break-words">
+                    {draft.title}
+                  </h3>
                   <p className="text-sm text-[#51607F] mt-1 whitespace-pre-wrap break-words">
                     {draft.challenge}
                   </p>
@@ -1495,14 +1614,21 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       {hi ? "कार्यान्वयन योजना" : "Implementation Plan"}
                     </label>
 
-                    <p id="project-plan-help" className="text-xs text-[#51607F] mb-2">
-                      {hi ? "चरण, आवश्यक सामग्री और कक्षा में लागू करने का तरीका लिखें।" : "Describe the steps, resources required and how you will implement the idea."}
+                    <p
+                      id="project-plan-help"
+                      className="text-xs text-[#51607F] mb-2"
+                    >
+                      {hi
+                        ? "चरण, आवश्यक सामग्री और कक्षा में लागू करने का तरीका लिखें।"
+                        : "Describe the steps, resources required and how you will implement the idea."}
                     </p>
 
                     <textarea
                       id="project-plan"
                       value={draft.implementation_plan}
-                      onChange={(e) => updateDraft("implementation_plan", e.target.value)}
+                      onChange={(e) =>
+                        updateDraft("implementation_plan", e.target.value)
+                      }
                       rows={7}
                       aria-describedby="project-plan-help"
                       placeholder={
@@ -1513,6 +1639,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       className={inputClass}
                     />
                   </div>
+
                   <div className="rounded-xl border border-[#D3E6EA] bg-[#F7FBFC] p-4">
                     <p className="text-sm font-semibold text-[#081849] mb-2">
                       {hi
@@ -1530,8 +1657,12 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       }`}
                     >
                       {draft.plan_completed
-                        ? hi ? "चरण 2 पूरा हुआ" : "Step 2 Completed"
-                        : hi ? "चरण 2 को पूरा चिह्नित करें" : "Mark Step 2 as Complete"}
+                        ? hi
+                          ? "चरण 2 पूरा हुआ"
+                          : "Step 2 Completed"
+                        : hi
+                          ? "चरण 2 को पूरा चिह्नित करें"
+                          : "Mark Step 2 as Complete"}
                     </button>
                     <p className="text-xs text-[#718096] mt-2">
                       {hi
@@ -1549,14 +1680,21 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       {hi ? "प्रयोग के नोट्स" : "Experiment Notes"}
                     </label>
 
-                    <p id="project-notes-help" className="text-xs text-[#51607F] mb-2">
-                      {hi ? "आपने कक्षा में क्या किया? विद्यार्थियों ने कैसी प्रतिक्रिया दी?" : "What did you try? How did students respond? What did you observe?"}
+                    <p
+                      id="project-notes-help"
+                      className="text-xs text-[#51607F] mb-2"
+                    >
+                      {hi
+                        ? "आपने कक्षा में क्या किया? विद्यार्थियों ने कैसी प्रतिक्रिया दी?"
+                        : "What did you try? How did students respond? What did you observe?"}
                     </p>
 
                     <textarea
                       id="project-notes"
                       value={draft.experiment_notes}
-                      onChange={(e) => updateDraft("experiment_notes", e.target.value)}
+                      onChange={(e) =>
+                        updateDraft("experiment_notes", e.target.value)
+                      }
                       rows={4}
                       aria-describedby="project-notes-help"
                       placeholder={
@@ -1595,7 +1733,9 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                     <textarea
                       id="project-next"
                       value={draft.next_steps}
-                      onChange={(e) => updateDraft("next_steps", e.target.value)}
+                      onChange={(e) =>
+                        updateDraft("next_steps", e.target.value)
+                      }
                       rows={3}
                       placeholder={
                         hi
@@ -1605,6 +1745,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       className={inputClass}
                     />
                   </div>
+
                   <div className="rounded-xl border border-[#D3E6EA] bg-[#F7FBFC] p-4">
                     <p className="text-sm font-semibold text-[#081849] mb-2">
                       {hi
@@ -1624,8 +1765,12 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                       }`}
                     >
                       {draft.experiment_completed
-                        ? hi ? "चरण 3 पूरा हुआ" : "Step 3 Completed"
-                        : hi ? "चरण 3 को पूरा चिह्नित करें" : "Mark Step 3 as Complete"}
+                        ? hi
+                          ? "चरण 3 पूरा हुआ"
+                          : "Step 3 Completed"
+                        : hi
+                          ? "चरण 3 को पूरा चिह्नित करें"
+                          : "Mark Step 3 as Complete"}
                     </button>
                     <p className="text-xs text-[#718096] mt-2">
                       {hi
@@ -1646,32 +1791,46 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                 >
                   <Icon name="save" className="w-4 h-4" />
                   {saving
-                    ? hi ? "सहेजा जा रहा है..." : "Saving..."
+                    ? hi
+                      ? "सहेजा जा रहा है..."
+                      : "Saving..."
                     : editingId && !dirty
-                      ? hi ? "सहेजा गया" : "Saved"
+                      ? hi
+                        ? "सहेजा गया"
+                        : "Saved"
                       : activeTab === "plan"
-                        ? hi ? "योजना सहेजें" : "Save Plan"
+                        ? hi
+                          ? "योजना सहेजें"
+                          : "Save Plan"
                         : activeTab === "experiment"
-                          ? hi ? "अनुभव सहेजें" : "Save Reflection"
+                          ? hi
+                            ? "अनुभव सहेजें"
+                            : "Save Reflection"
                           : editingId
-                            ? hi ? "बदलाव सहेजें" : "Save Changes"
-                            : hi ? "प्रोजेक्ट सहेजें" : "Save Project"}
+                            ? hi
+                              ? "बदलाव सहेजें"
+                              : "Save Changes"
+                            : hi
+                              ? "प्रोजेक्ट सहेजें"
+                              : "Save Project"}
                 </button>
 
-                {canContinueProject && !dirty && activeTab !== "experiment" && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openWorkspaceTab(
-                        activeTab === "develop" ? "plan" : "experiment"
-                      )
-                    }
-                    className="inline-flex items-center gap-2 bg-[#0A7FA6] hover:bg-[#086987] text-white rounded-lg px-6 py-3 text-sm font-semibold"
-                  >
-                    {hi ? "अगला चरण" : "Next Step"}
-                    <Icon name="arrow-right" className="w-4 h-4" />
-                  </button>
-                )}
+                {canContinueProject &&
+                  !dirty &&
+                  activeTab !== "experiment" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openWorkspaceTab(
+                          activeTab === "develop" ? "plan" : "experiment"
+                        )
+                      }
+                      className="inline-flex items-center gap-2 bg-[#0A7FA6] hover:bg-[#086987] text-white rounded-lg px-6 py-3 text-sm font-semibold"
+                    >
+                      {hi ? "अगला चरण" : "Next Step"}
+                      <Icon name="arrow-right" className="w-4 h-4" />
+                    </button>
+                  )}
 
                 <button
                   type="button"
