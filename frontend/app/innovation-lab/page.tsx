@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -317,21 +316,35 @@ export default function InnovationLabPage() {
     setNotice({
       type: "success",
       text:
-        localStorage.getItem("gv-language") === "hi"
+        localStorage.getItem("language") === "hi"
           ? "आपके वे बदलाव वापस आ गए हैं जो सहेजे नहीं गए थे।"
           : "We restored the changes you had not saved.",
     });
   }
 
+  // Use the same saved language as the other pages, and pick up changes made
+  // elsewhere.
+  useEffect(() => {
+    const sync = () => {
+      const next = localStorage.getItem("language") === "hi" ? "hi" : "en";
+      setLanguage(next);
+      document.documentElement.lang = next;
+    };
+
+    sync();
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("focus", sync);
+    window.addEventListener("storage", sync);
+
+    return () => {
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
   useEffect(() => {
     async function loadPage() {
-      const savedLanguage = localStorage.getItem("gv-language");
-
-      if (savedLanguage === "hi" || savedLanguage === "en") {
-        setLanguage(savedLanguage);
-        document.documentElement.lang = savedLanguage;
-      }
-
       const { data: sessionData } = await supabase.auth.getSession();
 
       if (!sessionData.session) {
@@ -400,7 +413,7 @@ export default function InnovationLabPage() {
   function toggleLanguage() {
     const next = hi ? "en" : "hi";
     setLanguage(next);
-    localStorage.setItem("gv-language", next);
+    localStorage.setItem("language", next);
     document.documentElement.lang = next;
     window.dispatchEvent(new Event("language-change"));
   }
