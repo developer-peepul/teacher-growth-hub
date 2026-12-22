@@ -1279,7 +1279,7 @@ Do not assume that an experiment has taken place unless it is recorded above.`,
                             onClick={() => shareInnovation(item)}
                             className="inline-flex items-center gap-2 rounded-lg border border-[#B9DCE3] bg-white hover:bg-[#F0F7F9] text-[#0A7FA6] px-3.5 py-2 text-xs font-semibold"
                           >
-                            <Icon name="share-2" className="w-4 h-4" />
+                            <Icon name="users" className="w-4 h-4" />
                             {item.community_post_id
                               ? hi
                                 ? "पोस्ट संपादित करें"
