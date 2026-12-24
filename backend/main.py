@@ -1229,3 +1229,115 @@ def test_google_drive_pdf(
         )
 
 
+
+
+# ---------------------------------------------------------------------------
+# Temporary Google Drive to Supabase ingestion test
+# ---------------------------------------------------------------------------
+
+@app.post("/test-ingest-drive-pdf/{file_id}")
+def test_ingest_drive_pdf(
+    file_id: str,
+    x_drive_test_token: str | None = Header(
+        default=None,
+        alias="X-Drive-Test-Token",
+    ),
+):
+    expected_token = os.getenv("GOOGLE_DRIVE_TEST_TOKEN")
+
+    if not expected_token or not x_drive_test_token or not hmac.compare_digest(
+        x_drive_test_token,
+        expected_token,
+    ):
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    folder_id = os.getenv("GOOGLE_DRIVE_FOLDER_ID")
+
+    if not folder_id:
+        raise HTTPException(
+            status_code=503,
+            detail="Google Drive folder is not configured.",
+        )
+
+    try:
+        service = get_google_drive_service()
+
+        metadata = service.files().get(
+            fileId=file_id,
+            fields="id,name,mimeType,size,parents",
+            supportsAllDrives=True,
+        ).execute()
+
+        if folder_id not in metadata.get("parents", []):
+            raise HTTPException(
+                status_code=403,
+                detail="File is outside the approved knowledge folder.",
+            )
+
+        if metadata.get("mimeType") != "application/pdf":
+            raise HTTPException(
+                status_code=415,
+                detail="Only PDF files are supported.",
+            )
+
+        if int(metadata.get("size", 0)) > 10 * 1024 * 1024:
+            raise HTTPException(
+                status_code=413,
+                detail="PDF exceeds the 10 MB limit.",
+            )
+
+        pdf_bytes = service.files().get_media(
+            fileId=file_id,
+            supportsAllDrives=True,
+        ).execute()
+
+        if len(pdf_bytes) > 10 * 1024 * 1024:
+            raise HTTPException(
+                status_code=413,
+                detail="Downloaded PDF exceeds the 10 MB limit.",
+            )
+
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+
+        pages = [
+            page.extract_text().strip()
+            for page in reader.pages[:20]
+            if (page.extract_text() or "").strip()
+        ]
+
+        extracted_text = "\n\n".join(pages)
+
+        if not extracted_text:
+            raise HTTPException(
+                status_code=422,
+                detail="No readable text found in PDF.",
+            )
+
+        result = store_knowledge_document(
+            title=metadata["name"],
+            text=extracted_text,
+            source_type="other",
+            source_url=f"https://drive.google.com/file/d/{file_id}/view",
+            description="Test document imported from Google Drive.",
+            language="en",
+            subject="Mathematics",
+            class_level="5",
+        )
+
+        return {
+            "success": True,
+            "message": "Document successfully processed and stored.",
+            "file_name": metadata["name"],
+            "page_count": len(reader.pages),
+            "characters_processed": len(extracted_text),
+            **result,
+        }
+
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Google Drive knowledge ingestion failed.")
+        raise HTTPException(
+            status_code=500,
+            detail="Knowledge ingestion failed. Check backend logs.",
+        )
