@@ -1022,3 +1022,92 @@ Always prioritise the teacher's current request.
     )
 
     return {"reply": reply}
+
+# ---------------------------------------------------------------------------
+# Google Drive connection test
+# ---------------------------------------------------------------------------
+
+def get_google_drive_service():
+    credentials_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+
+    if not credentials_path or not os.path.isfile(credentials_path):
+        raise RuntimeError("Google Drive credentials are not configured.")
+
+    credentials = service_account.Credentials.from_service_account_file(
+        credentials_path,
+        scopes=["https://www.googleapis.com/auth/drive.readonly"],
+    )
+
+    return build(
+        "drive",
+        "v3",
+        credentials=credentials,
+        cache_discovery=False,
+    )
+
+
+@app.get("/test-drive")
+def test_google_drive(
+    x_drive_test_token: str | None = Header(
+        default=None,
+        alias="X-Drive-Test-Token",
+    ),
+):
+    expected_token = os.getenv("GOOGLE_DRIVE_TEST_TOKEN")
+
+    if not expected_token:
+        raise HTTPException(
+            status_code=503,
+            detail="Drive test is not configured.",
+        )
+
+    if not x_drive_test_token or not hmac.compare_digest(
+        x_drive_test_token,
+        expected_token,
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied.",
+        )
+
+    folder_id = os.getenv("GOOGLE_DRIVE_FOLDER_ID")
+
+    if not folder_id:
+        raise HTTPException(
+            status_code=503,
+            detail="Google Drive folder is not configured.",
+        )
+
+    try:
+        service = get_google_drive_service()
+
+        result = service.files().list(
+            q=f"'{folder_id}' in parents and trashed = false",
+            pageSize=100,
+            fields="files(id,name,mimeType),nextPageToken",
+            supportsAllDrives=True,
+            includeItemsFromAllDrives=True,
+        ).execute()
+
+        files = result.get("files", [])
+
+        return {
+            "success": True,
+            "message": "Google Drive connection successful.",
+            "file_count": len(files),
+            "files": [
+                {
+                    "name": item["name"],
+                    "mime_type": item["mimeType"],
+                }
+                for item in files
+            ],
+        }
+
+    except Exception:
+        logger.exception("Google Drive connection test failed.")
+        raise HTTPException(
+            status_code=502,
+            detail="Could not access the Google Drive folder.",
+        )
+
