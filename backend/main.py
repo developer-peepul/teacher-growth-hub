@@ -12,6 +12,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from groq import Groq
 from pydantic import BaseModel, Field
 from supabase import create_client, Client
+import hmac
+
+from google.oauth2 import service_account
+from googleapiclient.discovery import build
 
 load_dotenv()
 
