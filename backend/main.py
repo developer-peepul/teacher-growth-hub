@@ -13,6 +13,8 @@ from groq import Groq
 from pydantic import BaseModel, Field
 from supabase import create_client, Client
 import hmac
+import io
+from pypdf import PdfReader
 
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
@@ -1110,4 +1112,120 @@ def test_google_drive(
             status_code=502,
             detail="Could not access the Google Drive folder.",
         )
+
+
+# ---------------------------------------------------------------------------
+# Secure Google Drive PDF text extraction test
+# ---------------------------------------------------------------------------
+
+@app.get("/test-drive-pdf/{file_id}")
+def test_google_drive_pdf(
+    file_id: str,
+    x_drive_test_token: str | None = Header(
+        default=None,
+        alias="X-Drive-Test-Token",
+    ),
+):
+    expected_token = os.getenv("GOOGLE_DRIVE_TEST_TOKEN")
+
+    if not expected_token:
+        raise HTTPException(
+            status_code=503,
+            detail="Drive test is not configured.",
+        )
+
+    if not x_drive_test_token or not hmac.compare_digest(
+        x_drive_test_token,
+        expected_token,
+    ):
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    folder_id = os.getenv("GOOGLE_DRIVE_FOLDER_ID")
+
+    if not folder_id:
+        raise HTTPException(
+            status_code=503,
+            detail="Google Drive folder is not configured.",
+        )
+
+    try:
+        service = get_google_drive_service()
+
+        # Verify that the requested PDF belongs to our configured folder.
+        metadata = service.files().get(
+            fileId=file_id,
+            fields="id,name,mimeType,size,parents",
+            supportsAllDrives=True,
+        ).execute()
+
+        if folder_id not in metadata.get("parents", []):
+            raise HTTPException(
+                status_code=403,
+                detail="This file is not in the approved knowledge folder.",
+            )
+
+        if metadata.get("mimeType") != "application/pdf":
+            raise HTTPException(
+                status_code=415,
+                detail="Only PDF documents are supported.",
+            )
+
+        max_file_size = 10 * 1024 * 1024
+        file_size = int(metadata.get("size", 0))
+
+        if file_size > max_file_size:
+            raise HTTPException(
+                status_code=413,
+                detail="PDF exceeds the 10 MB test limit.",
+            )
+
+        # Download the PDF from Google Drive.
+        pdf_bytes = service.files().get_media(
+            fileId=file_id,
+            supportsAllDrives=True,
+        ).execute()
+
+        if len(pdf_bytes) > max_file_size:
+            raise HTTPException(
+                status_code=413,
+                detail="Downloaded PDF exceeds the 10 MB test limit.",
+            )
+
+        # Extract text from the PDF.
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+
+        extracted_pages = []
+
+        for page in reader.pages[:20]:
+            page_text = page.extract_text() or ""
+            if page_text.strip():
+                extracted_pages.append(page_text.strip())
+
+        extracted_text = "\n\n".join(extracted_pages)
+
+        if not extracted_text:
+            raise HTTPException(
+                status_code=422,
+                detail="No readable text found. The PDF may be scanned.",
+            )
+
+        return {
+            "success": True,
+            "file_name": metadata["name"],
+            "page_count": len(reader.pages),
+            "pages_processed": min(len(reader.pages), 20),
+            "characters_extracted": len(extracted_text),
+            "text_preview": extracted_text[:1500],
+            "message": "PDF downloaded and text extracted successfully.",
+        }
+
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Google Drive PDF extraction failed.")
+        raise HTTPException(
+            status_code=502,
+            detail="Could not download or extract the PDF.",
+        )
+
 
