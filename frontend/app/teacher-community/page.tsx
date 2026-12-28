@@ -274,17 +274,26 @@ export default function TeacherCommunityPage() {
         let postId = item.community_post_id;
 
         if (postId) {
-          const { error: updateError } = await supabase
+          const { data: updated, error: updateError } = await supabase
             .from("community_posts")
             .update({
               content: postContent,
               category: "Teaching Ideas",
             })
             .eq("id", postId)
-            .eq("teacher_id", teacherId);
+            .eq("teacher_id", teacherId)
+            .select("id")
+            .maybeSingle();
 
           if (updateError) throw updateError;
-        } else {
+
+          // The linked post no longer exists, so publish a new one.
+          if (!updated) postId = null;
+        }
+
+        const createdNewPost = !postId;
+
+        if (!postId) {
           const { data, error: insertError } = await supabase
             .from("community_posts")
             .insert({
@@ -319,7 +328,7 @@ export default function TeacherCommunityPage() {
         setMessage(
           hi
             ? "आपका इनोवेशन शिक्षक समुदाय में साझा कर दिया गया है!"
-            : item.community_post_id
+            : !createdNewPost
               ? "Your innovation post has been updated!"
               : "Your innovation has been shared with the community!"
         );
@@ -378,10 +387,6 @@ export default function TeacherCommunityPage() {
     setMessage("");
 
     try {
-      const linkedInnovation = sharedInnovations.find(
-        (item) => item.community_post_id === post.id
-      );
-
       // Delete only the community post. The original innovation is preserved.
       const { data: deletedPost, error: deleteError } = await supabase
         .from("community_posts")
@@ -401,12 +406,13 @@ export default function TeacherCommunityPage() {
         );
       }
 
-      // Unlink the innovation so it can be shared again later.
-      if (linkedInnovation) {
+      // Unlink the innovation so it can be shared again later. Matched by
+      // post id, because a project with an unmarked step is not in the list.
+      {
         const { error: unlinkError } = await supabase
           .from("teacher_innovations")
           .update({ community_post_id: null })
-          .eq("id", linkedInnovation.id)
+          .eq("community_post_id", post.id)
           .eq("teacher_id", teacherId);
 
         if (unlinkError) {
@@ -432,7 +438,7 @@ export default function TeacherCommunityPage() {
       );
       setInnovations((previous) =>
         previous.map((item) =>
-          item.id === linkedInnovation?.id
+          item.community_post_id === post.id
             ? { ...item, community_post_id: null }
             : item
         )

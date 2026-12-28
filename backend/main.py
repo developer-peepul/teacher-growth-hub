@@ -225,7 +225,8 @@ def get_teacher_learning_insights(user_id: str) -> dict:
             .execute()
         )
 
-        data = result.data
+        # maybe_single() returns None when a teacher has no profile yet.
+        data = result.data if result else None
 
         if not isinstance(data, dict):
             return {}
