@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+
 import time
 import urllib.error
 import urllib.request
@@ -15,6 +16,7 @@ from supabase import create_client, Client
 import hmac
 import io
 from pypdf import PdfReader
+import homework
 
 load_dotenv()
 
@@ -684,7 +686,9 @@ def require_test_routes():
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
-
+app.include_router(
+    homework.create_router(limited_user, lambda: supabase_admin)
+)
 
 @app.get("/")
 def home():

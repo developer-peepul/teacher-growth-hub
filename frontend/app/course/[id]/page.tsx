@@ -11,6 +11,8 @@ import { courseData, hindiCourseData } from "../../../lib/courseContent";
 
 import DashboardShell from "../../../components/DashboardShell";
 import PageBanner from "../../../components/PageBanner";
+import HomeworkSection from "../../../components/HomeworkSection";
+import { homeworkByCourse } from "../../../lib/homework";
 import { useLanguage } from "../../../lib/preferences";
 export default function CoursePage() {
   return (
@@ -441,6 +443,12 @@ if (!progressError && !data) {
         <p className="text-xs text-[#51607F] mt-2">
           {completedLessons.length} {t.of} {course.lessons.length} {t.completed}
         </p>
+
+        {homeworkByCourse[id] && (
+          <a href="#homework" className="inline-block mt-3 text-sm font-semibold text-[#0A7FA6] underline">
+            {language === "hi" ? "इस कोर्स में गृहकार्य है ↓" : "This course has homework ↓"}
+          </a>
+        )}
       </section>
 
       <div className="grid lg:grid-cols-3 gap-6">
@@ -605,6 +613,13 @@ if (!progressError && !data) {
           </div>
         </section>
       </div>
+
+      <HomeworkSection
+        key={id}
+        courseId={id}
+        teacherId={teacherId}
+        language={language}
+      />
     </DashboardShell>
   );
 }

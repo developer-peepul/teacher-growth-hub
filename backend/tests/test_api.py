@@ -115,3 +115,143 @@ def test_developer_routes_work_when_enabled(monkeypatch):
     response = client.get("/test-embedding")
     assert response.status_code == 200
     assert response.json()["dimensions"] == 8
+
+
+# ---------------------------------------------------------------------------
+# Homework
+# ---------------------------------------------------------------------------
+
+
+class FakeQuery:
+    def __init__(self, db):
+        self.db, self.filters, self.action, self.data = db, [], "select", None
+
+    def select(self, *_):
+        return self
+
+    def insert(self, data):
+        self.action, self.data = "insert", data
+        return self
+
+    def update(self, data):
+        self.action, self.data = "update", data
+        return self
+
+    def eq(self, key, value):
+        self.filters.append(lambda row: row.get(key) == value)
+        return self
+
+    def neq(self, key, value):
+        self.filters.append(lambda row: row.get(key) != value)
+        return self
+
+    def lt(self, key, value):
+        self.filters.append(lambda row: row.get(key, "") < value)
+        return self
+
+    def gte(self, key, value):
+        self.filters.append(lambda row: row.get(key, "") >= value)
+        return self
+
+    def execute(self):
+        if self.action == "insert":
+            row = {
+                "id": f"row-{len(self.db.rows) + 1}",
+                "status": "processing",
+                "created_at": main.homework._now().isoformat(),
+                **self.data,
+            }
+            self.db.rows.append(row)
+            return type("R", (), {"data": [dict(row)]})
+        rows = [r for r in self.db.rows if all(f(r) for f in self.filters)]
+        if self.action == "update":
+            for row in rows:
+                row.update(self.data)
+        return type("R", (), {"data": [dict(r) for r in rows]})
+
+
+class FakeDb:
+    def __init__(self):
+        self.rows, self.removed = [], []
+        self.storage = self
+
+    def table(self, _):
+        return FakeQuery(self)
+
+    def from_(self, _):
+        return self
+
+    def download(self, _):
+        return b"video"
+
+    def remove(self, paths):
+        self.removed += paths
+
+
+@pytest.fixture
+def homework_db(monkeypatch):
+    db = FakeDb()
+    monkeypatch.setattr(main, "supabase_admin", db)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(
+        main.homework,
+        "ask_gemini_about_video",
+        lambda video, mime, prompt: (
+            '```json\n{"is_project_video": true, "checks": '
+            '[{"id": "maze", "status": "met"}, {"id": "made_up", "status": "met"}]}\n```'
+        ),
+    )
+    return db
+
+
+def homework_body(path="teacher-1/abc.mp4", **changes):
+    return {
+        "course_id": "5",
+        "video_path": path,
+        "algorithm": "1. Start. 2. Tap up and the rabbit moves one step up.",
+        **changes,
+    }
+
+
+def submit(body):
+    return client.post("/homework/submit", json=body, headers=AUTH)
+
+
+def test_homework_requires_login(homework_db):
+    assert client.post("/homework/submit", json=homework_body()).status_code == 401
+
+
+def test_homework_is_analysed_and_scored_by_the_server(homework_db):
+    assert submit(homework_body()).status_code == 202
+    row = homework_db.rows[0]
+    assert row["status"] == "done"
+    assert (row["analysis"]["met"], row["analysis"]["total"]) == (1, 6)
+    assert row["analysis"]["checks"][1]["status"] == "not_seen"
+
+
+@pytest.mark.parametrize(
+    "path", ["teacher-2/abc.mp4", "teacher-1/../teacher-2/abc.mp4", "teacher-1/abc.exe"]
+)
+def test_homework_rejects_other_peoples_or_odd_files(homework_db, path):
+    assert submit(homework_body(path)).status_code == 400
+    assert homework_db.rows == []
+
+
+def test_homework_failure_is_recorded(homework_db, monkeypatch):
+    def broken(*_):
+        raise RuntimeError("no quota")
+
+    monkeypatch.setattr(main.homework, "ask_gemini_about_video", broken)
+    submit(homework_body())
+    assert homework_db.rows[0]["status"] == "failed"
+
+
+def test_homework_keeps_one_video_and_limits_attempts(homework_db):
+    for number in range(main.homework.MAX_PER_DAY):
+        assert submit(homework_body(f"teacher-1/{number}.mp4")).status_code == 202
+    assert "teacher-1/0.mp4" in homework_db.removed
+    assert submit(homework_body()).status_code == 429
+
+
+def test_homework_only_for_courses_that_have_it(homework_db):
+    assert submit(homework_body(course_id="1")).status_code == 404
