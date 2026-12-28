@@ -1,0 +1,59 @@
+"""Tests for the administrator's homework figures."""
+
+import admin
+from test_api import AUTH, client, fake_services  # noqa: F401  (fixture)
+import main
+
+
+def row(number, teacher, status="done", met="met", course="4"):
+    return {
+        "id": str(number),
+        "teacher_id": teacher,
+        "course_id": course,
+        "algorithm": "answer",
+        "status": status,
+        "created_at": f"2026-12-{number:02d}T00:00:00Z",
+        "analysis": {
+            "is_project_video": True,
+            "met": int(met == "met"),
+            "total": 1,
+            "checks": [{"id": "stages", "status": met}],
+        }
+        if status == "done"
+        else None,
+    }
+
+
+def test_requires_login():
+    assert client.get("/admin/homework").status_code == 401
+
+
+def test_nobody_is_admin_by_default(monkeypatch):
+    monkeypatch.delenv("ADMIN_USER_IDS", raising=False)
+    assert client.get("/admin/homework", headers=AUTH).status_code == 403
+
+
+def test_other_teachers_are_refused(monkeypatch):
+    monkeypatch.setenv("ADMIN_USER_IDS", "someone-else")
+    assert client.get("/admin/homework", headers=AUTH).status_code == 403
+
+
+def test_admin_gets_figures(monkeypatch):
+    monkeypatch.setenv("ADMIN_USER_IDS", "someone, teacher-1")
+    monkeypatch.setattr(main, "supabase_admin", object())
+    monkeypatch.setattr(admin, "fetch_submissions", lambda db: [row(1, "a")])
+    monkeypatch.setattr(
+        admin, "fetch_profiles", lambda db, ids: {"a": {"full_name": "Asha"}}
+    )
+    data = client.get("/admin/homework", headers=AUTH).json()
+    assert data["submissions"][0]["name"] == "Asha"
+    assert data["requirements"][0]["met"] == 1
+
+
+def test_latest_attempt_is_listed_and_latest_finished_one_is_counted():
+    rows = [row(3, "a", "failed"), row(2, "a", met="met"), row(1, "a", met="not_met")]
+    data = admin.summarise(rows, {})
+    assert [s["status"] for s in data["submissions"]] == ["failed"]
+    assert data["requirements"][0]["met"] == 1
+    assert data["requirements"][0]["submissions"] == 1
+    assert data["failed"] == 1

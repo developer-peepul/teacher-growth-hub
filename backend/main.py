@@ -16,6 +16,7 @@ from supabase import create_client, Client
 import hmac
 import io
 from pypdf import PdfReader
+import admin
 import homework
 import modules
 
@@ -1097,3 +1098,4 @@ Always prioritise the teacher's current request.
     )
 
     return {"reply": reply}
+app.include_router(admin.create_router(current_user, lambda: supabase_admin))

@@ -42,6 +42,7 @@ npm run dev                   # http://localhost:3000
 | backend | `SUPABASE_URL`, `SUPABASE_KEY` | Verify the caller's login |
 | backend | `SUPABASE_SERVICE_ROLE_KEY` | Admin access to the knowledge database |
 | backend | `GEMINI_API_KEY` | Knowledge embeddings |
+| backend | `ADMIN_USER_IDS` | Supabase user ids who may open `/admin/homework` (nobody by default) |
 | backend | `ENABLE_TEST_ROUTES` | Turns on the developer-only `/test-*` routes (off by default) |
 | backend | `CORS_ORIGINS` | Optional extra allowed browser origins |
 | backend | `CORS_ORIGIN_REGEX` | Optional, allows Vercel preview URLs |
