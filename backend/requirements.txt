@@ -4,5 +4,3 @@ python-dotenv
 groq
 supabase
 pypdf
-google-api-python-client
-google-auth
