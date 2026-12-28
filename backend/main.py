@@ -1173,6 +1173,82 @@ def test_google_drive(
         )
 
 
+@app.get("/test-drive-folder/{folder_id}")
+def test_google_drive_folder(
+    folder_id: str,
+    x_drive_test_token: str | None = Header(
+        default=None,
+        alias="X-Drive-Test-Token",
+    ),
+):
+    expected_token = os.getenv("GOOGLE_DRIVE_TEST_TOKEN")
+
+    if not expected_token or not x_drive_test_token or not hmac.compare_digest(
+        x_drive_test_token,
+        expected_token,
+    ):
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    root_folder_id = os.getenv("GOOGLE_DRIVE_FOLDER_ID")
+
+    if not root_folder_id:
+        raise HTTPException(
+            status_code=503,
+            detail="Google Drive folder is not configured.",
+        )
+
+    try:
+        service = get_google_drive_service()
+
+        folder = service.files().get(
+            fileId=folder_id,
+            fields="id,name,mimeType,parents",
+            supportsAllDrives=True,
+        ).execute()
+
+        if (
+            folder.get("mimeType") != "application/vnd.google-apps.folder"
+            or root_folder_id not in folder.get("parents", [])
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="Folder is not a direct child of the approved knowledge folder.",
+            )
+
+        result = service.files().list(
+            q=f"'{folder_id}' in parents and trashed = false",
+            pageSize=100,
+            fields="files(id,name,mimeType,size),nextPageToken",
+            supportsAllDrives=True,
+            includeItemsFromAllDrives=True,
+        ).execute()
+
+        files = result.get("files", [])
+
+        return {
+            "success": True,
+            "folder_name": folder["name"],
+            "file_count": len(files),
+            "files": [
+                {
+                    "id": item["id"],
+                    "name": item["name"],
+                    "mime_type": item["mimeType"],
+                    "size": item.get("size"),
+                }
+                for item in files
+            ],
+        }
+
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Google Drive folder inspection failed.")
+        raise HTTPException(
+            status_code=502,
+            detail="Could not inspect the Google Drive folder.",
+        )
+
 # ---------------------------------------------------------------------------
 # Secure Google Drive PDF text extraction test
 # ---------------------------------------------------------------------------
