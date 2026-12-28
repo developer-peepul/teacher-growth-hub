@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { API_URL, authHeaders, errorText } from "../lib/api";
 import { homeworkByCourse } from "../lib/homework";
+import VideoPicker from "./VideoPicker";
+import Icon from "./Icon";
 
 const BUCKET = "homework-videos";
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -34,9 +36,14 @@ type Submission = {
 
 const labels = {
   en: {
-    video_required: "Your video (MP4, MOV, WEBM or 3GP, up to 50 MB)",
-    video_optional: "Video, if you want (MP4, MOV, WEBM or 3GP, up to 50 MB)",
     needAnswer: "Please write your answer (a few lines at least).",
+    videoTitle: "Video",
+    required: "Required",
+    optional: "Optional",
+    drop: "Drag your video here or",
+    browse: "browse files",
+    formats: "MP4, MOV, WEBM or 3GP · up to 50 MB",
+    remove: "Remove",
     privacy: "The video is sent to Google’s AI for checking. Do not include students’ faces or names.",
     submit: "Submit homework",
     uploading: "Uploading your video... keep this page open.",
@@ -63,9 +70,14 @@ const labels = {
     help: "Watch the help video",
   },
   hi: {
-    video_required: "आपका वीडियो (MP4, MOV, WEBM या 3GP, अधिकतम 50 MB)",
-    video_optional: "वीडियो, यदि चाहें (MP4, MOV, WEBM या 3GP, अधिकतम 50 MB)",
     needAnswer: "कृपया अपना उत्तर लिखें (कम से कम कुछ पंक्तियाँ)।",
+    videoTitle: "वीडियो",
+    required: "आवश्यक",
+    optional: "वैकल्पिक",
+    drop: "वीडियो यहाँ खींचकर लाएँ या",
+    browse: "फ़ाइल चुनें",
+    formats: "MP4, MOV, WEBM या 3GP · अधिकतम 50 MB",
+    remove: "हटाएँ",
     privacy: "जाँच के लिए वीडियो Google के AI को भेजा जाता है। विद्यार्थियों के चेहरे या नाम शामिल न करें।",
     submit: "गृहकार्य जमा करें",
     uploading: "वीडियो अपलोड हो रहा है... यह पेज खुला रखें।",
@@ -316,22 +328,22 @@ export default function HomeworkSection({
               />
 
               {videoMode !== "none" && (
-                <>
-                  <label htmlFor="homework-video" className="block text-sm font-bold mt-4 mb-2">
-                    {videoMode === "optional" ? t.video_optional : t.video_required}
-                  </label>
-                  <input
-                    id="homework-video"
-                    // Cleared after a submit.
-                    key={latest?.id ?? "new"}
-                    type="file"
-                    accept=".mp4,.mov,.webm,.3gp,video/mp4,video/quicktime,video/webm,video/3gpp"
+                <div className="mt-5">
+                  <div className="flex items-center gap-2 mb-2">
+                    <label htmlFor="homework-video" className="text-sm font-bold">
+                      {t.videoTitle}
+                    </label>
+                    <span className="rounded-full bg-[#EDEDF8] px-2 py-0.5 text-xs font-semibold text-[#262671]">
+                      {videoMode === "optional" ? t.optional : t.required}
+                    </span>
+                  </div>
+                  <VideoPicker
+                    file={file}
+                    onChange={setFile}
                     disabled={busy}
-                    onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-                    className="block w-full text-sm"
+                    labels={t}
                   />
-                  <p className="text-xs text-[#51607F] mt-2">{t.privacy}</p>
-                </>
+                </div>
               )}
 
               {(error || serverError) && (
@@ -341,13 +353,16 @@ export default function HomeworkSection({
               )}
               {busy && <p className="mt-3 text-sm">{file ? t.uploading : t.sending}</p>}
 
-              <button
-                onClick={submit}
-                disabled={busy}
-                className="mt-4 px-5 py-2 bg-[#262671] border border-[#262671] text-white hover:bg-[#181850] rounded-lg text-sm disabled:opacity-50"
-              >
-                {t.submit}
-              </button>
+              <div className="mt-6 pt-5 border-t border-[#D3E6EA] flex sm:justify-end">
+                <button
+                  onClick={submit}
+                  disabled={busy}
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-2.5 bg-[#262671] border border-[#262671] text-white font-semibold hover:bg-[#181850] rounded-lg text-sm shadow-sm disabled:opacity-50"
+                >
+                  {t.submit}
+                  <Icon name="arrow-right" className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           )}
         </>
