@@ -140,6 +140,26 @@ if (!progressError && !data) {
     };
   }, [id, course]);
 
+  // Starting a module adds its topic to the teacher's learning profile.
+  // It is safe to repeat, and the page works even if it fails.
+  useEffect(() => {
+    if (!teacherId || !course) return;
+
+    async function recordModuleStart() {
+      try {
+        await fetch(`${API_URL}/modules/start`, {
+          method: "POST",
+          headers: await authHeaders({ required: true }),
+          body: JSON.stringify({ course_id: id }),
+        });
+      } catch (startError) {
+        console.error("Could not update the learning profile:", startError);
+      }
+    }
+
+    recordModuleStart();
+  }, [teacherId, id, course]);
+
   useEffect(() => {
     if (!teacherId || !course) return;
 
@@ -196,6 +216,9 @@ if (!progressError && !data) {
 
   const displayCourse = language === "hi" ? hindiCourse : course;
   const lesson = displayCourse.lessons[activeLesson];
+
+  // Homework opens once every lesson is completed.
+  const allLessonsDone = completedLessons.length >= course.lessons.length;
 
   const progress = Math.round(
     (completedLessons.length / course.lessons.length) * 100
@@ -444,11 +467,18 @@ if (!progressError && !data) {
           {completedLessons.length} {t.of} {course.lessons.length} {t.completed}
         </p>
 
-        {homeworkByCourse[id] && (
-          <a href="#homework" className="inline-block mt-3 text-sm font-semibold text-[#0A7FA6] underline">
-            {language === "hi" ? "इस कोर्स में गृहकार्य है ↓" : "This course has homework ↓"}
-          </a>
-        )}
+        {homeworkByCourse[id] &&
+          (allLessonsDone ? (
+            <a href="#homework" className="inline-block mt-3 text-sm font-semibold text-[#0A7FA6] underline">
+              {language === "hi" ? "आपका गृहकार्य तैयार है ↓" : "Your homework is ready ↓"}
+            </a>
+          ) : (
+            <p className="mt-3 text-sm font-semibold text-[#0A7FA6]">
+              {language === "hi"
+                ? "सभी पाठ पूरे करने पर गृहकार्य खुलेगा।"
+                : "Homework unlocks when you complete all lessons."}
+            </p>
+          ))}
       </section>
 
       <div className="grid lg:grid-cols-3 gap-6">
@@ -614,12 +644,14 @@ if (!progressError && !data) {
         </section>
       </div>
 
-      <HomeworkSection
-        key={id}
-        courseId={id}
-        teacherId={teacherId}
-        language={language}
-      />
+      {allLessonsDone && (
+        <HomeworkSection
+          key={id}
+          courseId={id}
+          teacherId={teacherId}
+          language={language}
+        />
+      )}
     </DashboardShell>
   );
 }

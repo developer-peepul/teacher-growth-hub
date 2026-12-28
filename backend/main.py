@@ -17,6 +17,7 @@ import hmac
 import io
 from pypdf import PdfReader
 import homework
+import modules
 
 load_dotenv()
 
@@ -301,7 +302,7 @@ def analyse_teacher_reflections(
         .execute()
     )
 
-    existing_insights = existing_result.data or {}
+    existing_insights = (existing_result.data if existing_result else None) or {}
 
     # Retrieve the teacher's registration profile.
     profile_result = (
@@ -426,6 +427,11 @@ Return ONLY valid JSON in exactly this structure:
             "The AI returned an invalid reflection analysis."
         ) from error
 
+    # Keep the topics of modules the teacher has started.
+    insights.learning_interests = modules.merge_interests(
+        modules.module_interests(existing_insights.get("learning_interests")),
+        insights.learning_interests,
+    )
     updated_insights = insights.model_dump()
 
     updated_insights["teacher_id"] = user_id
@@ -687,8 +693,14 @@ def require_test_routes():
 # Routes
 # ---------------------------------------------------------------------------
 app.include_router(
-    homework.create_router(limited_user, lambda: supabase_admin)
+    homework.create_router(
+        limited_user,
+        lambda: supabase_admin,
+        lambda messages, max_tokens: ask_ai(messages, max_tokens),
+    )
 )
+# current_user, not limited_user: opening modules must not use up AI requests.
+app.include_router(modules.create_router(current_user, lambda: supabase_admin))
 
 @app.get("/")
 def home():

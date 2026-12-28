@@ -137,6 +137,9 @@ class FakeQuery:
         self.action, self.data = "update", data
         return self
 
+    def limit(self, _):
+        return self
+
     def eq(self, key, value):
         self.filters.append(lambda row: row.get(key) == value)
         return self
@@ -254,4 +257,41 @@ def test_homework_keeps_one_video_and_limits_attempts(homework_db):
 
 
 def test_homework_only_for_courses_that_have_it(homework_db):
-    assert submit(homework_body(course_id="1")).status_code == 404
+    assert submit(homework_body(course_id="9")).status_code == 404
+
+
+def test_written_homework_needs_no_video(homework_db, monkeypatch):
+    monkeypatch.setattr(
+        main,
+        "ask_ai",
+        lambda messages, max_tokens: (
+            '{"is_project_video": true, "checks": [{"id": "stages", "status": "met"}]}'
+        ),
+    )
+    assert submit(homework_body(None, course_id="4")).status_code == 202
+    row = homework_db.rows[0]
+    assert (row["status"], row["video_path"]) == ("done", None)
+    assert (row["analysis"]["met"], row["analysis"]["total"]) == (1, 4)
+
+
+def test_video_is_required_where_the_task_needs_it(homework_db):
+    assert submit(homework_body(None)).status_code == 400
+
+
+def start_module(course_id):
+    return client.post("/modules/start", json={"course_id": course_id}, headers=AUTH)
+
+
+def test_starting_a_module_updates_the_learning_profile_once(homework_db):
+    assert start_module("4").json() == {"updated": True}
+    assert start_module("4").json() == {"updated": False}
+    assert start_module("5").json() == {"updated": True}
+    assert len(homework_db.rows) == 1
+    assert homework_db.rows[0]["learning_interests"] == [
+        "Digital tools",
+        "Classroom management",
+    ]
+
+
+def test_starting_an_unknown_module(homework_db):
+    assert start_module("9").status_code == 404

@@ -34,61 +34,61 @@ type Submission = {
 
 const labels = {
   en: {
-    algorithm: "Your algorithm",
-    placeholder: "1. Start\n2. When the up button is tapped, move the rabbit up one step\n3. ...",
-    video: "Video of your project (MP4, MOV, WEBM or 3GP, up to 50 MB)",
+    video_required: "Your video (MP4, MOV, WEBM or 3GP, up to 50 MB)",
+    video_optional: "Video, if you want (MP4, MOV, WEBM or 3GP, up to 50 MB)",
+    needAnswer: "Please write your answer (a few lines at least).",
     privacy: "The video is sent to Google’s AI for checking. Do not include students’ faces or names.",
     submit: "Submit homework",
     uploading: "Uploading your video... keep this page open.",
+    sending: "Submitting...",
     checking: "Your homework is being checked. This can take a few minutes. You can leave this page and come back.",
-    needAlgorithm: "Please write your algorithm (at least a few steps).",
     needVideo: "Please choose your video.",
     badType: "Please choose an MP4, MOV, WEBM or 3GP video.",
     tooBig: "The video is larger than 50 MB. Record a shorter one or lower the quality.",
     uploadFailed: "The video could not be uploaded. Check your internet and try again.",
     submitFailed: "Your homework could not be submitted. Please try again.",
     loadFailed: "Your homework could not be loaded. Please refresh the page.",
-    failed: "The check did not finish. Please submit your video again.",
+    failed: "The check did not finish. Please submit again.",
     result: "AI feedback",
-    score: "checklist items seen working",
-    notProject: "The video does not look like this project. Please check that you attached the right one.",
+    score: "checklist items met",
+    notProject: "This does not look like the homework for this course. Please check what you submitted.",
     met: "Done",
     not_met: "Needs work",
-    not_seen: "Not shown",
-    aboutAlgorithm: "About your algorithm",
+    not_seen: "Not covered",
+    aboutAlgorithm: "About your written answer",
     strengths: "What went well",
     improvements: "What to improve",
     note: "AI can make mistakes. This is guidance, not a final grade.",
-    again: "To try again, submit a new video below.",
+    again: "To try again, submit again below.",
     help: "Watch the help video",
   },
   hi: {
-    algorithm: "आपका एल्गोरिदम",
-    placeholder: "1. शुरू करें\n2. ऊपर वाला बटन दबाने पर खरगोश एक कदम ऊपर जाए\n3. ...",
-    video: "आपके प्रोजेक्ट का वीडियो (MP4, MOV, WEBM या 3GP, अधिकतम 50 MB)",
+    video_required: "आपका वीडियो (MP4, MOV, WEBM या 3GP, अधिकतम 50 MB)",
+    video_optional: "वीडियो, यदि चाहें (MP4, MOV, WEBM या 3GP, अधिकतम 50 MB)",
+    needAnswer: "कृपया अपना उत्तर लिखें (कम से कम कुछ पंक्तियाँ)।",
     privacy: "जाँच के लिए वीडियो Google के AI को भेजा जाता है। विद्यार्थियों के चेहरे या नाम शामिल न करें।",
     submit: "गृहकार्य जमा करें",
     uploading: "वीडियो अपलोड हो रहा है... यह पेज खुला रखें।",
+    sending: "जमा हो रहा है...",
     checking: "आपके गृहकार्य की जाँच हो रही है। इसमें कुछ मिनट लग सकते हैं। आप बाद में वापस आ सकते हैं।",
-    needAlgorithm: "कृपया अपना एल्गोरिदम लिखें (कम से कम कुछ चरण)।",
     needVideo: "कृपया अपना वीडियो चुनें।",
     badType: "कृपया MP4, MOV, WEBM या 3GP वीडियो चुनें।",
     tooBig: "वीडियो 50 MB से बड़ा है। छोटा वीडियो बनाएँ या क्वालिटी कम करें।",
     uploadFailed: "वीडियो अपलोड नहीं हो सका। इंटरनेट जाँचकर दोबारा प्रयास करें।",
     submitFailed: "गृहकार्य जमा नहीं हो सका। कृपया दोबारा प्रयास करें।",
     loadFailed: "आपका गृहकार्य लोड नहीं हो सका। कृपया पेज रीफ़्रेश करें।",
-    failed: "जाँच पूरी नहीं हो सकी। कृपया अपना वीडियो दोबारा जमा करें।",
+    failed: "जाँच पूरी नहीं हो सकी। कृपया दोबारा जमा करें।",
     result: "AI प्रतिक्रिया",
-    score: "चेकलिस्ट बिंदु सही चलते दिखे",
-    notProject: "वीडियो इस प्रोजेक्ट का नहीं लगता। कृपया जाँचें कि आपने सही वीडियो जोड़ा है।",
+    score: "चेकलिस्ट बिंदु पूरे हुए",
+    notProject: "यह इस कोर्स का गृहकार्य नहीं लगता। कृपया जाँचें कि आपने क्या जमा किया है।",
     met: "पूरा",
     not_met: "सुधार चाहिए",
-    not_seen: "नहीं दिखाया",
-    aboutAlgorithm: "आपके एल्गोरिदम के बारे में",
+    not_seen: "शामिल नहीं",
+    aboutAlgorithm: "आपके लिखित उत्तर के बारे में",
     strengths: "क्या अच्छा रहा",
     improvements: "क्या सुधारें",
     note: "AI से गलती हो सकती है। यह मार्गदर्शन है, अंतिम ग्रेड नहीं।",
-    again: "दोबारा प्रयास के लिए नीचे नया वीडियो जमा करें।",
+    again: "दोबारा प्रयास के लिए नीचे फिर से जमा करें।",
     help: "सहायता वीडियो देखें",
   },
 };
@@ -156,6 +156,7 @@ export default function HomeworkSection({
   if (!homework) return null;
 
   const text = homework[language];
+  const videoMode = homework.video;
   const t = labels[language];
   const written = algorithm ?? latest?.algorithm ?? "";
   const analysis = latest?.status === "done" ? latest.analysis : null;
@@ -165,16 +166,16 @@ export default function HomeworkSection({
     setError("");
     setServerError("");
 
-    if (written.trim().length < 30) return setError("needAlgorithm");
-    if (!file) return setError("needVideo");
-    const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-    if (!TYPES[extension]) return setError("badType");
-    if (file.size > MAX_BYTES) return setError("tooBig");
+    if (written.trim().length < 30) return setError("needAnswer");
+    if (videoMode === "required" && !file) return setError("needVideo");
+    const extension = file?.name.split(".").pop()?.toLowerCase() ?? "";
+    if (file && !TYPES[extension]) return setError("badType");
+    if (file && file.size > MAX_BYTES) return setError("tooBig");
 
     setBusy(true);
     try {
-      let path = uploaded?.file === file ? uploaded.path : "";
-      if (!path) {
+      let path = uploaded && uploaded.file === file ? uploaded.path : "";
+      if (file && !path) {
         path = `${teacherId}/${crypto.randomUUID()}.${extension}`;
         const { error: uploadError } = await supabase.storage
           .from(BUCKET)
@@ -192,7 +193,7 @@ export default function HomeworkSection({
         headers: await authHeaders({ required: true }),
         body: JSON.stringify({
           course_id: courseId,
-          video_path: path,
+          video_path: path || null,
           algorithm: written,
           language,
         }),
@@ -302,39 +303,43 @@ export default function HomeworkSection({
           {!checking && (
             <div className="mt-6">
               <label htmlFor="homework-algorithm" className="block text-sm font-bold mb-2">
-                {t.algorithm}
+                {text.answerLabel}
               </label>
               <textarea
                 id="homework-algorithm"
                 value={written}
                 onChange={(event) => setAlgorithm(event.target.value)}
-                placeholder={t.placeholder}
+                placeholder={text.placeholder}
                 maxLength={4000}
                 disabled={busy}
                 className="w-full p-3 rounded-lg border border-[#D3E6EA] bg-white text-sm outline-none focus:border-[#262671] min-h-40 disabled:opacity-60"
               />
 
-              <label htmlFor="homework-video" className="block text-sm font-bold mt-4 mb-2">
-                {t.video}
-              </label>
-              <input
-                id="homework-video"
-                // Cleared after a submit.
-                key={latest?.id ?? "new"}
-                type="file"
-                accept=".mp4,.mov,.webm,.3gp,video/mp4,video/quicktime,video/webm,video/3gpp"
-                disabled={busy}
-                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-                className="block w-full text-sm"
-              />
-              <p className="text-xs text-[#51607F] mt-2">{t.privacy}</p>
+              {videoMode !== "none" && (
+                <>
+                  <label htmlFor="homework-video" className="block text-sm font-bold mt-4 mb-2">
+                    {videoMode === "optional" ? t.video_optional : t.video_required}
+                  </label>
+                  <input
+                    id="homework-video"
+                    // Cleared after a submit.
+                    key={latest?.id ?? "new"}
+                    type="file"
+                    accept=".mp4,.mov,.webm,.3gp,video/mp4,video/quicktime,video/webm,video/3gpp"
+                    disabled={busy}
+                    onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                    className="block w-full text-sm"
+                  />
+                  <p className="text-xs text-[#51607F] mt-2">{t.privacy}</p>
+                </>
+              )}
 
               {(error || serverError) && (
                 <p role="alert" className="mt-3 text-sm text-red-600">
                   {error ? t[error] : serverError}
                 </p>
               )}
-              {busy && <p className="mt-3 text-sm">{t.uploading}</p>}
+              {busy && <p className="mt-3 text-sm">{file ? t.uploading : t.sending}</p>}
 
               <button
                 onClick={submit}
