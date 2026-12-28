@@ -371,7 +371,7 @@ def create_router(user_dependency, get_db, ask_text) -> APIRouter:
             raise HTTPException(404, "This course has no homework.")
 
         algorithm = request.algorithm.strip()
-        if len(algorithm) < 30:
+        if not algorithm:
             raise HTTPException(400, "Please write your answer first.")
 
         # A teacher may only submit a file from their own folder.

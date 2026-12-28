@@ -295,3 +295,8 @@ def test_starting_a_module_updates_the_learning_profile_once(homework_db):
 
 def test_starting_an_unknown_module(homework_db):
     assert start_module("9").status_code == 404
+
+
+def test_short_answer_is_accepted_but_blank_is_not(homework_db):
+    assert submit(homework_body(algorithm="   ")).status_code == 400
+    assert submit(homework_body(algorithm="Tap up.")).status_code == 202

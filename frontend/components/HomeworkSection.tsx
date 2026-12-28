@@ -36,7 +36,7 @@ type Submission = {
 
 const labels = {
   en: {
-    needAnswer: "Please write your answer (a few lines at least).",
+    needAnswer: "Please write your answer.",
     videoTitle: "Video",
     required: "Required",
     optional: "Optional",
@@ -70,7 +70,7 @@ const labels = {
     help: "Watch the help video",
   },
   hi: {
-    needAnswer: "कृपया अपना उत्तर लिखें (कम से कम कुछ पंक्तियाँ)।",
+    needAnswer: "कृपया अपना उत्तर लिखें।",
     videoTitle: "वीडियो",
     required: "आवश्यक",
     optional: "वैकल्पिक",
@@ -178,7 +178,7 @@ export default function HomeworkSection({
     setError("");
     setServerError("");
 
-    if (written.trim().length < 30) return setError("needAnswer");
+    if (!written.trim()) return setError("needAnswer");
     if (videoMode === "required" && !file) return setError("needVideo");
     const extension = file?.name.split(".").pop()?.toLowerCase() ?? "";
     if (file && !TYPES[extension]) return setError("badType");
