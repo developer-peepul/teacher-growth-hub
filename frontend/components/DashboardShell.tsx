@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { supabase } from "../lib/supabase";
@@ -60,6 +60,17 @@ export default function DashboardShell({
   const router = useRouter();
   const [name, setName] = useState<string | null>(null);
   const hi = language === "hi";
+  const mobileNav = useRef<HTMLElement>(null);
+
+  // Keep the current page's tab in view in the sideways-scrolling mobile menu.
+  useEffect(() => {
+    const nav = mobileNav.current;
+    const tab = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !tab) return;
+
+    const offset = tab.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+    nav.scrollLeft += offset - (nav.clientWidth - tab.offsetWidth) / 2;
+  }, [activePath, language]);
 
   useEffect(() => {
     let active = true;
@@ -239,13 +250,14 @@ export default function DashboardShell({
             </div>
 
             {/* Mobile navigation */}
-            <nav className="lg:hidden flex gap-2 overflow-x-auto px-5 pb-3">
+            <nav ref={mobileNav} className="lg:hidden flex gap-2 overflow-x-auto px-5 pb-3">
               {navItems
                 .filter((item) => item.path)
                 .map((item) => (
                   <button
   key={item.en}
   type="button"
+  aria-current={item.path === activePath ? "page" : undefined}
   onClick={() => navigate(item.path!)}
   onMouseEnter={() => router.prefetch(item.path!)}
   onFocus={() => router.prefetch(item.path!)}

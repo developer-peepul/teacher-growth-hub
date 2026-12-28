@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import DashboardShell from "../../components/DashboardShell";
@@ -463,6 +463,19 @@ export default function TeacherCommunityPage() {
       );
     } finally {
       setDeletingPostId(null);
+    }
+  }
+
+  // Stops a double tap from sending the same like or comment twice.
+  const pending = useRef(new Set<string>());
+
+  async function once(key: string, action: () => Promise<void>) {
+    if (pending.current.has(key)) return;
+    pending.current.add(key);
+    try {
+      await action();
+    } finally {
+      pending.current.delete(key);
     }
   }
 
@@ -1014,7 +1027,7 @@ export default function TeacherCommunityPage() {
                   <div className="flex flex-wrap items-center gap-5 mt-5 pt-4 border-t border-[#E6EFF1]">
                     <button
                       type="button"
-                      onClick={() => toggleLike(post)}
+                      onClick={() => once(`like:${post.id}`, () => toggleLike(post))}
                       className={`text-sm font-semibold ${
                         liked ? "text-[#893172]" : "text-[#51607F]"
                       }`}
@@ -1076,7 +1089,10 @@ export default function TeacherCommunityPage() {
                             }))
                           }
                           onKeyDown={(e) => {
-                            if (e.key === "Enter") addComment(post.id);
+                            // Enter also confirms Hindi keyboard suggestions.
+                            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                              once(`comment:${post.id}`, () => addComment(post.id));
+                            }
                           }}
                           placeholder={
                             hi ? "अपना कमेंट लिखें..." : "Write a comment..."
@@ -1086,7 +1102,7 @@ export default function TeacherCommunityPage() {
                         />
                         <button
                           type="button"
-                          onClick={() => addComment(post.id)}
+                          onClick={() => once(`comment:${post.id}`, () => addComment(post.id))}
                           disabled={!(commentDrafts[post.id] || "").trim()}
                           className="px-4 py-2 bg-[#5F3475] text-white rounded-lg text-sm font-semibold disabled:opacity-50"
                         >

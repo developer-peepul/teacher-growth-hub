@@ -4,6 +4,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import { cleanGeneratedContent, formatMathContent } from "../../lib/markdown";
 import { supabase } from "../../lib/supabase";
 import { courses as catalogCourses } from "../../lib/courses";
 
@@ -534,8 +539,13 @@ const coursesCompleted = activeCourses.filter(
 
                 {selectedResourceId === resource.id && (
                   <div className="mt-5 pt-4 border-t border-[#D3E6EA]">
-                    <div className="whitespace-pre-wrap text-sm leading-7 text-[#081849]">
-                      {resource.content}
+                    <div className="min-w-0 overflow-x-auto break-words text-sm leading-7 text-[#081849] space-y-3 [&_h1]:text-lg [&_h1]:font-bold [&_h2]:text-base [&_h2]:font-bold [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-[#D3E6EA] [&_th]:p-2 [&_th]:text-left [&_td]:border [&_td]:border-[#D3E6EA] [&_td]:p-2 [&_td]:align-top">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm, remarkMath]}
+                        rehypePlugins={[rehypeKatex]}
+                      >
+                        {formatMathContent(cleanGeneratedContent(resource.content))}
+                      </ReactMarkdown>
                     </div>
                   </div>
                 )}

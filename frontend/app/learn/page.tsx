@@ -400,7 +400,9 @@ const courseRows = [
 ];
 
 	// Course card
-	function CourseCard({ course }: { course: (typeof courses)[number] }) {
+	// A plain function, not a component: a component declared here would be
+	// rebuilt on every render and the rows would lose their scroll position.
+	function renderCourseCard(course: (typeof courses)[number]) {
 		return (
 			<article
 				key={course.id}
@@ -433,7 +435,9 @@ const courseRows = [
 					</p>
 
 					<p className="text-xs text-[#51607F] mt-3">
-						{course.level} · {course.duration} · {course.tag}
+						{hi
+							? `${course.hindiLevel} · ${course.hindiDuration} · ${course.hindiTag}`
+							: `${course.level} · ${course.duration} · ${course.tag}`}
 					</p>
 
 					<span className="block text-xs font-semibold text-[#262671] mt-3">
@@ -501,6 +505,7 @@ const courseRows = [
 						<button
 							key={item}
 							onClick={() => setCategory(item)}
+							aria-pressed={category === item}
 							className={`px-4 py-2 rounded-lg text-sm border transition ${
 								category === item
 									? "bg-[#262671] border-[#262671] text-white"
@@ -527,7 +532,7 @@ const courseRows = [
 
 			{/* HORIZONTAL COURSE ROWS */}
 
-			<section className="mt-8">
+			<section className="mt-8 scroll-mt-32" id="course-list">
 				<div className="flex justify-between items-center mb-5">
 					<div>
 						<h2 className="text-xl font-bold text-[#081849]">
@@ -555,7 +560,7 @@ const courseRows = [
 
 										<div className="flex gap-5 overflow-x-auto pb-4">
 											{row.courses.map((course) => (
-												<CourseCard key={course.id} course={course} />
+												renderCourseCard(course)
 											))}
 										</div>
 									</div>
@@ -697,7 +702,7 @@ const courseRows = [
 
             <button
               onClick={() => {
-                document.getElementById("my-reflections")?.scrollIntoView({
+                document.getElementById("course-list")?.scrollIntoView({
                   behavior: "smooth"
                 });
               }}

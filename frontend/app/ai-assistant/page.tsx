@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -18,7 +19,7 @@ import {
   WidthType,
 } from "docx";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { API_URL, authHeaders, errorText } from "../../lib/api";
 import { cleanGeneratedContent, formatMathContent } from "../../lib/markdown";
@@ -97,18 +98,99 @@ const tools: Tool[] = [
 
 
 export default function AIAssistantPage() {
+  return (
+    <Suspense>
+      <AIAssistant />
+    </Suspense>
+  );
+}
+
+// Turns the rendered resource into Word blocks, keeping tables and nested lists.
+function toWordBlocks(element: Element): (Paragraph | Table)[] {
+  return Array.from(element.children).flatMap((child): (Paragraph | Table)[] => {
+    const tag = child.tagName.toLowerCase();
+    const text = child.textContent?.trim() || "";
+
+    if (tag === "table") {
+      const rows = Array.from(child.querySelectorAll("tr")).map(
+        (row) =>
+          new TableRow({
+            children: Array.from(row.children).map(
+              (cell) =>
+                new TableCell({
+                  children: [
+                    new Paragraph({
+                      children: [
+                        new TextRun({
+                          text: cell.textContent?.trim() || "",
+                          bold: cell.tagName === "TH",
+                        }),
+                      ],
+                    }),
+                  ],
+                })
+            ),
+          })
+      );
+      return rows.length
+        ? [new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE } })]
+        : [];
+    }
+
+    if (tag === "ul" || tag === "ol") {
+      return Array.from(child.querySelectorAll("li")).map((item) => {
+        // A nested list gets its own lines, so leave it out of the parent's.
+        const own = item.cloneNode(true) as Element;
+        own.querySelectorAll("ul, ol").forEach((list) => list.remove());
+
+        let level = -1;
+        for (let node = item.parentElement; node && node !== element; node = node.parentElement) {
+          if (node.tagName === "UL" || node.tagName === "OL") level += 1;
+        }
+
+        return new Paragraph({
+          text: own.textContent?.trim() || "",
+          bullet: { level: Math.max(0, level) },
+        });
+      });
+    }
+
+    // Wrappers, such as the scrolling box around a table.
+    if (tag === "div" || tag === "blockquote") return toWordBlocks(child);
+
+    if (!text) return [];
+
+    if (tag === "h1" || tag === "h2" || tag === "h3") {
+      return [
+        new Paragraph({
+          text,
+          heading:
+            tag === "h1"
+              ? HeadingLevel.HEADING_1
+              : tag === "h2"
+                ? HeadingLevel.HEADING_2
+                : HeadingLevel.HEADING_3,
+        }),
+      ];
+    }
+
+    return [new Paragraph({ children: [new TextRun(text)] })];
+  });
+}
+
+function AIAssistant() {
   const router = useRouter();
 
   const language = useLanguage();
 
-  const [selectedTool, setSelectedTool] = useState(() => {
-    if (typeof window === "undefined") return "lesson";
-
-    const wanted = new URLSearchParams(window.location.search).get("tool");
-    return wanted && tools.some((tool) => tool.id === wanted)
-      ? wanted
-      : "lesson";
-  });
+  // The dashboard's quick actions choose a tool with ?tool=. A tool picked
+  // here stays selected until that address changes.
+  const wantedTool = useSearchParams().get("tool");
+  const [pickedTool, setPickedTool] = useState<{ from: string | null; id: string } | null>(null);
+  const selectedTool =
+    pickedTool && pickedTool.from === wantedTool
+      ? pickedTool.id
+      : tools.find((tool) => tool.id === wantedTool)?.id ?? "lesson";
   const [schoolClass, setSchoolClass] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
@@ -255,49 +337,18 @@ async function downloadWord() {
 
   if (!element) return;
 
-  const paragraphs = Array.from(element.children).flatMap((child) => {
-    const tag = child.tagName.toLowerCase();
-    const text = child.textContent?.trim() || "";
-
-    if (!text) return [];
-
-    if (tag === "h1" || tag === "h2" || tag === "h3") {
-      return [
-        new Paragraph({
-          text,
-          heading:
-            tag === "h1"
-              ? HeadingLevel.HEADING_1
-              : tag === "h2"
-                ? HeadingLevel.HEADING_2
-                : HeadingLevel.HEADING_3,
-        }),
-      ];
-    }
-
-    if (tag === "ul" || tag === "ol") {
-      return Array.from(child.querySelectorAll("li")).map(
-        (item) =>
-          new Paragraph({
-            text: item.textContent?.trim() || "",
-            bullet: { level: 0 },
-          })
-      );
-    }
-
-    return [
-      new Paragraph({
-        children: [new TextRun(text)],
-      }),
-    ];
+  // Equations hold several copies of their text; keep only the source.
+  const copy = element.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll(".katex").forEach((math) => {
+    math.replaceWith(math.querySelector("annotation")?.textContent ?? "");
   });
+  const blocks = toWordBlocks(copy);
 
-  
   const doc = new Document({
     sections: [
       {
         properties: {},
-        children: paragraphs,
+        children: blocks,
       },
     ],
   });
@@ -370,6 +421,7 @@ async function saveResource() {
     setNotice("");
     setGenerationError("");
     setGeneratedContent("");
+    setSaveMessage("");
     setIsGenerating(true);
 
     try {
@@ -504,7 +556,7 @@ requestAnimationFrame(() => {
                     {message.content}
                   </div>
                 ) : (
-                  <div className="max-w-[92%] rounded-2xl rounded-bl-sm bg-white border border-[#D3E6EA] text-[#081849] px-4 py-3 text-sm leading-relaxed [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_strong]:font-bold">
+                  <div className="max-w-[92%] min-w-0 overflow-x-auto break-words rounded-2xl rounded-bl-sm bg-white border border-[#D3E6EA] text-[#081849] px-4 py-3 text-sm leading-relaxed [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_strong]:font-bold [&_table]:border-collapse [&_th]:border [&_th]:border-[#D3E6EA] [&_th]:px-2 [&_th]:py-1 [&_td]:border [&_td]:border-[#D3E6EA] [&_td]:px-2 [&_td]:py-1">
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm, remarkMath]}
                       rehypePlugins={[rehypeKatex]}
@@ -573,7 +625,7 @@ requestAnimationFrame(() => {
                 key={tool.id}
                 type="button"
                 onClick={() => {
-                  setSelectedTool(tool.id);
+                  setPickedTool({ from: wantedTool, id: tool.id });
                   setNotice("");
                 }}
                 aria-pressed={isSelected}
@@ -900,7 +952,7 @@ requestAnimationFrame(() => {
     onClick={downloadPDF}
     className="px-5 py-2.5 rounded-lg bg-[#213885] text-white font-semibold text-sm hover:bg-[#081849] transition"
   >
-    Download PDF
+    {hi ? "PDF डाउनलोड करें" : "Download PDF"}
   </button>
 
   <button
@@ -908,7 +960,7 @@ requestAnimationFrame(() => {
     onClick={downloadWord}
     className="px-5 py-2.5 rounded-lg border border-[#5F3475] text-[#5F3475] font-semibold text-sm hover:bg-[#F5F0F8] transition"
   >
-    Download Word
+    {hi ? "Word डाउनलोड करें" : "Download Word"}
   </button>
 
   <button

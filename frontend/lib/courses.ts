@@ -79,8 +79,21 @@ const catalog = [
 	},
 ];
 
+const hindiLevels: Record<string, string> = {
+  Beginner: "शुरुआती",
+  Intermediate: "मध्यम",
+};
+const hindiTags: Record<string, string> = {
+  Recommended: "अनुशंसित",
+  Popular: "लोकप्रिय",
+  New: "नया",
+};
+
 export const courses = catalog.map((course) => ({
   ...course,
+  hindiLevel: hindiLevels[course.level] ?? course.level,
+  hindiTag: hindiTags[course.tag] ?? course.tag,
+  hindiDuration: course.duration.replace(/hours?/, "घंटे"),
   lessons: courseData[String(course.id)]?.lessons.length ?? 0,
 }));
 

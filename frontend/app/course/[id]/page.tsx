@@ -13,6 +13,7 @@ import DashboardShell from "../../../components/DashboardShell";
 import PageBanner from "../../../components/PageBanner";
 import HomeworkSection from "../../../components/HomeworkSection";
 import { homeworkByCourse } from "../../../lib/homework";
+import { courses } from "../../../lib/courses";
 import { useLanguage } from "../../../lib/preferences";
 export default function CoursePage() {
   return (
@@ -69,7 +70,7 @@ function CourseContent() {
 
       if (authError || !authData.user) {
         if (isMounted) {
-          setError("Please log in to view and save your course progress.");
+          setError("");
           setLoading(false);
         }
         return;
@@ -169,6 +170,7 @@ if (!progressError && !data) {
       setReflectionLoading(true);
       setReflectionError("");
       setReflectionSaved(false);
+      setReflectionAnalysisMessage("");
 
       const { data, error: loadError } = await supabase
         .from("lesson_reflections")
@@ -219,6 +221,8 @@ if (!progressError && !data) {
 
   // Homework opens once every lesson is completed.
   const allLessonsDone = completedLessons.length >= course.lessons.length;
+
+  const summary = courses.find((item) => String(item.id) === id);
 
   const progress = Math.round(
     (completedLessons.length / course.lessons.length) * 100
@@ -408,6 +412,27 @@ if (!progressError && !data) {
     );
   }
 
+  // Signed in, but the progress could not be read: that is not a login problem.
+  if (!teacherId && error) {
+    return (
+      <main className="font-sans min-h-screen bg-[#F4FAFB] text-[#081849] flex items-center justify-center p-5">
+        <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-8 text-center max-w-md">
+          <p role="alert" className="text-sm text-red-600">
+            {language === "hi"
+              ? "आपकी प्रगति लोड नहीं हो सकी। कृपया पेज रिफ्रेश करें।"
+              : error}
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-5 px-5 py-2 bg-[#262671] border border-[#262671] text-white hover:bg-[#181850] rounded-lg"
+          >
+            {language === "hi" ? "फिर से प्रयास करें" : "Try Again"}
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   if (!teacherId) {
     return (
       <main className="font-sans min-h-screen bg-[#F4FAFB] flex items-center justify-center p-5">
@@ -444,8 +469,8 @@ if (!progressError && !data) {
         title={displayCourse.title}
         text={displayCourse.description}
         meta={[
-          course.duration,
-          displayCourse.level,
+          language === "hi" ? summary?.hindiDuration ?? course.duration : course.duration,
+          language === "hi" ? summary?.hindiLevel ?? displayCourse.level : displayCourse.level,
           `${course.lessons.length} ${language === "hi" ? "पाठ" : "Lessons"}`,
         ]}
       />
