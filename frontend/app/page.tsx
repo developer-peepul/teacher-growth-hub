@@ -534,10 +534,14 @@ const personalizedInsight =
 
         {nextCourse ? (
           <div className="bg-white border border-[#0A7FA6] rounded-xl shadow-sm p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 shrink-0 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
-                <Icon name="book" />
-              </div>
+            <div className="flex flex-col sm:flex-row items-start gap-4">
+              {nextCourse.youtube ? (
+                <img src={`https://i.ytimg.com/vi/${nextCourse.youtube}/hqdefault.jpg`} alt="" className="w-full sm:w-44 shrink-0 aspect-video object-cover rounded-xl" />
+              ) : (
+                <div className="w-12 h-12 shrink-0 rounded-xl bg-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
+                  <Icon name="book" />
+                </div>
+              )}
 
               <div>
                 <p className="text-xs font-semibold text-[#0A7FA6] uppercase tracking-wide">
@@ -758,9 +762,13 @@ const personalizedInsight =
                   onClick={() => router.push(`/course/${course.id}`)}
                   className="text-left bg-white rounded-xl border border-[#D3E6EA] overflow-hidden hover:border-[#0A7FA6] hover:shadow-md transition"
                 >
-                  <div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
-                    <Icon name="book" className="w-10 h-10" />
-                  </div>
+                  {course.youtube ? (
+                    <img src={`https://i.ytimg.com/vi/${course.youtube}/hqdefault.jpg`} alt="" loading="lazy" className="w-full aspect-video object-cover" />
+                  ) : (
+                    <div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
+                      <Icon name="book" className="w-10 h-10" />
+                    </div>
+                  )}
 
                   <div className="p-5">
                     <h3 className="font-semibold text-[#081849]">
