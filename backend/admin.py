@@ -8,6 +8,7 @@ nobody has access.
 import logging
 import os
 import re
+import uuid
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -175,6 +176,21 @@ class NewModule(BaseModel):
     form_url: str = Field(default="", max_length=500)
 
 
+MEDIA = "homework-media"
+MEDIA_TYPES = ("png", "jpg", "jpeg", "webp", "mp4", "webm", "pdf")
+
+
+class MediaUpload(BaseModel):
+    course_id: str = Field(pattern=r"^\d{1,9}$")
+    filename: str = Field(max_length=300)
+
+
+class MediaSave(BaseModel):
+    course_id: str = Field(pattern=r"^\d{1,9}$")
+    path: str = Field(max_length=100)
+    name: str = Field(min_length=1, max_length=300)
+
+
 def add_ai_content(db, module_id: int, video_id: str) -> None:
     """Lessons, summary and questions. The module already works without them."""
     try:
@@ -271,5 +287,49 @@ def create_router(user_dependency, get_db) -> APIRouter:
             logger.exception("Could not remove a module.")
             raise HTTPException(503, "The module could not be removed.")
         return {"removed": module_id}
+
+    def remove_media_file(db, course_id: str, keep: str = "") -> None:
+        rows = db.table("homework_media").select("path").eq("course_id", course_id).execute().data
+        old = [row["path"] for row in rows if row["path"] != keep]
+        if old:
+            db.storage.from_(MEDIA).remove(old)
+
+    @router.post("/admin/media/upload-url")
+    def media_upload_url(upload: MediaUpload, user_id: str = Depends(user_dependency)):
+        db = require_admin(user_id)
+        extension = upload.filename.rsplit(".", 1)[-1].lower()
+        if extension not in MEDIA_TYPES:
+            raise HTTPException(400, "Please choose an image, video or PDF.")
+        path = f"{upload.course_id}/{uuid.uuid4().hex}.{extension}"
+        try:
+            link = db.storage.from_(MEDIA).create_signed_upload_url(path)
+        except Exception:
+            logger.exception("Could not create an upload link.")
+            raise HTTPException(503, "The file could not be uploaded.")
+        return {"path": path, "token": link["token"]}
+
+    @router.post("/admin/media")
+    def save_media(media: MediaSave, user_id: str = Depends(user_dependency)):
+        db = require_admin(user_id)
+        if not re.fullmatch(rf"{media.course_id}/[0-9a-f]{{32}}\.({'|'.join(MEDIA_TYPES)})", media.path):
+            raise HTTPException(400, "Please upload the file again.")
+        try:
+            remove_media_file(db, media.course_id, keep=media.path)
+            db.table("homework_media").upsert(media.model_dump()).execute()
+        except Exception:
+            logger.exception("Could not save homework media.")
+            raise HTTPException(503, "The file could not be saved.")
+        return {"saved": True}
+
+    @router.delete("/admin/media/{course_id}")
+    def delete_media(course_id: str, user_id: str = Depends(user_dependency)):
+        db = require_admin(user_id)
+        try:
+            remove_media_file(db, course_id)
+            db.table("homework_media").delete().eq("course_id", course_id).execute()
+        except Exception:
+            logger.exception("Could not remove homework media.")
+            raise HTTPException(503, "The file could not be removed.")
+        return {"removed": True}
 
     return router

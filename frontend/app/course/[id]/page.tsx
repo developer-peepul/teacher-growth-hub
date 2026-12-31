@@ -13,6 +13,7 @@ import DashboardShell from "../../../components/DashboardShell";
 import PageBanner from "../../../components/PageBanner";
 import HomeworkSection from "../../../components/HomeworkSection";
 import LessonQuiz from "../../../components/LessonQuiz";
+import HomeworkMedia from "../../../components/HomeworkMedia";
 import Icon from "../../../components/Icon";
 import { formLinks, useCustomModules } from "../../../lib/customModules";
 import { homeworkByCourse } from "../../../lib/homework";
@@ -720,6 +721,8 @@ if (!progressError && !data) {
           </div>
         </section>
       </div>
+
+      {allLessonsDone && <HomeworkMedia key={`media-${id}`} courseId={id} language={language} />}
 
       {allLessonsDone && formLinks[id] && (
         <section id="homework" className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-6 mt-6">

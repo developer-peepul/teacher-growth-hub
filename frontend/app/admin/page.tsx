@@ -9,6 +9,7 @@ import { courses } from "../../lib/courses";
 import { useLanguage } from "../../lib/preferences";
 import DashboardShell from "../../components/DashboardShell";
 import AdminModules from "../../components/AdminModules";
+import AdminMedia from "../../components/AdminMedia";
 import { useCustomModules } from "../../lib/customModules";
 
 type Teacher = {
@@ -111,6 +112,7 @@ export default function AdminPage() {
             ))}
           </div>
           <AdminModules language={language} />
+          <AdminMedia language={language} />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}

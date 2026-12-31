@@ -91,3 +91,15 @@ def test_only_admins_add_modules_and_links_are_checked(monkeypatch):
     monkeypatch.setenv("ADMIN_USER_IDS", "teacher-1")
     monkeypatch.setattr(main, "supabase_admin", object())
     assert client.post("/admin/modules", json=body, headers=AUTH).status_code == 400
+
+
+def test_homework_media_is_admin_only_and_limited(monkeypatch):
+    monkeypatch.setattr(main, "supabase_admin", object())
+    monkeypatch.setenv("ADMIN_USER_IDS", "someone-else")
+    body = {"course_id": "101", "filename": "a.png"}
+    assert client.post("/admin/media/upload-url", json=body, headers=AUTH).status_code == 403
+    monkeypatch.setenv("ADMIN_USER_IDS", "teacher-1")
+    body["filename"] = "a.exe"
+    assert client.post("/admin/media/upload-url", json=body, headers=AUTH).status_code == 400
+    saved = {"course_id": "101", "path": "102/x.png", "name": "x"}
+    assert client.post("/admin/media", json=saved, headers=AUTH).status_code == 400
