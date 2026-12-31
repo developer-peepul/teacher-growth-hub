@@ -8,7 +8,8 @@ import { courses } from "../../../lib/courses";
 import { useCustomModules } from "../../../lib/customModules";
 import { useLanguage } from "../../../lib/preferences";
 import AdminShell from "../../../components/AdminShell";
-import PageBanner from "../../../components/PageBanner";
+import { Avatar, PageHeader } from "../../../components/AdminUi";
+import { card, input, primaryButton } from "../../../lib/adminUi";
 
 type Submission = {
   id: string;
@@ -38,8 +39,6 @@ type Report = {
   requirements: Requirement[];
   failed: number;
 };
-
-const card = "bg-white border border-[#D3E6EA] rounded-xl shadow-sm";
 
 function downloadCsv(rows: Submission[], courseName: (id: string) => string) {
   // A leading quote stops spreadsheets running a teacher's text as a formula.
@@ -124,58 +123,56 @@ export default function AdminHomeworkPage() {
 
   return (
     <AdminShell language={language} activePath="/admin/homework">
-      <PageBanner
-        eyebrow={hi ? "व्यवस्थापक" : "ADMINISTRATOR"}
-        title={hi ? "गृहकार्य रिपोर्ट" : "Homework Report"}
+      <PageHeader
+        title={hi ? "गृहकार्य विश्लेषण" : "Homework analysis"}
         text={
           hi
             ? "हर शिक्षक का नवीनतम गृहकार्य और सबसे कठिन आवश्यकताएँ। AI से गलती हो सकती है।"
             : "Each teacher's latest homework and the hardest requirements. AI marks can be wrong."
         }
+        actions={
+          report && (
+            <>
+              <select
+                value={course}
+                onChange={(e) => setCourse(e.target.value)}
+                aria-label={hi ? "कोर्स चुनें" : "Choose a course"}
+                className={`${input} !w-64 max-w-full`}
+              >
+                <option value="">{hi ? "सभी कोर्स" : "All courses"}</option>
+                {courseIds.map((id) => (
+                  <option key={id} value={id}>{courseName(id)}</option>
+                ))}
+              </select>
+              <button type="button" onClick={() => downloadCsv(submissions, courseName)} disabled={submissions.length === 0} className={primaryButton}>
+                {hi ? "CSV डाउनलोड करें" : "Download CSV"}
+              </button>
+            </>
+          )
+        }
       />
 
       {error && (
-        <p role="alert" className={`${card} mt-8 p-6 text-sm text-red-600`}>{error}</p>
+        <p role="alert" className={`${card} p-6 text-sm text-red-600`}>{error}</p>
       )}
       {!report && !error && (
-        <p className="mt-8 text-sm text-[#51607F]">{hi ? "लोड हो रहा है..." : "Loading..."}</p>
+        <p className="text-sm text-[#51607F]">{hi ? "लोड हो रहा है..." : "Loading..."}</p>
       )}
 
       {report && (
         <>
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-            <select
-              value={course}
-              onChange={(e) => setCourse(e.target.value)}
-              aria-label={hi ? "कोर्स चुनें" : "Choose a course"}
-              className="max-w-full border border-[#D3E6EA] rounded-lg px-3 py-2 text-sm bg-white text-[#081849]"
-            >
-              <option value="">{hi ? "सभी कोर्स" : "All courses"}</option>
-              {courseIds.map((id) => (
-                <option key={id} value={id}>{courseName(id)}</option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => downloadCsv(submissions, courseName)}
-              disabled={submissions.length === 0}
-              className="px-4 py-2 rounded-lg bg-[#262671] text-white text-sm font-semibold hover:bg-[#181850] disabled:opacity-50"
-            >
-              {hi ? "CSV डाउनलोड करें" : "Download CSV"}
-            </button>
-          </div>
-          <p className="mt-3 text-xs text-[#51607F]">
+          <p className="text-xs text-[#51607F]">
             {hi ? "विफल जाँच (सभी कोर्स):" : "Failed checks (all courses):"} {report.failed}
           </p>
 
-          <section className="mt-8">
-            <h2 className="text-xl font-bold mb-4">
+          <section className="mt-4">
+            <h2 className="text-base font-bold mb-3">
               {hi ? "सबसे कठिन आवश्यकताएँ" : "Hardest requirements"}
             </h2>
             <div className={`${card} overflow-x-auto`}>
               <table className="w-full min-w-[600px] text-sm text-left">
                 <thead>
-                  <tr className="bg-[#EAF4F6]">
+                  <tr className="bg-[#F7FBFC] text-xs text-[#51607F]">
                     <th className="p-3">{hi ? "आवश्यकता" : "Requirement"}</th>
                     <th className="p-3">{hi ? "पूरा" : "Met"}</th>
                     <th className="p-3">{hi ? "अधूरा" : "Not met"}</th>
@@ -206,15 +203,17 @@ export default function AdminHomeworkPage() {
             </div>
           </section>
 
-          <section className="mt-9">
-            <h2 className="text-xl font-bold mb-4">
+          <section className="mt-8">
+            <h2 className="text-base font-bold mb-3">
               {hi ? "शिक्षकों के उत्तर" : "Teacher responses"} ({submissions.length})
             </h2>
             <div className="space-y-4">
               {submissions.map((s) => (
                 <article key={s.id} className={`${card} p-5`}>
                   <div className="flex flex-wrap justify-between gap-3">
-                    <div className="min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Avatar name={s.name} />
+                      <div className="min-w-0">
                       <h3 className="font-bold break-words">
                         {s.name || (hi ? "शिक्षक" : "Teacher")}
                       </h3>
@@ -223,8 +222,9 @@ export default function AdminHomeworkPage() {
                           .filter(Boolean)
                           .join(" · ")}
                       </p>
+                      </div>
                     </div>
-                    <span className="text-sm font-semibold text-[#262671]">
+                    <span className={`self-center rounded-full px-3 py-1 text-xs font-semibold ${s.status === "failed" ? "bg-red-50 text-red-600" : "bg-[#EDEDF8] text-[#262671]"}`}>
                       {s.status === "done" ? `${s.met} / ${s.total}` : status[s.status]}
                     </span>
                   </div>

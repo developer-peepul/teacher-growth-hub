@@ -2,6 +2,8 @@
 
 import { courses } from "../lib/courses";
 import { Card, moduleProgress, show, teacherStats, type Teacher } from "./AdminAnalytics";
+import { Avatar } from "./AdminUi";
+import { card, secondaryButton } from "../lib/adminUi";
 
 function Ring({ value, label, detail }: { value: number | null; label: string; detail: string }) {
   return (
@@ -42,12 +44,15 @@ export default function TeacherDetail({
 
   return (
     <div className="space-y-4">
-      <button onClick={onBack} className="rounded-lg border border-[#D3E6EA] bg-white px-3 py-2 text-sm">
+      <button onClick={onBack} className={secondaryButton}>
         ← {hi ? "सभी शिक्षक" : "All teachers"}
       </button>
-      <div>
-        <h2 className="text-xl font-bold">{teacher.name || (hi ? "बिना नाम" : "No name")}</h2>
-        <p className="text-sm text-[#51607F]">{teacher.state || (hi ? "राज्य नहीं चुना" : "No state chosen")}</p>
+      <div className={`${card} flex items-center gap-4 p-5`}>
+        <Avatar name={teacher.name} />
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold break-words">{teacher.name || (hi ? "बिना नाम" : "No name")}</h1>
+          <p className="text-sm text-[#51607F]">{teacher.state || (hi ? "राज्य नहीं चुना" : "No state chosen")}</p>
+        </div>
       </div>
 
       <div className="grid lg:grid-cols-[1fr_2fr] gap-4">

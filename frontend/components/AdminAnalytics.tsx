@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { courses } from "../lib/courses";
 import { mapStates, mapViewBox } from "../lib/indiaMap";
+import { card } from "../lib/adminUi";
 
 export type Teacher = {
   id: string;
@@ -62,7 +63,7 @@ const metrics = [
 
 export function Card({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section className="bg-white border border-[#D3E6EA] rounded-xl p-5 min-w-0">
+    <section className={`${card} p-5 min-w-0`}>
       <h2 className="font-bold">{title}</h2>
       {note && <p className="text-xs text-[#51607F] mt-1">{note}</p>}
       <div className="mt-4">{children}</div>
@@ -74,9 +75,9 @@ export function Tiles({ tiles }: { tiles: [string, string | number][] }) {
   return (
     <div className="grid sm:grid-cols-3 gap-4">
       {tiles.map(([label, value]) => (
-        <div key={label} className="bg-white border border-[#D3E6EA] rounded-xl p-4">
+        <div key={label} className={`${card} p-5`}>
           <p className="text-xs text-[#51607F]">{label}</p>
-          <p className="text-2xl font-bold">{value}</p>
+          <p className="text-3xl font-bold tracking-tight mt-1">{value}</p>
         </div>
       ))}
     </div>
@@ -130,13 +131,13 @@ export default function AdminAnalytics({
         ]}
       />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#D3E6EA] bg-white p-1">
         {metrics.map((m) => (
           <button
             key={m.key}
             aria-pressed={metric === m.key}
             onClick={() => setMetric(m.key)}
-            className={`rounded-lg border border-[#D3E6EA] px-3 py-2 text-sm ${metric === m.key ? "bg-[#262671] text-white" : "bg-white"}`}
+            className={`rounded-lg px-4 py-2 text-sm font-medium ${metric === m.key ? "bg-[#262671] text-white" : "text-[#51607F] hover:bg-[#F0F8FA]"}`}
           >
             {hi ? m.hi : m.en}
           </button>

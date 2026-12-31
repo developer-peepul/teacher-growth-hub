@@ -8,6 +8,7 @@ import { useLanguage } from "../../../lib/preferences";
 import AdminShell from "../../../components/AdminShell";
 import AdminModules from "../../../components/AdminModules";
 import AdminMedia from "../../../components/AdminMedia";
+import { PageHeader } from "../../../components/AdminUi";
 
 export default function AdminModulesPage() {
   const router = useRouter();
@@ -35,6 +36,10 @@ export default function AdminModulesPage() {
 
   return (
     <AdminShell language={language} activePath="/admin/modules">
+      <PageHeader
+        title={language === "hi" ? "मॉड्यूल और अपलोड" : "Modules & uploads"}
+        text={language === "hi" ? "नए मॉड्यूल प्रकाशित करें और गृहकार्य की फ़ाइलें जोड़ें।" : "Publish new modules and attach homework files."}
+      />
       {allowed ? (
         <>
           <AdminModules language={language} />

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { API_URL, authHeaders, errorText } from "../lib/api";
 import { courses } from "../lib/courses";
+import { card, dangerButton, input, primaryButton } from "../lib/adminUi";
 
 export default function AdminMedia({ language }: { language: "en" | "hi" }) {
   const hi = language === "hi";
@@ -61,10 +62,8 @@ export default function AdminMedia({ language }: { language: "en" | "hi" }) {
       setFile(null);
     });
 
-  const input = "w-full p-3 rounded-lg border border-[#D3E6EA] bg-white text-sm";
-
   return (
-    <section className="bg-white border border-[#D3E6EA] rounded-xl p-5 mb-6">
+    <section className={`${card} p-6 mb-6`}>
       <h2 className="font-bold text-lg mb-1">{hi ? "गृहकार्य मीडिया" : "Homework media"}</h2>
       <p className="text-xs text-[#51607F] mb-4">
         {hi ? "चित्र, वीडियो या PDF, अधिकतम 50 MB। हर मॉड्यूल के लिए एक फ़ाइल।" : "Image, video or PDF up to 50 MB. One file per module."}
@@ -82,17 +81,17 @@ export default function AdminMedia({ language }: { language: "en" | "hi" }) {
           type="file"
           accept=".png,.jpg,.jpeg,.webp,.mp4,.webm,.pdf"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className={input}
+          className={`${input} py-2`}
         />
       </div>
-      <button onClick={upload} disabled={busy} className="mt-3 px-6 py-2.5 rounded-lg bg-[#262671] text-white text-sm font-semibold disabled:opacity-50">
+      <button onClick={upload} disabled={busy} className={`${primaryButton} mt-4`}>
         {busy ? (hi ? "अपलोड हो रहा है..." : "Uploading...") : hi ? "अपलोड करें" : "Upload"}
       </button>
       {message && <p role="status" className="mt-3 text-sm">{message}</p>}
       {Object.entries(files).map(([id, name]) => (
-        <div key={id} className="flex justify-between gap-3 border-t border-[#D3E6EA] mt-3 pt-3 text-sm">
+        <div key={id} className="flex items-center justify-between gap-3 border-t border-[#D3E6EA] mt-3 pt-3 text-sm">
           <span className="min-w-0 break-words">{courses.find((c) => String(c.id) === id)?.title ?? id}: {name}</span>
-          <button disabled={busy} onClick={() => run(async () => { await call(`/admin/media/${id}`, "DELETE"); })} className="text-red-600 font-semibold">
+          <button disabled={busy} onClick={() => run(async () => { await call(`/admin/media/${id}`, "DELETE"); })} className={dangerButton}>
             {hi ? "हटाएँ" : "Remove"}
           </button>
         </div>

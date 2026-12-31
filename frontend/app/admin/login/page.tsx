@@ -6,6 +6,7 @@ import Image from "next/image";
 import { supabase } from "../../../lib/supabase";
 import { API_URL } from "../../../lib/api";
 import { useLanguage } from "../../../lib/preferences";
+import { card, input, label, primaryButton } from "../../../lib/adminUi";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -46,23 +47,22 @@ export default function AdminLoginPage() {
     }
   }
 
-  const input = "mt-1 w-full p-3 rounded-lg border border-[#D3E6EA] bg-white text-sm font-normal";
-
   return (
     <main className="font-sans min-h-screen bg-[#F4FAFB] text-[#081849] flex items-center justify-center p-5">
-      <form onSubmit={login} className="w-full max-w-sm bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-8">
-        <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto mb-5" />
-        <h1 className="text-xl font-bold mb-5">{hi ? "एडमिन लॉगिन" : "Admin login"}</h1>
-        <label className="block text-sm font-semibold mb-4">
+      <form onSubmit={login} className={`${card} w-full max-w-sm p-8 border-t-4 border-t-[#262671]`}>
+        <Image src="/peepul-logo.png" alt="Peepul" width={418} height={122} priority className="h-10 w-auto mb-6" />
+        <h1 className="text-2xl font-bold tracking-tight">{hi ? "एडमिन लॉगिन" : "Admin login"}</h1>
+        <p className="text-sm text-[#51607F] mt-1 mb-6">{hi ? "ज्ञानवृक्ष एडमिन कंसोल" : "Gyaan Vriksh admin console"}</p>
+        <label className={`${label} mb-4`}>
           {hi ? "ईमेल" : "Email"}
           <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
         </label>
-        <label className="block text-sm font-semibold mb-4">
+        <label className={`${label} mb-4`}>
           {hi ? "पासवर्ड" : "Password"}
           <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
         </label>
         {error && <p role="alert" className="text-sm text-red-600 mb-3">{error}</p>}
-        <button disabled={busy} className="w-full py-2.5 rounded-lg bg-[#262671] text-white text-sm font-semibold disabled:opacity-50">
+        <button disabled={busy} className={`${primaryButton} w-full mt-2`}>
           {busy ? (hi ? "लॉगिन हो रहा है..." : "Signing in...") : hi ? "लॉगिन करें" : "Sign in"}
         </button>
       </form>
