@@ -10,7 +10,7 @@ import os
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from homework import HOMEWORK, TABLE
+from homework import BUCKET, HOMEWORK, TABLE
 
 logger = logging.getLogger("admin")
 
@@ -116,6 +116,48 @@ def summarise(rows: list[dict], profiles: dict[str, dict]) -> dict:
     }
 
 
+def fetch_all(db, table: str, columns: str, *order: str) -> list[dict]:
+    rows: list[dict] = []
+    while True:
+        query = db.table(table).select(columns)
+        for column in order:
+            query = query.order(column)
+        batch = query.range(len(rows), len(rows) + PAGE - 1).execute().data
+        rows += batch
+        if len(batch) < PAGE:
+            return rows
+
+
+def teacher_report(profiles: list, progress: list, submissions: list) -> list[dict]:
+    """`submissions` must be oldest first, so the latest one wins."""
+    teachers: dict[str, dict] = {}
+
+    def teacher(teacher_id):
+        return teachers.setdefault(
+            teacher_id,
+            {"id": teacher_id, "name": "", "state": "", "progress": {}, "homework": {}},
+        )
+
+    for profile in profiles:
+        teacher(profile["id"]).update(
+            name=profile.get("full_name") or "", state=profile.get("state") or ""
+        )
+    for row in progress:
+        teacher(row["teacher_id"])["progress"][row["course_id"]] = len(
+            set(row.get("completed_lessons") or [])
+        )
+    for row in submissions:
+        analysis = row.get("analysis") or {}
+        teacher(row["teacher_id"])["homework"][row["course_id"]] = {
+            "id": row["id"],
+            "status": row["status"],
+            "met": analysis.get("met"),
+            "total": analysis.get("total"),
+            "video": bool(row.get("video_path")),
+        }
+    return sorted(teachers.values(), key=lambda t: (not t["name"], t["name"].lower()))
+
+
 def create_router(user_dependency, get_db) -> APIRouter:
     router = APIRouter()
 
@@ -133,5 +175,43 @@ def create_router(user_dependency, get_db) -> APIRouter:
             logger.exception("Could not read homework figures.")
             raise HTTPException(503, "Homework figures are not available right now.")
         return summarise(rows, profiles)
+
+    def require_admin(user_id: str):
+        if user_id not in admin_ids():
+            raise HTTPException(403, "You do not have access to this page.")
+        db = get_db()
+        if db is None:
+            raise HTTPException(503, "The dashboard is not available right now.")
+        return db
+
+    @router.get("/admin/progress")
+    def progress_report(user_id: str = Depends(user_dependency)):
+        db = require_admin(user_id)
+        try:
+            profiles = fetch_all(db, "teacher_profiles", "id, full_name, state", "id")
+            progress = fetch_all(
+                db, "course_progress", "teacher_id, course_id, completed_lessons", "teacher_id", "course_id"
+            )
+            submissions = fetch_all(
+                db, TABLE, "id, teacher_id, course_id, status, analysis, video_path, created_at", "created_at", "id"
+            )
+        except Exception:
+            logger.exception("Could not read teacher progress.")
+            raise HTTPException(503, "The dashboard is not available right now.")
+        return {"teachers": teacher_report(profiles, progress, submissions)}
+
+    @router.get("/admin/homework/{submission_id}/video")
+    def homework_video(submission_id: str, user_id: str = Depends(user_dependency)):
+        db = require_admin(user_id)
+        try:
+            rows = db.table(TABLE).select("video_path").eq("id", submission_id).limit(1).execute().data
+            path = rows[0]["video_path"] if rows else None
+            link = db.storage.from_(BUCKET).create_signed_url(path, 600) if path else None
+        except Exception:
+            logger.exception("Could not open a homework video.")
+            raise HTTPException(503, "The video could not be opened.")
+        if not link:
+            raise HTTPException(404, "No video for this submission.")
+        return {"url": link.get("signedURL") or link.get("signedUrl")}
 
     return router

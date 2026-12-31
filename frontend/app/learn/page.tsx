@@ -338,7 +338,16 @@ const getCourseScore = (course: (typeof courses)[number]) => {
   };
 
   needToCourseMap.forEach((mapping) => {
-    if (!mapping.courses.includes(course.id)) return;
+    // Video modules are matched by category instead of by number.
+    const categoryIds: Record<string, number> = {
+      "Teaching Methods": 1,
+      "Inclusive Education": 2,
+      "Classroom Strategies": 4,
+      "Digital Teaching": 5,
+      "Professional Development": 6,
+    };
+    const key = course.id > 100 ? categoryIds[course.category] : course.id;
+    if (!mapping.courses.includes(key)) return;
 
     sources.forEach((source) => {
       const matched = source.signals.some((signal) =>

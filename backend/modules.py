@@ -1,7 +1,9 @@
 """Starting a module adds its topic to the teacher's AI learning profile."""
 
+import json
 import logging
 import time
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -20,6 +22,15 @@ MODULE_TOPICS = {
     "5": "Digital tools",
     "6": "Reflective teaching",
 }
+
+_generated = Path(__file__).parent / "modules_content.json"
+if _generated.exists():
+    MODULE_TOPICS.update(
+        {
+            number: module["en"]["title"]
+            for number, module in json.loads(_generated.read_text("utf-8")).items()
+        }
+    )
 
 
 class StartRequest(BaseModel):

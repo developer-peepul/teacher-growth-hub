@@ -1,4 +1,5 @@
 import { courseData } from "./courseContent";
+import { hasModules, modules } from "./modules";
 
 // The course catalog shown on the Learn page and used by My Growth.
 // Lesson text lives in lib/courseContent.ts; the lesson count here is
@@ -89,11 +90,31 @@ const hindiTags: Record<string, string> = {
   New: "नया",
 };
 
-export const courses = catalog.map((course) => ({
+const hindiCategories: Record<string, string> = Object.fromEntries(
+  catalog.map((course) => [course.category, course.hindiCategory])
+);
+
+// Modules made from the training videos replace the list above.
+const list = hasModules
+  ? Object.entries(modules).map(([id, m]) => ({
+      id: Number(id),
+      title: m.en.title,
+      hindi: m.hi.title,
+      category: m.category,
+      hindiCategory: hindiCategories[m.category] ?? m.category,
+      description: m.en.description,
+      hindiDescription: m.hi.description,
+      duration: `${m.minutes} min`,
+      level: "Beginner",
+      tag: "New",
+    }))
+  : catalog;
+
+export const courses = list.map((course) => ({
   ...course,
   hindiLevel: hindiLevels[course.level] ?? course.level,
   hindiTag: hindiTags[course.tag] ?? course.tag,
-  hindiDuration: course.duration.replace(/hours?/, "घंटे"),
+  hindiDuration: course.duration.replace(/hours?/, "घंटे").replace("min", "मिनट"),
   lessons: courseData[String(course.id)]?.lessons.length ?? 0,
 }));
 

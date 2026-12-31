@@ -12,6 +12,7 @@ import { courseData, hindiCourseData } from "../../../lib/courseContent";
 import DashboardShell from "../../../components/DashboardShell";
 import PageBanner from "../../../components/PageBanner";
 import HomeworkSection from "../../../components/HomeworkSection";
+import LessonQuiz from "../../../components/LessonQuiz";
 import { homeworkByCourse } from "../../../lib/homework";
 import { courses } from "../../../lib/courses";
 import { useLanguage } from "../../../lib/preferences";
@@ -506,6 +507,19 @@ if (!progressError && !data) {
           ))}
       </section>
 
+      {displayCourse.summary && (
+        <section className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5 mb-7">
+          <h2 className="font-bold text-lg mb-3">
+            {language === "hi" ? "AI सारांश" : "AI summary"}
+          </h2>
+          <ul className="list-disc pl-5 space-y-1 text-sm leading-6">
+            {displayCourse.summary.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="grid lg:grid-cols-3 gap-6">
         <aside className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5 h-fit">
           <h2 className="font-bold text-lg mb-5">{t.lessons}</h2>
@@ -549,7 +563,12 @@ if (!progressError && !data) {
           </h2>
 
           <iframe
-            src="https://www.youtube.com/embed/videoseries?list=UUTzOLK5-WFysjx0Mu8X_W8g"
+            key={activeLesson}
+            src={
+              course.youtube
+                ? `https://www.youtube.com/embed/${course.youtube}?start=${course.lessons[activeLesson].start ?? 0}`
+                : "https://www.youtube.com/embed/videoseries?list=UUTzOLK5-WFysjx0Mu8X_W8g"
+            }
             title={lesson.title}
             className="w-full aspect-video rounded-xl border border-[#D3E6EA] mb-7"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -581,6 +600,14 @@ if (!progressError && !data) {
             <p className="text-sm leading-6">
               {lesson.activity}
             </p>
+
+            {lesson.questions && (
+              <LessonQuiz
+                key={`${id}-${activeLesson}`}
+                questions={lesson.questions}
+                language={language}
+              />
+            )}
 
             <textarea
               value={reflection}

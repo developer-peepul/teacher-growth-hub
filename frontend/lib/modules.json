@@ -1,0 +1,2904 @@
+{
+  "101": {
+    "category": "Digital Teaching",
+    "minutes": 25,
+    "video": "none",
+    "en": {
+      "title": "Creating an Animated Dance Project in Scratch Jr",
+      "description": "Learn how to prepare a coding checklist, write step-by-step algorithms, and program animated characters with motion and repeat blocks in Scratch Jr.",
+      "summary": [
+        "Review the key interface sections of Scratch Jr.",
+        "Plan a coding project using a checklist: Script, Background, Sprites, and Events.",
+        "Formulate step-by-step algorithms for multiple characters.",
+        "Add stage backgrounds and custom sprites after deleting default ones.",
+        "Program dance sequences using Triggering, Motion, Control (Repeat), and End blocks."
+      ],
+      "lessons": [
+        {
+          "title": "Scratch Jr Interface & Project Checklist",
+          "start": 0,
+          "content": [
+            "Recap the main interface areas: Stage area, Sprite pane, Block palette, Code area, and Background area.",
+            "Before coding any project, prepare a 4-step checklist: Script, Background, Sprites, and Events.",
+            "The script defines what happens in the story: Nikku and Pinki enter the stage from opposite sides, dance together, repeat steps 4 times, and stop."
+          ],
+          "activity": "Write down the four elements of the coding checklist and outline a simple story script for your own classroom animation.",
+          "questions": [
+            {
+              "question": "What is the area called where the project runs and displays the result?",
+              "options": [
+                "Stage Area",
+                "Block Palette",
+                "Sprite Pane",
+                "Code Area"
+              ],
+              "answer": 0,
+              "explanation": "The Stage Area is where the project executes and shows the visual output of the programmed blocks."
+            },
+            {
+              "question": "Which part of the coding checklist defines 'what happens' in the project?",
+              "options": [
+                "Background",
+                "Script",
+                "Sprite",
+                "Events"
+              ],
+              "answer": 1,
+              "explanation": "The script specifies the storyline and the series of actions that take place in the project."
+            },
+            {
+              "question": "Where are the color-coded programming blocks located in Scratch Jr?",
+              "options": [
+                "Stage Area",
+                "Background Area",
+                "Block Palette",
+                "Presentation Mode"
+              ],
+              "answer": 2,
+              "explanation": "The Block Palette contains categorized, color-coded blocks used for programming sprites."
+            }
+          ]
+        },
+        {
+          "title": "Designing Algorithms for Sprites",
+          "start": 155,
+          "content": [
+            "An algorithm is a step-by-step set of instructions designed to complete a specific task.",
+            "Nikku's algorithm: Start -> Move Right -> Hop -> Turn Right -> Turn Left -> Repeat 4 times -> End.",
+            "Pinki's algorithm: Start -> Move Left -> Hop -> Turn Right -> Turn Left -> Repeat 4 times -> End.",
+            "The main difference between the two characters' algorithms is their initial direction of movement."
+          ],
+          "activity": "Draw a flowchart or write out step-by-step instructions (algorithm) for two characters walking toward each other.",
+          "questions": [
+            {
+              "question": "What is an algorithm in coding?",
+              "options": [
+                "A step-by-step sequence of instructions to complete a task",
+                "A color theme for the stage background",
+                "The default character in Scratch Jr",
+                "A button used to save the project"
+              ],
+              "answer": 0,
+              "explanation": "An algorithm is an ordered set of step-by-step instructions or actions written to accomplish a task."
+            },
+            {
+              "question": "How many times were the dance steps repeated in the project algorithm?",
+              "options": [
+                "2 times",
+                "3 times",
+                "4 times",
+                "5 times"
+              ],
+              "answer": 2,
+              "explanation": "According to the project script and algorithm, the dance routine is repeated 4 times."
+            },
+            {
+              "question": "What was the key difference between Nikku's and Pinki's algorithms?",
+              "options": [
+                "One hopped while the other did not",
+                "Their initial entry direction onto the stage",
+                "One repeated 4 times while the other repeated 2 times",
+                "One used music blocks while the other did not"
+              ],
+              "answer": 1,
+              "explanation": "Nikku entered moving towards the right from the left, while Pinki entered moving towards the left from the right."
+            }
+          ]
+        },
+        {
+          "title": "Setting the Background and Adding Sprites",
+          "start": 334,
+          "content": [
+            "To delete an unwanted sprite like 'Tic', long-press on it in the stage or sprite pane and tap the red 'X'.",
+            "Click the landscape picture frame icon at the top to browse and select the 'Theatre/Stage' background.",
+            "Click the '+' icon in the sprite pane to add the boy sprite (Nikku) and girl sprite (Pinki).",
+            "Drag and position each sprite on their respective starting spots on the stage."
+          ],
+          "activity": "Open Scratch Jr, create a new project, delete the default sprite, and place a stage background with two characters.",
+          "questions": [
+            {
+              "question": "How do you remove the default character 'Tic' from the Scratch Jr stage?",
+              "options": [
+                "Double-click the green flag",
+                "Long-press on the sprite and tap the red 'X'",
+                "Drag it into the Block Palette",
+                "Close and restart the app"
+              ],
+              "answer": 1,
+              "explanation": "Long-pressing on a sprite brings up a red 'X' button; tapping it deletes the sprite."
+            },
+            {
+              "question": "Which icon at the top of the interface is used to select a background?",
+              "options": [
+                "The gear icon",
+                "The house icon",
+                "The picture frame icon",
+                "The question mark icon"
+              ],
+              "answer": 2,
+              "explanation": "The picture frame icon at the top opens the background library to choose a scene."
+            },
+            {
+              "question": "Where do you click to add a new character or sprite?",
+              "options": [
+                "The '+' icon in the Sprite pane on the left",
+                "The red stop button",
+                "The yellow Triggering block",
+                "The presentation mode button"
+              ],
+              "answer": 0,
+              "explanation": "Clicking the '+' icon in the left-hand Sprite pane opens the sprite library."
+            }
+          ]
+        },
+        {
+          "title": "Coding the Dance Sequence and Testing",
+          "start": 555,
+          "content": [
+            "Use the yellow 'Start on Green Flag' triggering block to initiate the script when the green flag is tapped.",
+            "Assemble motion blocks: Move Right/Left, Hop, Turn Right, and Turn Left.",
+            "Wrap the dance moves inside an orange 'Repeat' control block and set the counter to 4.",
+            "Attach the red End block to finalize the code sequence.",
+            "Switch to Presentation Mode (full screen) and tap the Green Flag to test both characters dancing synchronously."
+          ],
+          "activity": "Snap the sequence of blocks together for both sprites, test the animation, and observe if they stop after 4 cycles.",
+          "questions": [
+            {
+              "question": "Which block category contains the 'Start on Green Flag' block?",
+              "options": [
+                "Triggering Blocks (Yellow)",
+                "Motion Blocks (Blue)",
+                "Looks Blocks (Purple)",
+                "End Blocks (Red)"
+              ],
+              "answer": 0,
+              "explanation": "The yellow triggering category includes the 'Start on Green Flag' block to begin execution."
+            },
+            {
+              "question": "Which block allows actions to loop a specific number of times?",
+              "options": [
+                "Hop block",
+                "Repeat block (Orange)",
+                "Go Home block",
+                "Turn Right block"
+              ],
+              "answer": 1,
+              "explanation": "The orange Repeat block encloses other blocks and loops them for the specified number of counts."
+            },
+            {
+              "question": "How do you preview your project in full-screen mode?",
+              "options": [
+                "By pressing the Home icon",
+                "By clicking Presentation Mode at the top bar",
+                "By deleting the background",
+                "By tapping the sprite twice"
+              ],
+              "answer": 1,
+              "explanation": "The Presentation Mode button expands the stage to full screen for viewing the animation cleanly."
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "Build the School Stage Dance Project in Scratch Jr",
+        "intro": "Recreate the two-character synchronized dance project demonstrated in the video using Scratch Jr on your tablet or computer.",
+        "steps": [
+          "Create a new Scratch Jr project and remove the default 'Tic' sprite.",
+          "Select the 'Theatre/Stage' background from the background library.",
+          "Add two human sprites: a boy (Nikku) and a girl (Pinki), and place them on opposite sides.",
+          "Code Nikku using: Start on Green Flag -> Move Right -> Repeat 4 times [Hop, Turn Right, Turn Left] -> End.",
+          "Code Pinki using: Start on Green Flag -> Move Left -> Repeat 4 times [Hop, Turn Right, Turn Left] -> End.",
+          "Open Presentation Mode and tap the Green Flag to test and verify synchronized movement."
+        ],
+        "answerLabel": "Project Reflection",
+        "placeholder": "Describe how you set up the project, any challenges encountered with block order or repeat counts, and how you resolved them...",
+        "checklist": {
+          "delete_tic": "Removed the default Tic sprite by long-pressing",
+          "set_stage": "Selected and applied the Theatre/Stage background",
+          "add_sprites": "Added two characters and positioned them on opposite sides",
+          "code_blocks": "Programmed triggering, motion, repeat (4 times), and end blocks for both sprites",
+          "test_project": "Verified animation in presentation mode using the green flag"
+        }
+      }
+    },
+    "hi": {
+      "title": "Scratch Jr में डांस प्रोजेक्ट का निर्माण",
+      "description": "Scratch Jr में कोडिंग चेकलिस्ट तैयार करना, चरणबद्ध एल्गोरिदम लिखना, और मोशन व रिपीट ब्लॉक्स की मदद से डांस प्रोजेक्ट बनाना सीखें।",
+      "summary": [
+        "Scratch Jr इंटरफ़ेस के मुख्य भागों को दोहराना।",
+        "प्रोजेक्ट चेकलिस्ट (स्क्रिप्ट, बैकग्राउंड, स्प्राइट, इवेंट) तैयार करना।",
+        "पात्रों के लिए चरणबद्ध एल्गोरिदम (Algorithm) बनाना।",
+        "डिफ़ॉल्ट स्प्राइट हटाकर स्टेज बैकग्राउंड और नए स्प्राइट्स जोड़ना।",
+        "ट्रिगरिंग, मोशन, रिपीट और एंड ब्लॉक्स का उपयोग करके कोडिंग करना।"
+      ],
+      "lessons": [
+        {
+          "title": "Scratch Jr इंटरफ़ेस और कोडिंग चेकलिस्ट",
+          "start": 0,
+          "content": [
+            "Scratch Jr इंटरफ़ेस के मुख्य भागों का पुनरावलोकन: स्टेज एरिया, स्प्राइट पेन, ब्लॉक पैलेट, कोड एरिया और बैकग्राउंड एरिया।",
+            "प्रोजेक्ट शुरू करने से पहले 4 चरणों की चेकलिस्ट तैयार करना: स्क्रिप्ट, बैकग्राउंड, स्प्राइट और इवेंट्स।",
+            "कहानी की स्क्रिप्ट को समझना: निक्कू और पिंकी स्कूल स्टेज पर आते हैं, डांस स्टेप्स 4 बार दोहराते हैं और रुक जाते हैं।"
+          ],
+          "activity": "कोडिंग चेकलिस्ट के चारों बिंदुओं को अपनी डायरी में लिखें और अपनी कक्षा के लिए एक छोटी एनीमेशन स्क्रिप्ट तैयार करें।",
+          "questions": [
+            {
+              "question": "उस स्थान को क्या कहते हैं जहाँ प्रोजेक्ट चलता है और उसका परिणाम दिखाई देता है?",
+              "options": [
+                "स्टेज एरिया",
+                "ब्लॉक पैलेट",
+                "स्प्राइट पेन",
+                "कोड एरिया"
+              ],
+              "answer": 0,
+              "explanation": "स्टेज एरिया वह स्थान है जहाँ हमारा प्रोजेक्ट चलता है और हमें उसका परिणाम दिखाई देता है।"
+            },
+            {
+              "question": "कोडिंग चेकलिस्ट का कौन-सा भाग यह तय करता है कि प्रोजेक्ट में 'क्या हो रहा है'?",
+              "options": [
+                "बैकग्राउंड",
+                "स्क्रिप्ट",
+                "स्प्राइट",
+                "इवेंट्स"
+              ],
+              "answer": 1,
+              "explanation": "स्क्रिप्ट कहानी का विवरण देती है कि प्रोजेक्ट में क्या घटना घटित होने वाली है।"
+            },
+            {
+              "question": "Scratch Jr में रंग-बिरंगे कोडिंग ब्लॉक्स का समूह कहाँ स्थित होता है?",
+              "options": [
+                "स्टेज एरिया में",
+                "बैकग्राउंड एरिया में",
+                "ब्लॉक पैलेट में",
+                "प्रेजेंटेशन मोड में"
+              ],
+              "answer": 2,
+              "explanation": "स्प्राइट पेन के नीचे विभिन्न रंगों के ब्लॉक्स का समूह 'ब्लॉक पैलेट' कहलाता है।"
+            }
+          ]
+        },
+        {
+          "title": "स्प्राइट्स के लिए एल्गोरिदम तैयार करना",
+          "start": 155,
+          "content": [
+            "एल्गोरिदम (Algorithm) किसी कार्य को पूरा करने के लिए एक-एक करके लिखे जाने वाले चरणों का क्रम होता है।",
+            "निक्कू का एल्गोरिदम: शुरू -> दाईं ओर जाना -> कूदना -> दाईं ओर मुड़ना -> बाईं ओर मुड़ना -> 4 बार दोहराना -> समाप्त।",
+            "पिंकी का एल्गोरिदम: शुरू -> बाईं ओर जाना -> कूदना -> दाईं ओर मुड़ना -> बाईं ओर मुड़ना -> 4 बार दोहराना -> समाप्त।",
+            "दोनों पात्रों के एल्गोरिदम में मुख्य अंतर उनके आने की शुरुआती दिशा का है।"
+          ],
+          "activity": "एक दूसरे की ओर चलकर मिलने वाले दो पात्रों के लिए चरणबद्ध एल्गोरिदम (कदम) लिखें।",
+          "questions": [
+            {
+              "question": "कोडिंग में एल्गोरिदम (Algorithm) क्या होता है?",
+              "options": [
+                "किसी कार्य को पूरा करने के लिए चरणों का क्रमबद्ध सेट",
+                "स्टेज के बैकग्राउंड का रंग",
+                "Scratch Jr का डिफ़ॉल्ट पात्र",
+                "प्रोजेक्ट सेव करने का बटन"
+              ],
+              "answer": 0,
+              "explanation": "एल्गोरिदम वह क्रम होता है जिसमें किसी कार्य को पूरा करने के सभी चरण लिखे जाते हैं।"
+            },
+            {
+              "question": "प्रोजेक्ट स्क्रिप्ट के अनुसार डांस स्टेप्स कितनी बार दोहराए गए?",
+              "options": [
+                "2 बार",
+                "3 बार",
+                "4 बार",
+                "5 बार"
+              ],
+              "answer": 2,
+              "explanation": "स्क्रिप्ट और एल्गोरिदम के अनुसार दोनों पात्रों ने 4 बार स्टेप्स दोहराए।"
+            },
+            {
+              "question": "निक्कू और पिंकी के एल्गोरिदम में क्या मुख्य अंतर था?",
+              "options": [
+                "एक कूदा जबकि दूसरा नहीं कूदा",
+                "स्टेज पर उनके प्रवेश करने की शुरुआती दिशा",
+                "एक ने 4 बार दोहराया जबकि दूसरे ने 2 बार",
+                "एक ने आवाज़ ब्लॉक का उपयोग किया जबकि दूसरे ने नहीं"
+              ],
+              "answer": 1,
+              "explanation": "निक्कू बाईं ओर से दाईं तरफ आया, जबकि पिंकी दाईं ओर से बाईं तरफ आई।"
+            }
+          ]
+        },
+        {
+          "title": "बैकग्राउंड सेट करना और स्प्राइट्स जोड़ना",
+          "start": 334,
+          "content": [
+            "अनावश्यक डिफ़ॉल्ट स्प्राइट 'टिक' को हटाने के लिए उस पर लॉन्ग-प्रेस करें और लाल 'X' पर क्लिक करें।",
+            "ऊपर दिए गए पिक्चर फ्रेम आइकन पर क्लिक करके 'Theatre/Stage' बैकग्राउंड चुनें।",
+            "स्प्राइट पेन में '+' आइकन पर क्लिक करके निक्कू (लड़का) और पिंकी (लड़की) का स्प्राइट जोड़ें।",
+            "दोनों स्प्राइट्स को स्टेज पर उनकी सही शुरुआती जगह पर व्यवस्थित करें।"
+          ],
+          "activity": "Scratch Jr खोलें, नया प्रोजेक्ट बनाएं, 'टिक' स्प्राइट हटाएं और स्टेज बैकग्राउंड पर दो पात्र जोड़ें।",
+          "questions": [
+            {
+              "question": "Scratch Jr में पहले से मौजूद 'टिक' स्प्राइट को कैसे हटाया जाता है?",
+              "options": [
+                "हरे झंडे पर डबल क्लिक करके",
+                "स्प्राइट पर लॉन्ग-प्रेस करके लाल 'X' पर क्लिक करके",
+                "उसे खींचकर ब्लॉक पैलेट में डालकर",
+                "ऐप को बंद करके फिर से खोलकर"
+              ],
+              "answer": 1,
+              "explanation": "स्प्राइट पर देर तक दबाए रखने (लॉन्ग-प्रेस) पर क्रॉस (X) का विकल्प आता है, जिस पर क्लिक करके उसे हटा सकते हैं।"
+            },
+            {
+              "question": "बैकग्राउंड चुनने के लिए स्क्रीन के ऊपर किस आइकन पर क्लिक किया जाता है?",
+              "options": [
+                "गियर आइकन",
+                "होम आइकन",
+                "पिक्चर फ्रेम आइकन",
+                "प्रश्नवाचक चिह्न आइकन"
+              ],
+              "answer": 2,
+              "explanation": "स्क्रीन के ऊपरी हिस्से में मौजूद पिक्चर फ्रेम आइकन से बैकग्राउंड लाइब्रेरी खुलती है।"
+            },
+            {
+              "question": "नया स्प्राइट (पात्र) जोड़ने के लिए कहाँ क्लिक करते हैं?",
+              "options": [
+                "बाईं ओर स्प्राइट पेन में '+' आइकन पर",
+                "लाल स्टॉप बटन पर",
+                "पीले ट्रिगरिंग ब्लॉक पर",
+                "प्रेजेंटेशन मोड बटन पर"
+              ],
+              "answer": 0,
+              "explanation": "स्प्राइट पेन के नीचे बने '+' आइकन पर क्लिक करके नए स्प्राइट्स जोड़े जा सकते हैं।"
+            }
+          ]
+        },
+        {
+          "title": "डांस सीक्वेंस की कोडिंग और टेस्टिंग",
+          "start": 555,
+          "content": [
+            "स्क्रिप्ट शुरू करने के लिए पीले 'Start on Green Flag' ट्रिगरिंग ब्लॉक का उपयोग करें।",
+            "मोशन ब्लॉक्स जोड़ें: Move Right/Left, Hop (कूदना), Turn Right, और Turn Left।",
+            "ऑरेंज 'Repeat' ब्लॉक लगाकर इन डांस स्टेप्स को 4 बार दोहराने के लिए सेट करें।",
+            "कोडिंग समाप्त करने के लिए लाल End ब्लॉक जोड़ें।",
+            "प्रेजेंटेशन मोड (फुल स्क्रीन) में जाकर हरे झंडे पर क्लिक करें और दोनों पात्रों के डांस का परीक्षण करें।"
+          ],
+          "activity": "दोनों स्प्राइट्स के लिए ब्लॉक्स को सही क्रम में जोड़ें और हरे झंडे पर क्लिक करके डांस का परीक्षण करें।",
+          "questions": [
+            {
+              "question": "'Start on Green Flag' ब्लॉक किस श्रेणी में पाया जाता है?",
+              "options": [
+                "ट्रिगरिंग ब्लॉक्स (पीला)",
+                "मोशन ब्लॉक्स (नीला)",
+                "लुक्स ब्लॉक्स (बैंगनी)",
+                "एंड ब्लॉक्स (लाल)"
+              ],
+              "answer": 0,
+              "explanation": "पीले रंग के ट्रिगरिंग ब्लॉक्स में हरा झंडा वाला ब्लॉक होता है जो कोड को शुरू करता है।"
+            },
+            {
+              "question": "गतिविधियों को निश्चित संख्या में दोहराने के लिए किस ब्लॉक का उपयोग किया जाता है?",
+              "options": [
+                "हॉप (Hop) ब्लॉक",
+                "रिपीट (Repeat) ब्लॉक (ऑरेंज)",
+                "गो होम ब्लॉक",
+                "टर्न राइट ब्लॉक"
+              ],
+              "answer": 1,
+              "explanation": "ऑरेंज रंग का रिपीट ब्लॉक अपने अंदर रखे गए ब्लॉक्स को तय की गई संख्या तक दोहराता है।"
+            },
+            {
+              "question": "प्रोजेक्ट को फुल-स्क्रीन (फुल व्यू) में देखने के लिए क्या उपयोग किया जाता है?",
+              "options": [
+                "होम बटन दबाना",
+                "ऊपर दिए गए प्रेजेंटर्स व्यू/प्रेजेंटेशन मोड पर क्लिक करना",
+                "बैकग्राउंड डिलीट करना",
+                "स्प्राइट पर दो बार टैप करना"
+              ],
+              "answer": 1,
+              "explanation": "प्रेजेंटर्स व्यू बटन पर क्लिक करने से स्टेज पूरी स्क्रीन पर बड़ा दिखाई देता है।"
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "Scratch Jr में स्कूल स्टेज डांस प्रोजेक्ट बनाएं",
+        "intro": "वीडियो में दिखाए गए अनुसार Scratch Jr पर दो पात्रों का स्टेज डांस प्रोजेक्ट तैयार करें और उसका परीक्षण करें।",
+        "steps": [
+          "Scratch Jr में नया प्रोजेक्ट बनाएं और डिफ़ॉल्ट 'टिक' स्प्राइट को हटाएं।",
+          "बैकग्राउंड सूची में से 'Theatre/Stage' बैकग्राउंड चुनें।",
+          "दो पात्र जोड़ें: एक लड़का (निक्कू) और एक लड़की (पिंकी) और उन्हें स्टेज के दोनों सिरों पर रखें।",
+          "निक्कू की कोडिंग करें: Start on Green Flag -> Move Right -> 4 बार रिपीट [Hop, Turn Right, Turn Left] -> End ब्लॉक।",
+          "पिंकी की कोडिंग करें: Start on Green Flag -> Move Left -> 4 बार रिपीट [Hop, Turn Right, Turn Left] -> End ब्लॉक।",
+          "प्रेजेंटेशन मोड में जाकर हरे झंडे पर क्लिक करें और देखें कि दोनों पात्र सही प्रकार से डांस कर रहे हैं।"
+        ],
+        "answerLabel": "प्रोजेक्ट अनुभव और समीक्षा",
+        "placeholder": "आपने प्रोजेक्ट कैसे बनाया, ब्लॉक्स के क्रम या रिपीट संख्या में क्या चुनौतियाँ आईं और आपने उन्हें कैसे हल किया, लिखें...",
+        "checklist": {
+          "delete_tic": "लॉन्ग-प्रेस करके डिफ़ॉल्ट टिक स्प्राइट को हटाया",
+          "set_stage": "थिएटर/स्टेज बैकग्राउंड को चुनकर लागू किया",
+          "add_sprites": "दो पात्र जोड़कर उन्हें स्टेज के दोनों तरफ व्यवस्थित किया",
+          "code_blocks": "दोनों पात्रों के लिए ट्रिगरिंग, मोशन, रिपीट (4 बार) और एंड ब्लॉक्स लगाए",
+          "test_project": "प्रेजेंटेशन मोड में हरे झंडे से एनीमेशन का सफलतापूर्वक परीक्षण किया"
+        }
+      }
+    },
+    "youtube": "D1oS45UdVAo"
+  },
+  "102": {
+    "category": "Digital Teaching",
+    "minutes": 20,
+    "video": "none",
+    "en": {
+      "title": "ScratchJr: Creating Custom Sprites and Windmill Animation",
+      "description": "Learn how to draw custom sprites using ScratchJr's paint editor and animate a rotating windmill using speed control and repeat blocks.",
+      "summary": [
+        "Follow the 4-step coding checklist: Script, Background, Sprite, and Event.",
+        "Design custom sprites from scratch using the Paint Editor tools like Shape, Select, Rotate, Stamp, and Fill.",
+        "Animate sprites using 'Start on Green Flag', 'Turn Right', 'Set Speed', and 'Repeat Forever' blocks.",
+        "Understand the active sprite rule: code only the parts that perform an action."
+      ],
+      "lessons": [
+        {
+          "title": "Coding Checklist and Project Algorithm",
+          "start": 0,
+          "content": [
+            "Before starting any project in ScratchJr, follow the four checklist steps: Script (what happens), Background (where it happens), Sprite (who is acting), and Event (what actions occur).",
+            "When a required sprite is not available in the library, ScratchJr allows you to draw your own custom sprite.",
+            "An algorithm outlines the step-by-step logic: click the green flag, turn the windmill blades, rotate continuously, and adjust speed."
+          ],
+          "activity": "Write down a 4-step checklist (Script, Background, Sprite, Event) in your notebook for a simple animation idea before opening ScratchJr.",
+          "questions": [
+            {
+              "question": "Which of the following is NOT one of the four steps in the project coding checklist?",
+              "options": [
+                "Script",
+                "Background",
+                "Sound Recording",
+                "Sprite"
+              ],
+              "answer": 2,
+              "explanation": "The four checklist steps introduced in the video are Script, Background, Sprite, and Event."
+            },
+            {
+              "question": "What should you do if the required character or object is missing from the ScratchJr library?",
+              "options": [
+                "Choose another project topic",
+                "Create a custom sprite using the paint editor",
+                "Skip adding the character completely",
+                "Download an external file from the internet"
+              ],
+              "answer": 1,
+              "explanation": "ScratchJr allows users to create their own custom sprites using the built-in paint editor."
+            },
+            {
+              "question": "What is the role of an algorithm before coding a project?",
+              "options": [
+                "It automatically generates the block code",
+                "It plans the step-by-step sequence of actions that need to happen",
+                "It saves the project to the cloud",
+                "It tests internet connectivity"
+              ],
+              "answer": 1,
+              "explanation": "An algorithm breaks down the project into a clear, step-by-step sequence of events and actions."
+            }
+          ]
+        },
+        {
+          "title": "Designing Custom Sprites in the Paint Editor",
+          "start": 289,
+          "content": [
+            "To delete the default blue sprite (Tic), long-press on it until a red 'X' appears, then tap the 'X'.",
+            "Click the paintbrush icon in the character library to open the blank canvas paint editor.",
+            "Use geometric shape tools (circles, triangles, rectangles) to build your object.",
+            "Use the Select tool to reposition shapes, the Rotate tool to adjust angles, the Stamp tool to duplicate identical parts, and the Fill tool (paint bucket) to add colors."
+          ],
+          "activity": "Open the paint editor in ScratchJr and practice using the Shape, Rotate, and Stamp tools to create a 4-blade fan.",
+          "questions": [
+            {
+              "question": "How do you delete a sprite from the ScratchJr stage?",
+              "options": [
+                "Double-click the green flag",
+                "Drag it off the screen quickly",
+                "Long-press on the sprite and tap the red 'X'",
+                "Press the device power button"
+              ],
+              "answer": 2,
+              "explanation": "Long-pressing a sprite causes a red 'X' to appear; tapping it deletes the sprite."
+            },
+            {
+              "question": "Which tool in the ScratchJr paint editor allows you to duplicate a drawn shape?",
+              "options": [
+                "Scissors / Cut tool",
+                "Stamp tool",
+                "Camera tool",
+                "Rotate tool"
+              ],
+              "answer": 1,
+              "explanation": "The Stamp tool creates an exact copy of the selected shape."
+            },
+            {
+              "question": "Which tool is used to change the angle or orientation of a drawn shape?",
+              "options": [
+                "Rotate tool",
+                "Fill bucket tool",
+                "Line thickness tool",
+                "Character rename tool"
+              ],
+              "answer": 0,
+              "explanation": "The Rotate tool allows you to turn and orient shapes at any desired angle."
+            }
+          ]
+        },
+        {
+          "title": "Coding and Debugging the Animation",
+          "start": 736,
+          "content": [
+            "To rotate the blades, attach a 'Turn Right' block to the 'Start on Green Flag' triggering block.",
+            "Use the 'Set Speed' block (under Control blocks) to control how fast the sprite moves (slow, medium, or fast).",
+            "Use the 'Repeat Forever' block (under End blocks) to keep the animation running continuously.",
+            "Debugging Rule: If you draw the pole and blades as a single sprite, the whole windmill spins. Separate the moving blades and the stationary pole into two different sprites, and only code the active sprite."
+          ],
+          "activity": "Build the windmill script using 'Start on Green Flag', 'Turn Right', 'Set Speed', and 'Repeat Forever'. Test different speed settings.",
+          "questions": [
+            {
+              "question": "Under which block category is the 'Set Speed' block located?",
+              "options": [
+                "Motion blocks (Blue)",
+                "Control blocks (Orange)",
+                "Triggering blocks (Yellow)",
+                "End blocks (Red)"
+              ],
+              "answer": 1,
+              "explanation": "'Set Speed' is an orange Control block that allows you to select slow, medium, or fast motion."
+            },
+            {
+              "question": "Why did the entire windmill, including its stand, rotate in the initial test?",
+              "options": [
+                "The speed was set too fast",
+                "The pole and the blades were drawn together as a single sprite",
+                "A wrong end block was used",
+                "The background was interactive"
+              ],
+              "answer": 1,
+              "explanation": "Because the pole and blades were created as one sprite, the rotate block turned the entire object together."
+            },
+            {
+              "question": "What is the key principle for coding static vs active objects in ScratchJr?",
+              "options": [
+                "Every sprite on stage must have coding blocks",
+                "Only active sprites that perform an action need code; static sprites require no code",
+                "Static sprites must always have an End block",
+                "All sprites must be combined into one layer"
+              ],
+              "answer": 1,
+              "explanation": "If a sprite does not perform any activity (like the stationary pole), it does not require any code."
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "Create an Animated Windmill Project in ScratchJr",
+        "intro": "Apply what you learned in this session to create your own animated windmill project in ScratchJr.",
+        "steps": [
+          "Open ScratchJr and create a new project by clicking the '+' icon.",
+          "Delete the default cat/Tic sprite and select the 'Beach Sunset' background.",
+          "Open the Paint Editor to draw two separate custom sprites: the rotating blades and the stationary pole.",
+          "Position the pole on the stage and place the blades on top of it.",
+          "Add code to the blades sprite: Start on Green Flag -> Turn Right -> Set Speed -> Repeat Forever.",
+          "Run the project in presentation mode and test different speeds (slow, medium, fast)."
+        ],
+        "answerLabel": "Project Reflection & Notes",
+        "placeholder": "Describe how you created your custom sprites and what speed setting worked best for your windmill...",
+        "checklist": {
+          "bg_set": "Beach sunset background added to the project",
+          "custom_sprites": "Blades and pole drawn as two separate custom sprites",
+          "blades_coded": "Blades programmed with Green Flag, Turn Right, Set Speed, and Repeat Forever",
+          "pole_uncoded": "Stationary pole left without code as an inactive sprite",
+          "tested": "Project tested in presentation mode at different speeds"
+        }
+      }
+    },
+    "hi": {
+      "title": "ScratchJr: कस्टम स्प्राइट बनाना और पवनचक्की एनिमेशन",
+      "description": "ScratchJr के पेंट एडिटर से मनचाहा स्प्राइट बनाना और स्पीड कंट्रोल व रिपीट ब्लॉक्स के साथ घूमती पवनचक्की बनाना सीखें।",
+      "summary": [
+        "कोडिंग की 4-चरणीय चेकलिस्ट का पालन करें: स्क्रिप्ट, बैकग्राउंड, स्प्राइट और इवेंट।",
+        "शेप, सेलेक्ट, रोटेट, स्टैम्प और फिल टूल्स का उपयोग करके पेंट एडिटर में नया स्प्राइट बनाएं।",
+        "'Start on Green Flag', 'Turn Right', 'Set Speed' और 'Repeat Forever' ब्लॉक्स से स्प्राइट को एनिमेट करें।",
+        "सक्रिय स्प्राइट का नियम समझें: केवल उसी स्प्राइट पर कोडिंग करें जो कोई गतिविधि करता है।"
+      ],
+      "lessons": [
+        {
+          "title": "कोडिंग चेकलिस्ट और प्रोजेक्ट एल्गोरिदम",
+          "start": 0,
+          "content": [
+            "ScratchJr में प्रोजेक्ट शुरू करने से पहले चेकलिस्ट के चार चरणों पर विचार करें: स्क्रिप्ट (क्या हो रहा है), बैकग्राउंड (कहाँ हो रहा है), स्प्राइट (कौन कर रहा है), और इवेंट (क्या गतिविधि हो रही है)।",
+            "जब लाइब्रेरी में आवश्यकतानुसार स्प्राइट उपलब्ध न हो, तो ScratchJr में खुद का कस्टम स्प्राइट बनाया जा सकता है।",
+            "एल्गोरिदम प्रोजेक्ट की चरणबद्ध रूपरेखा तैयार करता है: ग्रीन फ्लैग क्लिक करना, पंखों का घूमना, लगातार घूमते रहना और गति बदलना।"
+          ],
+          "activity": "ScratchJr खोलने से पहले अपनी नोटबुक में किसी एनीमेशन विचार के लिए 4-चरणीय चेकलिस्ट (स्क्रिप्ट, बैकग्राउंड, स्प्राइट, इवेंट) लिखें।",
+          "questions": [
+            {
+              "question": "निम्नलिखित में से कौन-सा प्रोजेक्ट कोडिंग चेकलिस्ट का चरण नहीं है?",
+              "options": [
+                "स्क्रिप्ट",
+                "बैकग्राउंड",
+                "साउंड रिकॉर्डिंग",
+                "स्प्राइट"
+              ],
+              "answer": 2,
+              "explanation": "वीडियो में बताई गई चेकलिस्ट के चार मुख्य चरण हैं: स्क्रिप्ट, बैकग्राउंड, स्प्राइट और इवेंट।"
+            },
+            {
+              "question": "यदि ScratchJr की लाइब्रेरी में मनचाहा स्प्राइट उपलब्ध न हो, तो क्या करना चाहिए?",
+              "options": [
+                "प्रोजेक्ट का विषय बदल दें",
+                "पेंट एडिटर की मदद से अपना खुद का स्प्राइट बनाएं",
+                "स्प्राइट जोड़ना पूरी तरह छोड़ दें",
+                "इंटरनेट से बाहरी फाइल डाउनलोड करें"
+              ],
+              "answer": 1,
+              "explanation": "ScratchJr में पेंट एडिटर की सुविधा होती है जिससे हम अपनी पसंद का स्प्राइट स्वयं बना सकते हैं।"
+            },
+            {
+              "question": "कोडिंग शुरू करने से पहले एल्गोरिदम बनाने का क्या उद्देश्य है?",
+              "options": [
+                "यह अपने आप ब्लॉक कोड बना देता है",
+                "यह प्रोजेक्ट की गतिविधियों को चरणबद्ध तरीके से स्पष्ट करता है",
+                "यह प्रोजेक्ट को क्लाउड पर सेव करता है",
+                "यह इंटरनेट कनेक्टिविटी जांचता है"
+              ],
+              "answer": 1,
+              "explanation": "एल्गोरिदम की मदद से हम समझ पाते हैं कि प्रोजेक्ट में कौन-कौन सी गतिविधियां किस क्रम में होंगी।"
+            }
+          ]
+        },
+        {
+          "title": "पेंट एडिटर में कस्टम स्प्राइट बनाना",
+          "start": 289,
+          "content": [
+            "डिफ़ॉल्ट नीले स्प्राइट (Tic) को हटाने के लिए उस पर लॉन्ग-प्रेस करें और दिखाई देने वाले लाल 'X' पर क्लिक करें।",
+            "कैरेक्टर लाइब्रेरी में पेंटब्रश आइकन पर क्लिक करके खाली कैनवास वाले पेंट एडिटर को खोलें।",
+            "आकृतियों (सर्कल, ट्रायंगल, रेक्टेंगल) की मदद से अपनी वस्तु का रेखाचित्र बनाएं।",
+            "आकारों को व्यवस्थित करने के लिए सेलेक्ट टूल, कोण बदलने के लिए रोटेट टूल, डुप्लिकेट बनाने के लिए स्टैम्प टूल और रंग भरने के लिए फिल टूल का उपयोग करें।"
+          ],
+          "activity": "ScratchJr के पेंट एडिटर में शेप, रोटेट और स्टैम्प टूल्स का अभ्यास करके 4 पंखों वाला एक पंखा तैयार करें।",
+          "questions": [
+            {
+              "question": "ScratchJr स्टेज से किसी स्प्राइट को कैसे हटाया जाता है?",
+              "options": [
+                "ग्रीन फ्लैग पर डबल-क्लिक करके",
+                "उसे स्क्रीन से बाहर खींचकर",
+                "स्प्राइट पर लॉन्ग-प्रेस करके लाल 'X' पर क्लिक करके",
+                "डिवाइस का पावर बटन दबाकर"
+              ],
+              "answer": 2,
+              "explanation": "स्प्राइट पर थोड़ी देर दबाए रखने (लॉन्ग-प्रेस) से लाल क्रॉस दिखता है, जिस पर टैप करके उसे हटाया जाता है।"
+            },
+            {
+              "question": "पेंट एडिटर में किसी बनाए गए आकार की हूबहू कॉपी (डुप्लिकेट) बनाने के लिए किस टूल का उपयोग किया जाता है?",
+              "options": [
+                "कट (कैंची) टूल",
+                "स्टैम्प टूल",
+                "कैमरा टूल",
+                "रोटेट टूल"
+              ],
+              "answer": 1,
+              "explanation": "स्टैम्प टूल चुने गए आकार की एक सटीक कॉपी बना देता है।"
+            },
+            {
+              "question": "बनाए गए आकार को किसी भी दिशा में घुमाने के लिए कौन-सा टूल इस्तेमाल होता है?",
+              "options": [
+                "रोटेट टूल",
+                "फिल बाल्टी टूल",
+                "लाइन मोटाई टूल",
+                "कैरेक्टर नाम टूल"
+              ],
+              "answer": 0,
+              "explanation": "रोटेट टूल की मदद से आकार को इच्छानुसार किसी भी कोण पर घुमाया जा सकता है।"
+            }
+          ]
+        },
+        {
+          "title": "एनीमेशन की कोडिंग और डिबगिंग",
+          "start": 736,
+          "content": [
+            "पंखों को घुमाने के लिए 'Start on Green Flag' ट्रिगरिंग ब्लॉक के साथ 'Turn Right' मोशन ब्लॉक जोड़ें।",
+            "स्प्राइट की गति को धीमा, मध्यम या तेज करने के लिए कंट्रोल ब्लॉक श्रेणी से 'Set Speed' ब्लॉक का उपयोग करें।",
+            "गतिविधि को लगातार चलाने के लिए एंड ब्लॉक श्रेणी से 'Repeat Forever' ब्लॉक लगाएं।",
+            "डिबगिंग नियम: यदि खंभा और पंखे एक ही स्प्राइट में बने हों तो पूरी पवनचक्की घूम जाती है। इसलिए पंखे और खंभे को दो अलग स्प्राइट बनाएं और केवल घूमने वाले पंखे पर कोडिंग करें।"
+          ],
+          "activity": "'Start on Green Flag', 'Turn Right', 'Set Speed' और 'Repeat Forever' ब्लॉक्स जोड़कर पवनचक्की की स्क्रिप्ट बनाएं और अलग-अलग स्पीड टेस्ट करें।",
+          "questions": [
+            {
+              "question": "'Set Speed' ब्लॉक किस ब्लॉक श्रेणी के अंतर्गत आता है?",
+              "options": [
+                "मोशन ब्लॉक्स (नीला)",
+                "कंट्रोल ब्लॉक्स (नारंगी)",
+                "ट्रिगरिंग ब्लॉक्स (पीला)",
+                "एंड ब्लॉक्स (लाल)"
+              ],
+              "answer": 1,
+              "explanation": "'Set Speed' नारंगी रंग के कंट्रोल ब्लॉक्स में मिलता है, जिससे गति धीमी, मध्यम या तेज की जा सकती है।"
+            },
+            {
+              "question": "शुरुआती परीक्षण में खंभे सहित पूरी पवनचक्की क्यों घूमने लगी थी?",
+              "options": [
+                "गति बहुत तेज कर दी गई थी",
+                "खंभा और पंखियां दोनों एक ही स्प्राइट में बना दिए गए थे",
+                "गलत एंड ब्लॉक लगाया गया था",
+                "बैकग्राउंड इंटरेक्टिव था"
+              ],
+              "answer": 1,
+              "explanation": "क्योंकि पंखे और खंभा एक ही स्प्राइट के रूप में बने थे, इसलिए टर्न ब्लॉक ने पूरी आकृति को एक साथ घुमा दिया।"
+            },
+            {
+              "question": "ScratchJr में स्थिर और गतिशील वस्तुओं की कोडिंग का मुख्य नियम क्या है?",
+              "options": [
+                "स्टेज के हर स्प्राइट में कोड ब्लॉक लगाना जरूरी है",
+                "केवल सक्रिय (गतिविधि करने वाले) स्प्राइट पर कोडिंग की जाती है, स्थिर स्प्राइट पर कोडिंग की आवश्यकता नहीं होती",
+                "स्थिर स्प्राइट पर हमेशा एंड ब्लॉक लगाना होता है",
+                "सभी स्प्राइट्स को एक ही लेयर में जोड़ना चाहिए"
+              ],
+              "answer": 1,
+              "explanation": "यदि कोई स्प्राइट स्थिर रहता है (जैसे खंभा), तो उस पर कोडिंग करने की कोई आवश्यकता नहीं होती।"
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "ScratchJr में घूमती पवनचक्की का प्रोजेक्ट बनाएं",
+        "intro": "इस सत्र में सीखी गई बातों का उपयोग करके ScratchJr में अपना खुद का पवनचक्की प्रोजेक्ट तैयार करें।",
+        "steps": [
+          "ScratchJr खोलें और '+' आइकन पर क्लिक करके नया प्रोजेक्ट शुरू करें।",
+          "डिफ़ॉल्ट स्प्राइट को हटाएं और 'Beach Sunset' बैकग्राउंड चुनें।",
+          "पेंट एडिटर खोलकर दो अलग-अलग स्प्राइट बनाएं: 1) घूमने वाली पंखियां, 2) स्थिर खंभा।",
+          "स्टेज पर खंभे को रखें और उसके ऊपर पंखियों को सही स्थान पर व्यवस्थित करें।",
+          "पंखियों वाले स्प्राइट में कोड जोड़ें: Green Flag -> Turn Right -> Set Speed -> Repeat Forever.",
+          "प्रेजेंटर मोड में जाकर प्रोजेक्ट चलाएं और अलग-अलग स्पीड (धीमी, मध्यम, तेज) पर जांचें।"
+        ],
+        "answerLabel": "प्रोजेक्ट का विवरण व अनुभव",
+        "placeholder": "बताएं कि आपने कस्टम स्प्राइट कैसे बनाए और पवनचक्की के लिए कौन-सी स्पीड सबसे अच्छी लगी...",
+        "checklist": {
+          "bg_set": "प्रोजेक्ट में Beach Sunset बैकग्राउंड जोड़ा गया",
+          "custom_sprites": "पंखियां और खंभा दो अलग-अलग कस्टम स्प्राइट के रूप में बनाए गए",
+          "blades_coded": "पंखियों में Green Flag, Turn Right, Set Speed और Repeat Forever कोड किया गया",
+          "pole_uncoded": "स्थिर खंभे पर कोई कोडिंग नहीं की गई",
+          "tested": "प्रेजेंटर मोड में अलग-अलग स्पीड के साथ प्रोजेक्ट की जांच की गई"
+        }
+      }
+    },
+    "youtube": "OjZPS0azePE"
+  },
+  "103": {
+    "category": "Digital Teaching",
+    "minutes": 15,
+    "video": "none",
+    "en": {
+      "title": "Scratch Jr Interface Overview",
+      "description": "Learn the interface and main components of Scratch Jr for teachers.",
+      "summary": [
+        "Understand the Scratch Jr home screen.",
+        "Explore stage area, sprite pane, block palette, and code area.",
+        "Learn how to use backgrounds and sprites."
+      ],
+      "lessons": [
+        {
+          "title": "Home Screen and New Project",
+          "start": 13,
+          "content": [
+            "The home screen displays all saved projects.",
+            "Click the plus button to create a new project.",
+            "Opening a new project displays the Scratch Jr interface."
+          ],
+          "activity": "Open Scratch Jr and create a new project using the plus button.",
+          "questions": [
+            {
+              "question": "What is shown on the home screen of Scratch Jr?",
+              "options": [
+                "Saved projects",
+                "Coding blocks only",
+                "Sprite creation tools",
+                "Background editor"
+              ],
+              "answer": 0,
+              "explanation": "The home screen displays all your saved projects."
+            },
+            {
+              "question": "How do you create a new project?",
+              "options": [
+                "Click the settings button",
+                "Click the plus button",
+                "Click the question mark",
+                "Click the home icon"
+              ],
+              "answer": 1,
+              "explanation": "Clicking the plus button creates a new project."
+            },
+            {
+              "question": "What appears after you open a new project?",
+              "options": [
+                "The Scratch Jr interface",
+                "The tutorial video",
+                "The game settings",
+                "The gallery"
+              ],
+              "answer": 0,
+              "explanation": "The Scratch Jr interface appears when you open a new project."
+            }
+          ]
+        },
+        {
+          "title": "Stage Area and Sprites",
+          "start": 33,
+          "content": [
+            "Stage area shows the project background, sprite, and activities.",
+            "Any character or object in a project is called a sprite.",
+            "Sprite pane shows all sprites included in the project."
+          ],
+          "activity": "Identify the stage area and sprite pane on your screen.",
+          "questions": [
+            {
+              "question": "What is displayed in the stage area?",
+              "options": [
+                "Only coding blocks",
+                "Background, sprite, and activities",
+                "Saved files list",
+                "Audio settings"
+              ],
+              "answer": 1,
+              "explanation": "The stage area displays the background, sprite, and their activities."
+            },
+            {
+              "question": "What is a sprite in Scratch Jr?",
+              "options": [
+                "A background theme",
+                "A coding block",
+                "A character or character part",
+                "An audio track"
+              ],
+              "answer": 2,
+              "explanation": "Any character or object used in the project is called a sprite."
+            },
+            {
+              "question": "Where are all the project sprites shown?",
+              "options": [
+                "Code area",
+                "Sprite pane",
+                "Background area",
+                "Home screen"
+              ],
+              "answer": 1,
+              "explanation": "Project sprites are shown in the sprite pane."
+            }
+          ]
+        },
+        {
+          "title": "Code Area, Block Palette, and Background Area",
+          "start": 59,
+          "content": [
+            "Block palette provides different coding blocks to direct sprites.",
+            "Code area is where coding blocks are joined to build projects.",
+            "Background area displays and lets you change project backgrounds."
+          ],
+          "activity": "Explore the block palette and code area by dragging a block.",
+          "questions": [
+            {
+              "question": "What is the purpose of the block palette?",
+              "options": [
+                "To choose backgrounds",
+                "To provide coding blocks",
+                "To display project title",
+                "To delete sprites"
+              ],
+              "answer": 1,
+              "explanation": "The block palette provides different coding blocks."
+            },
+            {
+              "question": "Where do you join blocks to build a project?",
+              "options": [
+                "Stage area",
+                "Sprite pane",
+                "Code area",
+                "Home screen"
+              ],
+              "answer": 2,
+              "explanation": "Coding blocks are joined in the code area."
+            },
+            {
+              "question": "Which area is used to change or add backgrounds?",
+              "options": [
+                "Background area",
+                "Sprite pane",
+                "Block palette",
+                "Code area"
+              ],
+              "answer": 0,
+              "explanation": "The background area is used to view and change project backgrounds."
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "Explore Scratch Jr Interface",
+        "intro": "Practice navigating the Scratch Jr interface as shown in the video.",
+        "steps": [
+          "Open Scratch Jr on your device.",
+          "Create a new project using the plus button.",
+          "Identify the stage area, sprite pane, block palette, and code area."
+        ],
+        "answerLabel": "Write your observations",
+        "placeholder": "Type what you observed in each area...",
+        "checklist": {
+          "step1": "Opened Scratch Jr home screen",
+          "step2": "Created a new project",
+          "step3": "Identified main interface areas"
+        }
+      }
+    },
+    "hi": {
+      "title": "स्क्रैच जूनियर इंटरफ़ेस का परिचय",
+      "description": "शिक्षकों के लिए स्क्रैच जूनियर के इंटरफ़ेस और मुख्य घटकों को समझें।",
+      "summary": [
+        "स्क्रैच जूनियर होम स्क्रीन को समझें।",
+        "स्टेज एरिया, स्प्राइट पेन, ब्लॉक पैलेट और कोड एरिया का पता लगाएं।",
+        "बैकग्राउंड और स्प्राइट्स का उपयोग करना सीखें।"
+      ],
+      "lessons": [
+        {
+          "title": "होम स्क्रीन और नया प्रोजेक्ट",
+          "start": 13,
+          "content": [
+            "होम स्क्रीन पर आपके सभी बनाए गए प्रोजेक्ट दिखाई देते हैं।",
+            "नया प्रोजेक्ट बनाने के लिए प्लस बटन पर क्लिक करें।",
+            "नया प्रोजेक्ट खोलते ही स्क्रैच जूनियर का इंटरफ़ेस दिखाई देता है।"
+          ],
+          "activity": "स्क्रैच जूनियर खोलें और प्लस बटन का उपयोग करके नया प्रोजेक्ट बनाएं।",
+          "questions": [
+            {
+              "question": "स्क्रैच जूनियर की होम स्क्रीन पर क्या दिखाई देता है?",
+              "options": [
+                "सभी बनाए गए प्रोजेक्ट",
+                "केवल कोडिंग ब्लॉक",
+                "स्प्राइट बनाने के टूल",
+                "बैकग्राउंड एडिटर"
+              ],
+              "answer": 0,
+              "explanation": "होम स्क्रीन पर आपके सभी बनाए गए प्रोजेक्ट दिखाई देते हैं।"
+            },
+            {
+              "question": "नया प्रोजेक्ट बनाने के लिए आप क्या करते हैं?",
+              "options": [
+                "सेटिंग्स बटन पर क्लिक करें",
+                "प्लस बटन पर क्लिक करें",
+                "प्रश्नचिह्न पर क्लिक करें",
+                "होम आइकन पर क्लिक करें"
+              ],
+              "answer": 1,
+              "explanation": "नया प्रोजेक्ट बनाने के लिए प्लस बटन पर क्लिक करते हैं।"
+            },
+            {
+              "question": "नया प्रोजेक्ट खोलने पर क्या दिखाई देता है?",
+              "options": [
+                "स्क्रैच जूनियर का इंटरफ़ेस",
+                "ट्यूटोरियल वीडियो",
+                "गेम सेटिंग्स",
+                "गैलरी"
+              ],
+              "answer": 0,
+              "explanation": "नया प्रोजेक्ट खोलने पर स्क्रैच जूनियर का इंटरफ़ेस दिखाई देता है।"
+            }
+          ]
+        },
+        {
+          "title": "स्टेज एरिया और स्प्राइट्स",
+          "start": 33,
+          "content": [
+            "स्टेज एरिया वह स्थान है जहाँ प्रोजेक्ट का बैकग्राउंड और स्प्राइट दिखते हैं।",
+            "प्रोजेक्ट में उपयोग किए जाने वाले पात्र को स्प्राइट कहा जाता है।",
+            "प्रोजेक्ट में शामिल सभी स्प्राइट्स स्प्राइट पेन में दिखाई देते हैं।"
+          ],
+          "activity": "अपनी स्क्रीन पर स्टेज एरिया और स्प्राइट पेन को पहचानें।",
+          "questions": [
+            {
+              "question": "स्टेज एरिया में क्या प्रदर्शित होता है?",
+              "options": [
+                "केवल कोडिंग ब्लॉक",
+                "बैकग्राउंड, स्प्राइट और उनकी गतिविधियाँ",
+                "सहेजे गए फ़ाइल की सूची",
+                "ऑडियो सेटिंग्स"
+              ],
+              "answer": 1,
+              "explanation": "स्टेज एरिया में प्रोजेक्ट का बैकग्राउंड, स्प्राइट और गतिविधियाँ दिखती हैं।"
+            },
+            {
+              "question": "स्क्रैच जूनियर में स्प्राइट किसे कहते हैं?",
+              "options": [
+                "एक बैकग्राउंड थीम",
+                "एक कोडिंग ब्लॉक",
+                "किसी पात्र या कैरेक्टर को",
+                "एक ऑडियो ट्रैक को"
+              ],
+              "answer": 2,
+              "explanation": "प्रोजेक्ट में उपयोग किए जाने वाले किसी भी पात्र को स्प्राइट कहा जाता है।"
+            },
+            {
+              "question": "प्रोजेक्ट के सभी स्प्राइट्स कहाँ दिखाई देते हैं?",
+              "options": [
+                "कोड एरिया",
+                "स्प्राइट पेन",
+                "बैकग्राउंड एरिया",
+                "होम स्क्रीन"
+              ],
+              "answer": 1,
+              "explanation": "प्रोजेक्ट में शामिल सभी स्प्राइट्स स्प्राइट पेन में दिखाई देते हैं।"
+            }
+          ]
+        },
+        {
+          "title": "कोड एरिया, ब्लॉक पैलेट और बैकग्राउंड एरिया",
+          "start": 59,
+          "content": [
+            "ब्लॉक पैलेट में अलग-अलग प्रकार के कोडिंग ब्लॉक उपलब्ध होते हैं।",
+            "कोड एरिया वह स्थान है जहाँ ब्लॉक जोड़कर प्रोजेक्ट बनाया जाता है।",
+            "बैकग्राउंड एरिया में प्रोजेक्ट के बैकग्राउंड दिखाई और बदले जाते हैं।"
+          ],
+          "activity": "ब्लॉक पैलेट और कोड एरिया का अन्वेषण करें।",
+          "questions": [
+            {
+              "question": "ब्लॉक पैलेट का क्या उपयोग है?",
+              "options": [
+                "बैकग्राउंड चुनने के लिए",
+                "कोडिंग ब्लॉक उपलब्ध कराने के लिए",
+                "प्रोजेक्ट का नाम लिखने के लिए",
+                "स्प्राइट हटाने के लिए"
+              ],
+              "answer": 1,
+              "explanation": "ब्लॉक पैलेट में अलग-अलग प्रकार के कोडिंग ब्लॉक उपलब्ध होते हैं।"
+            },
+            {
+              "question": "ब्लॉक जोड़कर प्रोजेक्ट कहाँ बनाया जाता है?",
+              "options": [
+                "स्टेज एरिया",
+                "स्प्राइट पेन",
+                "कोड एरिया",
+                "होम स्क्रीन"
+              ],
+              "answer": 2,
+              "explanation": "ब्लॉक जोड़कर जिस स्थान पर प्रोजेक्ट बनाया जाता है, उसे कोड एरिया कहते हैं।"
+            },
+            {
+              "question": "बैकग्राउंड बदलने के लिए किस भाग का उपयोग किया जाता है?",
+              "options": [
+                "बैकग्राउंड एरिया",
+                "स्प्राइट पेन",
+                "ब्लॉक पैलेट",
+                "कोड एरिया"
+              ],
+              "answer": 0,
+              "explanation": "बैकग्राउंड बदलने या नया बैकग्राउंड जोड़ने के लिए बैकग्राउंड एरिया का उपयोग होता है।"
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "स्क्रैच जूनियर इंटरफ़ेस का अभ्यास",
+        "intro": "वीडियो में दिखाए गए अनुसार स्क्रैच जूनियर के इंटरफ़ेस का अभ्यास करें।",
+        "steps": [
+          "अपने डिवाइस पर स्क्रैच जूनियर खोलें।",
+          "प्लस बटन का उपयोग करके एक नया प्रोजेक्ट बनाएं।",
+          "स्टेज एरिया, स्प्राइट पेन, ब्लॉक पैलेट और कोड एरिया को पहचानें।"
+        ],
+        "answerLabel": "अपने अनुभव लिखें",
+        "placeholder": "प्रत्येक भाग के बारे में आपने क्या समझा, यहाँ लिखें...",
+        "checklist": {
+          "step1": "स्क्रैच जूनियर होम स्क्रीन खोली",
+          "step2": "नया प्रोजेक्ट बनाया",
+          "step3": "मुख्य इंटरफ़ेस क्षेत्रों की पहचान की"
+        }
+      }
+    },
+    "youtube": "28pjq2Ci3Fo"
+  },
+  "104": {
+    "category": "Digital Teaching",
+    "minutes": 20,
+    "video": "none",
+    "en": {
+      "title": "Creating a Maze Game in ScratchJr",
+      "description": "Learn to design a maze game project using ScratchJr with custom sprites and message-passing blocks.",
+      "summary": [
+        "Reviewed ScratchJr interface and basic sprite controls.",
+        "Planned a maze game script, background, and sprites.",
+        "Created custom arrow direction sprites and maze background sprite.",
+        "Coded arrow key triggers and message sending for the rabbit and grass."
+      ],
+      "lessons": [
+        {
+          "title": "Planning the Maze Project",
+          "start": 0,
+          "content": [
+            "Greeted participants and reviewed prior learning about ScratchJr.",
+            "Introduced the classic snake/maze game concept.",
+            "Outlined the project checklist: script, background, sprites, and events.",
+            "Explained why the maze is created as a sprite rather than a background."
+          ],
+          "activity": "List the four items in the coding checklist for your upcoming project.",
+          "questions": [
+            {
+              "question": "What is the first item on the coding checklist?",
+              "options": [
+                "Background",
+                "Script",
+                "Sprite",
+                "Event"
+              ],
+              "answer": 1,
+              "explanation": "The video states that the first item on the checklist is script (स्क్రిप्ट)."
+            },
+            {
+              "question": "Why is the maze created as a sprite instead of a background?",
+              "options": [
+                "Backgrounds are too colourful",
+                "You cannot code on backgrounds in ScratchJr",
+                "Sprites are easier to draw",
+                "Backgrounds cannot be resized"
+              ],
+              "answer": 1,
+              "explanation": "The video explains that you cannot do coding on backgrounds in ScratchJr, so the maze must be a sprite."
+            },
+            {
+              "question": "What happens when the rabbit touches the maze line?",
+              "options": [
+                "It wins the game",
+                "It goes to another page with Game Over",
+                "The maze disappears",
+                "Nothing happens"
+              ],
+              "answer": 1,
+              "explanation": "The script specifies that touching the maze line brings up a page where Game Over is written."
+            }
+          ]
+        },
+        {
+          "title": "Setting Up Sprites and Arrow Keys",
+          "start": 712,
+          "content": [
+            "Opened a new project in ScratchJr and removed the default sprite.",
+            "Added the rabbit and grass sprites, resizing the rabbit using the shrink block.",
+            "Created custom direction arrow sprites (Up, Down, Right, Left) using the drawing tool.",
+            "Created the maze sprite using shapes and the brush tool, then resized it with the grow block."
+          ],
+          "activity": "Draw your own maze and direction arrows as sprites in ScratchJr.",
+          "questions": [
+            {
+              "question": "Which block was used to make the rabbit smaller on the stage?",
+              "options": [
+                "Grow block",
+                "Shrink block",
+                "Hide block",
+                "Move block"
+              ],
+              "answer": 1,
+              "explanation": "The teacher used the purple shrink block (शार्षिक ब्लॉक) to reduce the rabbit's size."
+            },
+            {
+              "question": "How were the direction arrow sprites created?",
+              "options": [
+                "Downloaded from the library",
+                "Drawn using triangles and rectangles",
+                "Imported from photos",
+                "Generated automatically"
+              ],
+              "answer": 1,
+              "explanation": "The teacher drew triangles and rectangles in the character editor to create the arrow sprites."
+            },
+            {
+              "question": "Which tool was used to make the maze sprite larger?",
+              "options": [
+                "Shrink block",
+                "Grow block",
+                "Brush tool",
+                "Rotate tool"
+              ],
+              "answer": 1,
+              "explanation": "The teacher used the grow block (ग्रो ब्लॉक) to make the maze sprite bigger."
+            }
+          ]
+        },
+        {
+          "title": "Coding Movement and Collisions",
+          "start": 1526,
+          "content": [
+            "Coded the Up arrow sprite using 'Start on Tap' and 'Send Message' blocks.",
+            "Coded the rabbit to move up, down, right, and left when receiving corresponding colour messages.",
+            "Coded the grass sprite to hide and show 'YOU WON!!!' when bumped by the rabbit.",
+            "Coded the maze sprite to go to the 'Game Over' page when bumped by the rabbit."
+          ],
+          "activity": "Complete the coding for all four arrow keys and collision events in your maze project.",
+          "questions": [
+            {
+              "question": "Which block triggers the action when an arrow key is tapped?",
+              "options": [
+                "Start on Green Flag",
+                "Start on Tap",
+                "Start on Bump",
+                "Send Message"
+              ],
+              "answer": 1,
+              "explanation": "The 'Start on Tap' block is used with the arrow keys to trigger movement."
+            },
+            {
+              "question": "What message is sent when the rabbit touches the grass?",
+              "options": [
+                "The grass detects a bump using 'Start on Bump'",
+                "An email is sent",
+                "A sound is played",
+                "The project restarts"
+              ],
+              "answer": 0,
+              "explanation": "The grass uses the 'Start on Bump' trigger block to know when the rabbit touches it."
+            },
+            {
+              "question": "How does the project switch to the Game Over page?",
+              "options": [
+                "Using the 'Go to page' block when bumping the maze",
+                "Pressing the stop button",
+                "Swiping the screen",
+                "Waiting for 10 seconds"
+              ],
+              "answer": 0,
+              "explanation": "The maze sprite uses 'Start on Bump' combined with the 'Go to page' block."
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "Build Your Maze Game",
+        "intro": "Practice what you learned by creating your own maze game in ScratchJr.",
+        "steps": [
+          "Open ScratchJr and start a new project.",
+          "Add the rabbit, grass, and maze sprites, plus four direction arrows.",
+          "Code the arrow keys to send messages to the rabbit.",
+          "Code the rabbit to move based on received messages.",
+          "Code the grass and maze sprites for winning and losing conditions."
+        ],
+        "answerLabel": "Project description",
+        "placeholder": "Write how your maze game works...",
+        "checklist": {
+          "script": "Script planned",
+          "background": "Background selected",
+          "sprites": "Sprites added",
+          "events": "Events coded"
+        }
+      }
+    },
+    "hi": {
+      "title": "स्क्रैच जूनियर में भूलभुलैया गेम बनाना",
+      "description": "कस्टम स्प्राइट्स और मैसेज-पासिंग ब्लॉक का उपयोग करके स्क्रैच जूनियर में भूलभुलैया गेम प्रोजेक्ट डिज़ाइन करना सीखें।",
+      "summary": [
+        "स्क्रैच जूनियर इंटरफ़ेस और बेसिक स्प्राइट नियंत्रणों की समीक्षा की।",
+        "भूलभुलैया गेम स्क्रिप्ट, बैकग्राउंड और स्प्राइट्स की योजना बनाई।",
+        "कस्टम तीर दिशा स्प्राइट्स और भूलभुलैया बैकग्राउंड स्प्राइट बनाए।",
+        "खरगोश और घास के लिए तीर कुंजी ट्रिगर और संदेश भेजने की कोडिंग की।"
+      ],
+      "lessons": [
+        {
+          "title": "भूलभुलैया प्रोजेक्ट की योजना",
+          "start": 0,
+          "content": [
+            "शिक्षकों का स्वागत किया और स्क्रैच जूनियर पर पिछली सीख की समीक्षा की।",
+            "क्लासिक सांप/भूलभुलैया गेम अवधारणा का परिचय दिया।",
+            "प्रोजेक्ट चेकलिस्ट की रूपरेखा तैयार की: स्क्रिप्ट, बैकग्राउंड, स्प्राइट और इवेंट।",
+            "समझाया कि भूलभुलैया को बैकग्राउंड के बजाय स्प्राइट के रूप में क्यों बनाया जाता है।"
+          ],
+          "activity": "अपने आगामी प्रोजेक्ट के लिए कोडिंग चेकलिस्ट में चार आइटमों की सूची बनाएं।",
+          "questions": [
+            {
+              "question": "कोडिंग चेकलिस्ट में पहला आइटम कौन सा है?",
+              "options": [
+                "बैकग्राउंड",
+                "स्क्रिप्ट",
+                "स्प्राइट",
+                "इवेंट"
+              ],
+              "answer": 1,
+              "explanation": "वीडियो में बताया गया है कि चेकलिस्ट में पहला आइटम स्क्रिप्ट (Script) है।"
+            },
+            {
+              "question": "भूलभुलैया को बैकग्राउंड के बजाय स्प्राइट के रूप में क्यों बनाया जाता है?",
+              "options": [
+                "बैकग्राउंड बहुत रंगीन होते हैं",
+                "स्क्रैच जूनियर में बैकग्राउंड पर कोडिंग नहीं की जा सकती",
+                "स्प्राइट्स को ड्रा करना आसान है",
+                "बैकग्राउंड का आकार बदला नहीं जा सकता"
+              ],
+              "answer": 1,
+              "explanation": "वीडियो में बताया गया है कि स्क्रैच जूनियर में बैकग्राउंड पर कोडिंग नहीं की जा सकती, इसलिए भूलभुलैया को स्प्राइट होना चाहिए।"
+            },
+            {
+              "question": "जब खरगोश भूलभुलैया की रेखा को छूता है तो क्या होता है?",
+              "options": [
+                "यह गेम जीत जाता है",
+                "यह गेम ओवर वाले दूसरे पेज पर चला जाता है",
+                "भूलभुलैया गायब हो जाती है",
+                "कुछ नहीं होता"
+              ],
+              "answer": 1,
+              "explanation": "स्क्रिप्ट निर्दिष्ट करती है कि भूलभुलैया की रेखा को छूने पर एक पेज आता है जिस पर गेम ओवर लिखा होता है।"
+            }
+          ]
+        },
+        {
+          "title": "स्प्राइट्स और एरो कीज़ सेट करना",
+          "start": 712,
+          "content": [
+            "स्क्रैच जूनियर में एक नया प्रोजेक्ट खोला और डिफ़ॉल्ट स्प्राइट को हटाया।",
+            "खरगोश और घास के स्प्राइट्स जोड़े, श्रिंक ब्लॉक का उपयोग करके खरगोश का आकार छोटा किया।",
+            "ड्राइंग टूल का उपयोग करके कस्टम दिशा तीर स्प्राइट्स (ऊपर, नीचे, दाएं, बाएं) बनाए।",
+            "आकृतियों और ब्रश टूल का उपयोग करके भूलभुलैया स्प्राइट बनाया, फिर ग्रो ब्लॉक से इसका आकार बड़ा किया।"
+          ],
+          "activity": "स्क्रैच जूनियर में अपने खुद के भूलभुलैया और दिशा तीर स्प्राइट बनाएं।",
+          "questions": [
+            {
+              "question": "स्टेज पर खरगोश को छोटा करने के लिए किस ब्लॉक का उपयोग किया गया था?",
+              "options": [
+                "ग्रो ब्लॉक",
+                "श्रिंक ब्लॉक",
+                "हाइड ब्लॉक",
+                "मूव ब्लॉक"
+              ],
+              "answer": 1,
+              "explanation": "शिक्षक ने खरगोश का आकार छोटा करने के लिए बैंगनी रंग के श्रिंक ब्लॉक (Shrink block) का उपयोग किया।"
+            },
+            {
+              "question": "दिशा तीर स्प्राइट्स कैसे बनाए गए थे?",
+              "options": [
+                "लाइब्रेरी से डाउनलोड किए गए",
+                "त्रिभुजों और आयतों का उपयोग करके ड्रा किए गए",
+                "फ़ोटो से आयात किए गए",
+                "स्वचालित रूप से जनरेट हुए"
+              ],
+              "answer": 1,
+              "explanation": "शिक्षक ने तीर स्प्राइट्स बनाने के लिए कैरेक्टर एडिटर में त्रिभुज और आयत ड्रा किए।"
+            },
+            {
+              "question": "भूलभुलैया स्प्राइट को बड़ा करने के लिए किस टूल का उपयोग किया गया था?",
+              "options": [
+                "श्रिंक ब्लॉक",
+                "ग्रो ब्लॉक",
+                "ब्रश टूल",
+                "रोटेट टूल"
+              ],
+              "answer": 1,
+              "explanation": "शिक्षक ने भूलभुलैया स्प्राइट को बड़ा करने के लिए ग्रो ब्लॉक (Grow block) का उपयोग किया।"
+            }
+          ]
+        },
+        {
+          "title": "मूवमेंट और कोलिजन की कोडिंग",
+          "start": 1526,
+          "content": [
+            "'Start on Tap' और 'Send Message' ब्लॉक का उपयोग करके अप एरो स्प्राइट की कोडिंग की।",
+            "संबंधित रंग संदेश प्राप्त होने पर ऊपर, नीचे, दाएं और बाएं जाने के लिए खरगोश की कोडिंग की।",
+            "खरगोश के टकराने पर घास को छिपाने और 'YOU WON!!!' दिखाने की कोडिंग की।",
+            "खरगोश के टकराने पर भूलभुलैया स्प्राइट को 'Game Over' पेज पर जाने के लिए कोड किया।"
+          ],
+          "activity": "अपने भूलभुलैया प्रोजेक्ट में चारों एरो कीज़ और कोलिजन इवेंट्स के लिए कोडिंग पूरी करें।",
+          "questions": [
+            {
+              "question": "एरो की टैप होने पर कौन सा ब्लॉक एक्शन को ट्रिगर करता है?",
+              "options": [
+                "Start on Green Flag",
+                "Start on Tap",
+                "Start on Bump",
+                "Send Message"
+              ],
+              "answer": 1,
+              "explanation": "मूवमेंट को ट्रिगर करने के लिए एरो कीज़ के साथ 'Start on Tap' ब्लॉक का उपयोग किया जाता है।"
+            },
+            {
+              "question": "खरगोश के घास को छूने पर कौन सा संदेश भेजा जाता है?",
+              "options": [
+                "घास 'Start on Bump' का उपयोग करके टक्कर का पता लगाती है",
+                "एक ईमेल भेजा जाता है",
+                "एक ध्वनि बजती है",
+                "प्रोजेक्ट रीस्टार्ट होता है"
+              ],
+              "answer": 0,
+              "explanation": "घास यह जानने के लिए 'Start on Bump' ट्रिगर ब्लॉक का उपयोग करती है कि खरगोश ने उसे कब छुआ है।"
+            },
+            {
+              "question": "प्रोजेक्ट गेम ओवर पेज पर कैसे स्विच होता है?",
+              "options": [
+                "भूलभुलैया से टकराने पर 'Go to page' ब्लॉक का उपयोग करके",
+                "स्टॉप बटन दबाकर",
+                "स्क्रीन स्वाइप करके",
+                "10 सेकंड प्रतीक्षा करके"
+              ],
+              "answer": 0,
+              "explanation": "भूलभुलैया स्प्राइट 'Go to page' ब्लॉक के साथ संयुक्त 'Start on Bump' का उपयोग करता है।"
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "अपना भूलभुलैया गेम बनाएं",
+        "intro": "स्क्रैच जूनियर में अपना खुद का भूलभुलैया गेम बनाकर जो सीखा उसका अभ्यास करें।",
+        "steps": [
+          "स्क्रैच जूनियर खोलें और एक नया प्रोजेक्ट शुरू करें।",
+          "खरगोश, घास और भूलभुलैया स्प्राइट्स, साथ ही चार दिशा तीर जोड़ें।",
+          "खरगोश को संदेश भेजने के लिए एरो कीज़ को कोड करें।",
+          "प्राप्त संदेशों के आधार पर स्थानांतरित करने के लिए खरगोश को कोड करें।",
+          "जीतने और हारने की स्थिति के लिए घास और भूलभुलैया स्प्राइट्स को कोड करें।"
+        ],
+        "answerLabel": "प्रोजेक्ट विवरण",
+        "placeholder": "लिखें कि आपका भूलभुलैया गेम कैसे काम करता है...",
+        "checklist": {
+          "script": "स्क्रिप्ट योजना बनाई गई",
+          "background": "बैकग्राउंड चुना गया",
+          "sprites": "स्प्राइट्स जोड़े गए",
+          "events": "इवेंट्स कोड किए गए"
+        }
+      }
+    },
+    "youtube": "7c_ve4k4wzU"
+  },
+  "105": {
+    "category": "Digital Teaching",
+    "minutes": 15,
+    "video": "none",
+    "en": {
+      "title": "Scratch Programming Session 2",
+      "description": "Learn to create your first Scratch coding project with backdrops, sprites, scripts, and events.",
+      "summary": [
+        "Review the Scratch interface areas like stage and block palette",
+        "Understand coding checklist parameters: script, backdrop, sprite, event",
+        "Create a jungle backdrop and bear sprite project",
+        "Use next costume, wait, and forever blocks for animation"
+      ],
+      "lessons": [
+        {
+          "title": "Scratch Interface Revision",
+          "start": 27,
+          "content": [
+            "Code area is where we code using blocks",
+            "Stage area displays the backdrop and sprite",
+            "Block palette contains colorful blocks for coding",
+            "Sprite pane is used to choose sprites and backdrops"
+          ],
+          "activity": "Review the four main areas of the Scratch interface.",
+          "questions": [
+            {
+              "question": "What is the area called where blocks are used for coding?",
+              "options": [
+                "Stage area",
+                "Code area",
+                "Block palette",
+                "Sprite pane"
+              ],
+              "answer": 1,
+              "explanation": "The code area is where blocks are placed to code sprites and backdrops."
+            },
+            {
+              "question": "Where do we view the backdrop and sprite?",
+              "options": [
+                "Code area",
+                "Sprite pane",
+                "Stage area",
+                "Block palette"
+              ],
+              "answer": 2,
+              "explanation": "The stage area is where the visual output of the project is displayed."
+            },
+            {
+              "question": "What is the purpose of the block palette?",
+              "options": [
+                "To choose sprites",
+                "To contain colorful blocks for coding",
+                "To display the final animation",
+                "To manage backdrops only"
+              ],
+              "answer": 1,
+              "explanation": "The block palette contains all the colorful blocks used for coding."
+            }
+          ]
+        },
+        {
+          "title": "Coding Checklist and Script",
+          "start": 123,
+          "content": [
+            "Coding checklist has four parameters: script, backdrop, sprite, and event",
+            "Script defines what is happening in the story",
+            "Backdrop defines where it is happening",
+            "Sprite defines who is doing it, and event defines what they are doing"
+          ],
+          "activity": "Define the four parameters of the coding checklist for your project.",
+          "questions": [
+            {
+              "question": "Which parameter in the coding checklist defines what is happening?",
+              "options": [
+                "Backdrop",
+                "Sprite",
+                "Event",
+                "Script"
+              ],
+              "answer": 3,
+              "explanation": "Script describes what is happening in the story."
+            },
+            {
+              "question": "What does the backdrop parameter answer?",
+              "options": [
+                "Where it is happening",
+                "Who is doing it",
+                "What is happening",
+                "How it is done"
+              ],
+              "answer": 0,
+              "explanation": "Backdrop specifies the location or background where the story takes place."
+            },
+            {
+              "question": "In the bear project, what is the script?",
+              "options": [
+                "A bear sitting in a cave",
+                "A bear in a jungle moving hands and feet slowly",
+                "A cat running in a room",
+                "A dog jumping in a park"
+              ],
+              "answer": 1,
+              "explanation": "The script is that a bear in a jungle is walking slowly moving its hands and feet."
+            }
+          ]
+        },
+        {
+          "title": "Backdrop and Sprite Selection",
+          "start": 239,
+          "content": [
+            "Select a forest backdrop for the jungle theme",
+            "Choose a bear sprite for the project",
+            "Delete the default cat sprite before starting",
+            "Search or browse categories to find appropriate backdrops and sprites"
+          ],
+          "activity": "Select a forest backdrop and a walking bear sprite in Scratch.",
+          "questions": [
+            {
+              "question": "What backdrop is chosen for the bear project?",
+              "options": [
+                "Desert",
+                "Forest",
+                "Beach",
+                "Space"
+              ],
+              "answer": 1,
+              "explanation": "A forest backdrop is selected to match the jungle theme."
+            },
+            {
+              "question": "Which sprite is chosen for the project?",
+              "options": [
+                "Cat",
+                "Dog",
+                "Bear",
+                "Elephant"
+              ],
+              "answer": 2,
+              "explanation": "A bear sprite is selected for the project."
+            },
+            {
+              "question": "What should be done with the default cat sprite?",
+              "options": [
+                "Keep it",
+                "Delete it",
+                "Resize it",
+                "Color it"
+              ],
+              "answer": 1,
+              "explanation": "The default cat sprite is deleted before adding the new sprite."
+            }
+          ]
+        },
+        {
+          "title": "Coding Blocks and Animation",
+          "start": 915,
+          "content": [
+            "Use 'when green flag clicked' event block to start the activity",
+            "Use 'move 10 steps' motion block to move the sprite forward",
+            "Use 'next costume' looks block to animate hands and feet",
+            "Use 'forever' and 'wait' control blocks for continuous and controlled movement"
+          ],
+          "activity": "Combine event, motion, looks, and control blocks to make the bear walk continuously.",
+          "questions": [
+            {
+              "question": "Which block is used to start the activity when the green flag is clicked?",
+              "options": [
+                "Motion block",
+                "Looks block",
+                "Events block",
+                "Control block"
+              ],
+              "answer": 2,
+              "explanation": "The 'when green flag clicked' block belongs to the Events category."
+            },
+            {
+              "question": "What does the 'next costume' block do?",
+              "options": [
+                "Changes the background",
+                "Changes the sprite's appearance to the next costume for animation",
+                "Stops the project",
+                "Makes the sprite move faster"
+              ],
+              "answer": 1,
+              "explanation": "The 'next costume' block updates the sprite's appearance to animate its movements."
+            },
+            {
+              "question": "Why is the 'forever' block used in the script?",
+              "options": [
+                "To make the bear walk continuously",
+                "To stop the bear",
+                "To change the backdrop",
+                "To add sound"
+              ],
+              "answer": 0,
+              "explanation": "The 'forever' block loops the movement so the bear walks continuously."
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "Create Your First Scratch Project",
+        "intro": "Use the blocks learned in this session to build your own walking bear project in Scratch. Use your creativity to make it even more interesting.",
+        "steps": [
+          "Open Scratch and delete the default cat sprite",
+          "Select a forest backdrop from the backdrop library",
+          "Add a walking bear sprite",
+          "Add the 'when green flag clicked', 'move 10 steps', 'next costume', 'wait', and 'forever' blocks",
+          "Test your project by clicking the green flag"
+        ],
+        "answerLabel": "Project Description",
+        "placeholder": "Describe your Scratch project here...",
+        "checklist": {
+          "script": "Script written",
+          "backdrop": "Backdrop selected",
+          "sprite": "Sprite chosen",
+          "event": "Events added",
+          "animation": "Animation tested"
+        }
+      }
+    },
+    "hi": {
+      "title": "स्क्रैच प्रोग्रामिंग सत्र 2",
+      "description": "बैकड्रॉप, स्प्राइट, स्क्रिप्ट और इवेंट्स के साथ अपना पहला स्क्रैच कोडिंग प्रोजेक्ट बनाना सीखें।",
+      "summary": [
+        "स्टेज और ब्लॉक पैलेट जैसे स्क्रैच इंटरफ़ेस क्षेत्रों का रिवीजन करें",
+        "कोडिंग चेकलिस्ट मापदंडों को समझें: स्क्रिप्ट, बैकड्रॉप, स्प्राइट, इवेंट",
+        "जंगल बैकड्रॉप और भालू स्प्राइट प्रोजेक्ट बनाएं",
+        "एनीमेशन के लिए next costume, wait और forever ब्लॉक का उपयोग करें"
+      ],
+      "lessons": [
+        {
+          "title": "स्क्रैच इंटरफ़ेस रिवीजन",
+          "start": 27,
+          "content": [
+            "कोड एरिया वह जगह है जहाँ हम ब्लॉक की मदद से कोडिंग करते हैं",
+            "स्टेज एरिया में हम बैकड्रॉप और स्प्राइट देख पाते हैं",
+            "ब्लॉक पैलेट में रंग-बिरंगे कोडिंग ब्लॉक मौजूद होते हैं",
+            "स्प्राइट पेन से हम स्प्राइट और बैकड्रॉप चुन सकते हैं"
+          ],
+          "activity": "स्क्रैच इंटरफ़ेस के चार मुख्य क्षेत्रों की समीक्षा करें।",
+          "questions": [
+            {
+              "question": "कोडिंग के लिए ब्लॉक का उपयोग कहाँ किया जाता है?",
+              "options": [
+                "स्टेज एरिया",
+                "कोड एरिया",
+                "ब्लॉक पैलेट",
+                "स्प्राइट पेन"
+              ],
+              "answer": 1,
+              "explanation": "कोड एरिया वह जगह है जहाँ स्प्राइट और बैकड्रॉप की कोडिंग की जाती है।"
+            },
+            {
+              "question": "बैकड्रॉप और स्प्राइट को कहाँ देखा जाता है?",
+              "options": [
+                "कोड एरिया",
+                "स्प्राइट पेन",
+                "स्टेज एरिया",
+                "ब्लॉक पैलेट"
+              ],
+              "answer": 2,
+              "explanation": "स्टेज एरिया वह क्षेत्र है जहाँ प्रोजेक्ट का विजुअल आउटपुट दिखाई देता है।"
+            },
+            {
+              "question": "ब्लॉक पैलेट का क्या उद्देश्य है?",
+              "options": [
+                "स्प्राइट चुनने के लिए",
+                "कोडिंग के लिए रंग-बिरंगे ब्लॉक रखने के लिए",
+                "अंतिम एनीमेशन दिखाने के लिए",
+                "केवल बैकड्रॉप प्रबंधित करने के लिए"
+              ],
+              "answer": 1,
+              "explanation": "ब्लॉक पैलेट में कोडिंग के लिए सभी रंग-बिरंगे ब्लॉक मौजूद होते हैं।"
+            }
+          ]
+        },
+        {
+          "title": "कोडिंग चेकलिस्ट और स्क्रिप्ट",
+          "start": 123,
+          "content": [
+            "कोडिंग चेकलिस्ट में चार पैरामीटर होते हैं: स्क्रिप्ट, बैकड्रॉप, स्प्राइट और इवेंट",
+            "स्क्रिप्ट बताता है कि कहानी में क्या हो रहा है",
+            "बैकड्रॉप बताता है कि वह कहाँ हो रहा है",
+            "स्प्राइट बताता है कि कौन कर रहे हैं, और इवेंट बताता है कि क्या कर रहे हैं"
+          ],
+          "activity": "अपने प्रोजेक्ट के लिए कोडिंग चेकलिस्ट के चार पैरामीटर परिभाषित करें।",
+          "questions": [
+            {
+              "question": "कोडिंग चेकलिस्ट में कौन सा पैरामीटर बताता है कि क्या हो रहा है?",
+              "options": [
+                "बैकड्रॉप",
+                "स्प्राइट",
+                "इवेंट",
+                "स्क्रिप्ट"
+              ],
+              "answer": 3,
+              "explanation": "स्क्रिप्ट यह बताता है कि कहानी में क्या हो रहा है।"
+            },
+            {
+              "question": "बैकड्रॉप पैरामीटर क्या उत्तर देता है?",
+              "options": [
+                "कहाँ हो रहा है?",
+                "कौन कर रहे हैं?",
+                "क्या हो रहा है?",
+                "कैसे किया जाता है?"
+              ],
+              "answer": 0,
+              "explanation": "बैकड्रॉप यह बताता है कि घटना कहाँ हो रही है।"
+            },
+            {
+              "question": "भालू प्रोजेक्ट में स्क्रिप्ट क्या है?",
+              "options": [
+                "एक गुफा में बैठा भालू",
+                "जंगल में एक भालू अपने हाथ और पैर आगे-पीछे करता हुआ धीरे-धीरे चल रहा है",
+                "एक कमरे में दौड़ती हुई बिल्ली",
+                "पार्क में कूदता हुआ कुत्ता"
+              ],
+              "answer": 1,
+              "explanation": "स्क्रिप्ट यह है कि जंगल में भालू अपने हाथ-पैर हिलाते हुए धीरे-धीरे चल रहा है।"
+            }
+          ]
+        },
+        {
+          "title": "बैकड्रॉप और स्प्राइट चयन",
+          "start": 239,
+          "content": [
+            "जंगल थीम के लिए फॉरेस्ट बैकड्रॉप चुनें",
+            "प्रोजेक्ट के लिए भालू स्प्राइट चुनें",
+            "शुरू करने से पहले डिफ़ॉल्ट बिल्ली स्प्राइट को हटाएं",
+            "उपयुक्त बैकड्रॉप और स्प्राइट खोजने के लिए श्रेणियां ब्राउज़ करें या खोजें"
+          ],
+          "activity": "स्क्रैच में एक फॉरेस्ट बैकड्रॉप और चलते हुए भालू का स्प्राइट चुनें।",
+          "questions": [
+            {
+              "question": "भालू प्रोजेक्ट के लिए कौन सा बैकड्रॉप चुना गया है?",
+              "options": [
+                "डेजर्ट",
+                "फॉरेस्ट",
+                "बीच",
+                "स्पेस"
+              ],
+              "answer": 1,
+              "explanation": "जंगल थीम से मेल खाने के लिए फॉरेस्ट बैकड्रॉप चुना गया है।"
+            },
+            {
+              "question": "प्रोजेक्ट के लिए कौन सा स्प्राइट चुना गया है?",
+              "options": [
+                "बिल्ली",
+                "कुत्ता",
+                "भालू",
+                "हाथी"
+              ],
+              "answer": 2,
+              "explanation": "प्रोजेक्ट के लिए भालू का स्प्राइट चुना गया है।"
+            },
+            {
+              "question": "डिफ़ॉल्ट बिल्ली स्प्राइट के साथ क्या करना चाहिए?",
+              "options": [
+                "इसे रखें",
+                "इसे हटाएं",
+                "इसका आकार बदलें",
+                "इसमें रंग भरें"
+              ],
+              "answer": 1,
+              "explanation": "नया स्प्राइट जोड़ने से पहले डिफ़ॉल्ट बिल्ली स्प्राइट को हटा दिया जाता है।"
+            }
+          ]
+        },
+        {
+          "title": "कोडिंग ब्लॉक और एनीमेशन",
+          "start": 915,
+          "content": [
+            "गतिविधि शुरू करने के लिए 'when green flag clicked' इवेंट ब्लॉक का उपयोग करें",
+            "स्प्राइट को आगे बढ़ाने के लिए 'move 10 steps' मोशन ब्लॉक का उपयोग करें",
+            "हाथ और पैर एनिमेट करने के लिए 'next costume' लुक्स ब्लॉक का उपयोग करें",
+            "निरंतर और नियंत्रित गति के लिए 'forever' और 'wait' कंट्रोल ब्लॉक का उपयोग करें"
+          ],
+          "activity": "भालू को लगातार चलाने के लिए इवेंट, मोशन, लुक्स और कंट्रोल ब्लॉक को मिलाएं।",
+          "questions": [
+            {
+              "question": "ग्रीन फ्लैग क्लिक होने पर गतिविधि शुरू करने के लिए किस ब्लॉक का उपयोग किया जाता है?",
+              "options": [
+                "मोशन ब्लॉक",
+                "लुक्स ब्लॉक",
+                "इवेंट्स ब्लॉक",
+                "कंट्रोल ब्लॉक"
+              ],
+              "answer": 2,
+              "explanation": "'when green flag clicked' ब्लॉक इवेंट्स श्रेणी से संबंधित है।"
+            },
+            {
+              "question": "'next costume' ब्लॉक क्या करता है?",
+              "options": [
+                "पृष्ठभूमि बदलता है",
+                "एनीमेशन के लिए स्प्राइट के रूप को अगले कॉस्ट्यूम में बदलता है",
+                "प्रोजेक्ट रोकता है",
+                "स्प्राइट की गति तेज करता है"
+              ],
+              "answer": 1,
+              "explanation": "'next costume' ब्लॉक स्प्राइट की गतिविधियों को एनिमेट करने के लिए उसका रूप बदलता है।"
+            },
+            {
+              "question": "स्क्रिप्ट में 'forever' ब्लॉक का उपयोग क्यों किया जाता है?",
+              "options": [
+                "भालू को लगातार चलाने के लिए",
+                "भालू को रोकने के लिए",
+                "बैकड्रॉप बदलने के लिए",
+                "आवाज़ जोड़ने के लिए"
+              ],
+              "answer": 0,
+              "explanation": "'forever' ब्लॉक लूप बनाता है जिससे भालू लगातार चलता रहता है।"
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "अपना पहला स्क्रैच प्रोजेक्ट बनाएं",
+        "intro": "स्क्रैच में अपना खुद का चलता हुआ भालू प्रोजेक्ट बनाने के लिए इस सत्र में सीखे गए ब्लॉकों का उपयोग करें। इसे और अधिक रोचक बनाने के लिए अपनी रचनात्मकता का उपयोग करें।",
+        "steps": [
+          "स्क्रैच खोलें और डिफ़ॉल्ट बिल्ली स्प्राइट हटाएं",
+          "बैकड्रॉप लाइब्रेरी से फॉरेस्ट बैकड्रॉप चुनें",
+          "चलते हुए भालू का स्प्राइट जोड़ें",
+          "'when green flag clicked', 'move 10 steps', 'next costume', 'wait' और 'forever' ब्लॉक जोड़ें",
+          "ग्रीन फ्लैग पर क्लिक करके अपने प्रोजेक्ट का परीक्षण करें"
+        ],
+        "answerLabel": "प्रोजेक्ट विवरण",
+        "placeholder": "यहाँ अपने स्क्रैच प्रोजेक्ट का वर्णन करें...",
+        "checklist": {
+          "script": "स्क्रिप्ट लिखी गई",
+          "backdrop": "बैकड्रॉप चुना गया",
+          "sprite": "स्प्राइट चुना गया",
+          "event": "इवेंट्स जोड़े गए",
+          "animation": "एनीमेशन का परीक्षण किया गया"
+        }
+      }
+    },
+    "youtube": "p2UeWMuD3G0"
+  },
+  "106": {
+    "category": "Digital Teaching",
+    "minutes": 16,
+    "video": "required",
+    "en": {
+      "title": "Scratch Coding: Creating a Musical Instrument Project",
+      "description": "Learn how to use new Scratch blocks and features to build an interactive musical instrument project with backdrop and sprite coding.",
+      "summary": [
+        "Review previous Scratch session learning including Next Costume, Wait, and Forever blocks.",
+        "Understand the coding checklist: Script, Backdrop, Sprite, and Event.",
+        "Build a musical instrument project with backdrop color changes and keyboard-triggered guitar sounds and costume changes."
+      ],
+      "lessons": [
+        {
+          "title": "Project Script and Checklist",
+          "start": 0,
+          "content": [
+            "Understand the coding checklist: Script (what happens), Backdrop (where it happens), Sprite (who is doing it), and Event (what is happening).",
+            "Review the script for the musical instrument project: clicking the green flag changes stage color, pressing keyboard buttons a and b plays different guitar sounds and shows the guitar playing."
+          ],
+          "activity": "Create a coding checklist for your new project by identifying the script, backdrop, sprite, and events.",
+          "questions": [
+            {
+              "question": "What does the 'Script' parameter in the coding checklist represent?",
+              "options": [
+                "Who is doing it",
+                "Where it happens",
+                "What is happening",
+                "Why it is happening"
+              ],
+              "answer": 2,
+              "explanation": "Script in the coding checklist defines what is happening in the project."
+            },
+            {
+              "question": "In the musical instrument project script, what happens when you press keyboard buttons a and b?",
+              "options": [
+                "The stage disappears",
+                "Different guitar sounds play and the guitar is shown playing",
+                "The cat sprite moves",
+                "The program closes"
+              ],
+              "answer": 1,
+              "explanation": "Pressing buttons a and b plays different guitar sounds and shows the guitar playing."
+            },
+            {
+              "question": "What is the backdrop used in the musical instrument project?",
+              "options": [
+                "A forest",
+                "A stage-like concert backdrop",
+                "A classroom",
+                "An underwater scene"
+              ],
+              "answer": 1,
+              "explanation": "The backdrop used is a stage-like concert backdrop."
+            }
+          ]
+        },
+        {
+          "title": "Backdrop and Sprite Algorithms",
+          "start": 219,
+          "content": [
+            "Choose a stage-like backdrop (concert) and code it to change colors using the Forever block and Wait block.",
+            "Select the red guitar as the sprite for the project.",
+            "Define the guitar's activity: playing different sounds when keyboard buttons a and b are pressed."
+          ],
+          "activity": "Select a concert backdrop and a red guitar sprite, then write down their respective algorithms.",
+          "questions": [
+            {
+              "question": "Which backdrop category was used to find the stage-like concert backdrop?",
+              "options": [
+                "Fantasy",
+                "Music",
+                "Sports",
+                "Space"
+              ],
+              "answer": 1,
+              "explanation": "The concert backdrop was selected from the Music category."
+            },
+            {
+              "question": "Can you do coding on backdrops in Scratch?",
+              "options": [
+                "No, backdrops cannot be coded",
+                "Yes, Scratch allows coding on backdrops",
+                "Only in Scratch Junior",
+                "Only using sprites"
+              ],
+              "answer": 1,
+              "explanation": "Unlike Scratch Junior, Scratch coding platform allows coding directly on backdrops."
+            },
+            {
+              "question": "What sprite is selected for the musical instrument project?",
+              "options": [
+                "A cat",
+                "A bear",
+                "A red electric guitar",
+                "A drum"
+              ],
+              "answer": 2,
+              "explanation": "A red electric guitar is selected as the sprite."
+            }
+          ]
+        },
+        {
+          "title": "Using New Scratch Blocks on Scratch Platform",
+          "start": 624,
+          "content": [
+            "Learn new blocks: 'When Key Pressed', 'Start Sound', 'Switch Costume To', and 'Change Color Effect By'.",
+            "Apply stage backdrop color changing with 'Change Color Effect By 25', 'Wait 1 seconds', and 'Forever' blocks.",
+            "Code sprite keyboard controls using 'When [a] Key Pressed' and 'Start Sound' blocks, and animate the guitar using 'Switch Costume To'."
+          ],
+          "activity": "Open Scratch, delete the default cat sprite, add a concert backdrop and red guitar sprite, and apply the new blocks to complete the project.",
+          "questions": [
+            {
+              "question": "Which block is used to change the stage color continuously with a delay?",
+              "options": [
+                "Next Costume block",
+                "Forever block with Change Color Effect By and Wait block",
+                "Start Sound block",
+                "When Key Pressed block"
+              ],
+              "answer": 1,
+              "explanation": "The Forever block combined with Change Color Effect By and Wait block controls stage color change."
+            },
+            {
+              "question": "What does the 'Switch Costume To' block do for the guitar sprite?",
+              "options": [
+                "Changes its color",
+                "Makes it bigger",
+                "Switches to the vibrating costume to show it playing",
+                "Deletes the sprite"
+              ],
+              "answer": 2,
+              "explanation": "Switch Costume To changes to the vibrating costume so the guitar appears to be playing."
+            },
+            {
+              "question": "Which category contains the 'When [space] Key Pressed' block?",
+              "options": [
+                "Looks",
+                "Sound",
+                "Events",
+                "Control"
+              ],
+              "answer": 2,
+              "explanation": "The 'When [space] Key Pressed' block is found in the Events category."
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "Build Your Own Musical Instrument Project",
+        "intro": "Use the blocks and features learned in this session to create your own musical instrument project on Scratch.",
+        "steps": [
+          "Open Scratch and remove the default cat sprite.",
+          "Choose a concert backdrop from the Music category.",
+          "Add a red electric guitar sprite to the stage.",
+          "Code the backdrop to change colors using Forever, Change Color Effect, and Wait blocks.",
+          "Code the guitar sprite using When Key Pressed, Start Sound, and Switch Costume To blocks.",
+          "Use your creativity to add more sprites, backdrops, or sounds."
+        ],
+        "answerLabel": "Project Description / Reflection",
+        "placeholder": "Describe your musical instrument project and how you used the new blocks...",
+        "checklist": {
+          "script": "Script defined (what happens)",
+          "backdrop": "Backdrop chosen and coded",
+          "sprite": "Sprite selected and animated",
+          "events": "Events and key triggers set"
+        }
+      }
+    },
+    "hi": {
+      "title": "स्क्रैच कोडिंग: वाद्य यंत्र प्रोजेक्ट बनाना",
+      "description": "बैकड्रॉप और स्प्राइट कोडिंग के साथ एक इंटरैक्टिव वाद्य यंत्र प्रोजेक्ट बनाने के लिए नए स्क्रैच ब्लॉक और फीचर्स का उपयोग करना सीखें।",
+      "summary": [
+        "नेक्स्ट कॉस्ट्यूम, वेट और फॉरएवर ब्लॉक सहित पिछले स्क्रैच सत्र के सीखने की समीक्षा करें।",
+        "कोडिंग चेकलिस्ट को समझें: स्क्रिप्ट, बैकड्रॉप, स्प्राइट और इवेंट।",
+        "बैकड्रॉप रंग परिवर्तन और कीबोर्ड-ट्रिगर गिटार ध्वनियों और कॉस्ट्यूम परिवर्तन के साथ एक वाद्य यंत्र प्रोजेक्ट बनाएं।"
+      ],
+      "lessons": [
+        {
+          "title": "प्रोजेक्ट की स्क्रिप्ट और चेकलिस्ट",
+          "start": 0,
+          "content": [
+            "कोडिंग चेकलिस्ट को समझें: स्क्रिप्ट (क्या हो रहा है), बैकड्रॉप (कहाँ हो रहा है), स्प्राइट (कौन कर रहे हैं), और इवेंट (क्या हो रहा है)।",
+            "वाद्य यंत्र प्रोजेक्ट की स्क्रिप्ट की समीक्षा करें: ग्रीन फ्लैग पर क्लिक करने से स्टेज का रंग बदलता है, कीबोर्ड बटन a और b दबाने से अलग गिटार ध्वनियाँ सुनाई देती हैं और गिटार बजता हुआ दिखाई देता है।"
+          ],
+          "activity": "स्क्रिप्ट, बैकड्रॉप, स्प्राइट और इवेंट की पहचान करके अपने नए प्रोजेक्ट के लिए कोडिंग चेकलिस्ट बनाएं।",
+          "questions": [
+            {
+              "question": "कोडिंग चेकलिस्ट में 'स्क्रिप्ट' पैरामीटर क्या दर्शाता है?",
+              "options": [
+                "कौन कर रहा है",
+                "कहाँ हो रहा है",
+                "क्या हो रहा है",
+                "क्यों हो रहा है"
+              ],
+              "answer": 2,
+              "explanation": "कोडिंग चेकलिस्ट में स्क्रिप्ट यह बताती है कि प्रोजेक्ट में क्या हो रहा है।"
+            },
+            {
+              "question": "वाद्य यंत्र प्रोजेक्ट स्क्रिप्ट में, कीबोर्ड बटन a और b दबाने पर क्या होता है?",
+              "options": [
+                "स्टेज गायब हो जाता है",
+                "अलग-अलग गिटार ध्वनियाँ बजती हैं और गिटार बजता हुआ दिखता है",
+                "कैट स्प्राइट चलता है",
+                "प्रोग्राम बंद हो जाता है"
+              ],
+              "answer": 1,
+              "explanation": "बटन a और b दबाने से अलग गिटार ध्वनियाँ बजती हैं और गिटार बजता हुआ दिखता है।"
+            },
+            {
+              "question": "वाद्य यंत्र प्रोजेक्ट में कौन सा बैकड्रॉप उपयोग किया गया है?",
+              "options": [
+                "एक जंगल",
+                "स्टेज जैसा कॉन्सर्ट बैकड्रॉप",
+                "एक कक्षा",
+                "एक पानी के नीचे का दृश्य"
+              ],
+              "answer": 1,
+              "explanation": "उपयोग किया गया बैकड्रॉप स्टेज जैसा कॉन्सर्ट बैकड्रॉप है।"
+            }
+          ]
+        },
+        {
+          "title": "बैकड्रॉप और स्प्राइट एल्गोरिदम",
+          "start": 219,
+          "content": [
+            "स्टेज जैसा बैकड्रॉप (कॉन्सर्ट) चुनें और फॉरएवर ब्लॉक तथा वेट ब्लॉक का उपयोग करके इसे रंग बदलने के लिए कोड करें।",
+            "प्रोजेक्ट के लिए स्प्राइट के रूप में लाल गिटार चुनें।",
+            "गिटार की गतिविधि को परिभाषित करें: कीबोर्ड बटन a और b दबाए जाने पर विभिन्न ध्वनियाँ बजाना।"
+          ],
+          "activity": "एक कॉन्सर्ट बैकड्रॉप और लाल गिटार स्प्राइट चुनें, फिर उनके संबंधित एल्गोरिदम लिखें।",
+          "questions": [
+            {
+              "question": "स्टेज जैसा कॉन्सर्ट बैकड्रॉप खोजने के लिए किस बैकड्रॉप श्रेणी का उपयोग किया गया था?",
+              "options": [
+                "फैंटेसी",
+                "म्यूजिक",
+                "स्पोर्ट्स",
+                "स्पेस"
+              ],
+              "answer": 1,
+              "explanation": "कॉन्सर्ट बैकड्रॉप को म्यूजिक श्रेणी से चुना गया था।"
+            },
+            {
+              "question": "क्या आप स्क्रैच में बैकड्रॉप पर कोडिंग कर सकते हैं?",
+              "options": [
+                "नहीं, बैकड्रॉप पर कोडिंग नहीं की जा सकती",
+                "हाँ, स्क्रैच बैकड्रॉप पर कोडिंग की अनुमति देता है",
+                "केवल स्क्रैच जूनियर में",
+                "केवल स्प्राइट का उपयोग करके"
+              ],
+              "answer": 1,
+              "explanation": "स्क्रैच जूनियर के विपरीत, स्क्रैच कोडिंग प्लेटफॉर्म सीधे बैकड्रॉप पर कोडिंग की अनुमति देता है।"
+            },
+            {
+              "question": "वाद्य यंत्र प्रोजेक्ट के लिए कौन सा स्प्राइट चुना गया है?",
+              "options": [
+                "एक बिल्ली",
+                "एक भालू",
+                "एक लाल इलेक्ट्रिक गिटार",
+                "एक ड्रम"
+              ],
+              "answer": 2,
+              "explanation": "स्प्राइट के रूप में लाल इलेक्ट्रिक गिटार चुना गया है।"
+            }
+          ]
+        },
+        {
+          "title": "स्क्रैच प्लेटफॉर्म पर नए स्क्रैच ब्लॉक का उपयोग करना",
+          "start": 624,
+          "content": [
+            "नए ब्लॉक सीखें: 'व्हेन की प्रेस्ड', 'स्टार्ट साउण्ड', 'स्विच कॉस्ट्यूम टू', और 'चेंज कलर इफेक्ट बाई'।",
+            "'चेंज कलर इफेक्ट बाई 25', 'वेट 1 सेकंड्स', और 'फॉरएवर' ब्लॉक के साथ स्टेज बैकड्रॉप रंग परिवर्तन लागू करें।",
+            "'व्हेन [a] की प्रेस्ड' और 'स्टार्ट साउण्ड' ब्लॉक का उपयोग करके स्प्राइट कीबोर्ड नियंत्रण कोड करें, और 'स्विच कॉस्ट्यूम टू' का उपयोग करके गिटार को एनिमेट करें।"
+          ],
+          "activity": "स्क्रैच खोलें, डिफ़ॉल्ट कैट स्प्राइट को हटा दें, कॉन्सर्ट बैकड्रॉप और लाल गिटार स्प्राइट जोड़ें, और प्रोजेक्ट पूरा करने के लिए नए ब्लॉक लागू करें।",
+          "questions": [
+            {
+              "question": "विलंब के साथ स्टेज का रंग लगातार बदलने के लिए किस ब्लॉक का उपयोग किया जाता है?",
+              "options": [
+                "नेक्स्ट कॉस्ट्यूम ब्लॉक",
+                "चेंज कलर इफेक्ट बाई और वेट ब्लॉक के साथ फॉरएवर ब्लॉक",
+                "स्टार्ट साउण्ड ब्लॉक",
+                "व्हेन की प्रेस्ड ब्लॉक"
+              ],
+              "answer": 1,
+              "explanation": "चेंज कलर इफेक्ट बाई और वेट ब्लॉक के साथ जुड़ा फॉरएवर ब्लॉक स्टेज के रंग परिवर्तन को नियंत्रित करता है।"
+            },
+            {
+              "question": "गिटार स्प्राइट के लिए 'स्विच कॉस्ट्यूम टू' ब्लॉक क्या करता है?",
+              "options": [
+                "इसका रंग बदलता है",
+                "इसे बड़ा बनाता है",
+                "यह दिखाने के लिए वाइब्रेटिंग कॉस्ट्यूम पर स्विच करता है कि यह बज रहा है",
+                "स्प्राइट को हटा देता है"
+              ],
+              "answer": 2,
+              "explanation": "स्विच कॉस्ट्यूम टू वाइब्रेटिंग कॉस्ट्यूम में बदल जाता है ताकि गिटार बजता हुआ प्रतीत हो।"
+            },
+            {
+              "question": "'व्हेन [स्पेस] की प्रेस्ड' ब्लॉक किस श्रेणी में मिलता है?",
+              "options": [
+                "लुक्स",
+                "साउंड",
+                "इवेंट्स",
+                "कंट्रोल"
+              ],
+              "answer": 2,
+              "explanation": "'व्हेन [स्पेस] की प्रेस्ड' ब्लॉक इवेंट्स श्रेणी में मिलता है।"
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "अपना खुद का वाद्य यंत्र प्रोजेक्ट बनाएं",
+        "intro": "स्क्रैच पर अपना खुद का वाद्य यंत्र प्रोजेक्ट बनाने के लिए इस सत्र में सीखे गए ब्लॉक और फीचर्स का उपयोग करें।",
+        "steps": [
+          "स्क्रैच खोलें और डिफ़ॉल्ट कैट स्प्राइट को हटा दें।",
+          "म्यूजिक श्रेणी से कॉन्सर्ट बैकड्रॉप चुनें।",
+          "स्टेज पर एक लाल इलेक्ट्रिक गिटार स्प्राइट जोड़ें।",
+          "फॉरएवर, चेंज कलर इफेक्ट और वेट ब्लॉक का उपयोग करके बैकड्रॉप को रंग बदलने के लिए कोड करें।",
+          "व्हेन की प्रेस्ड, स्टार्ट साउण्ड और स्विच कॉस्ट्यूम टू ब्लॉक का उपयोग करके गिटार स्प्राइट को कोड करें।",
+          "अधिक स्प्राइट, बैकड्रॉप या साउंड जोड़ने के लिए अपनी रचनात्मकता का उपयोग करें।"
+        ],
+        "answerLabel": "प्रोजेक्ट विवरण / प्रतिबिंब",
+        "placeholder": "अपने वाद्य यंत्र प्रोजेक्ट का वर्णन करें और बताएं कि आपने नए ब्लॉकों का उपयोग कैसे किया...",
+        "checklist": {
+          "script": "स्क्रिप्ट परिभाषित (क्या हो रहा है)",
+          "backdrop": "बैकड्रॉप चुना और कोड किया गया",
+          "sprite": "स्प्राइट चुना और एनिमेट किया गया",
+          "events": "इवेंट और की ट्रिगर सेट किए गए"
+        }
+      }
+    },
+    "youtube": "Bzz5WeQ-gzI"
+  },
+  "107": {
+    "category": "Digital Teaching",
+    "minutes": 20,
+    "video": "none",
+    "en": {
+      "title": "Introduction to Scratch Programming",
+      "description": "Learn the basics of the Scratch coding platform, its interface, sprites, backdrops, and coding blocks.",
+      "summary": [
+        "Scratch vs Scratch Junior",
+        "Scratch interface overview",
+        "Stage, sprite pane, block palette, and code area"
+      ],
+      "lessons": [
+        {
+          "title": "Scratch and Scratch Junior",
+          "start": 0,
+          "content": [
+            "Scratch and Scratch Junior are both block-based coding platforms.",
+            "Scratch has more blocks, features, and options than Scratch Junior.",
+            "Scratch allows building larger, more engaging, and interactive projects."
+          ],
+          "activity": "Compare Scratch and Scratch Junior features.",
+          "questions": [
+            {
+              "question": "What type of coding platforms are Scratch and Scratch Junior?",
+              "options": [
+                "Text-based",
+                "Block-based",
+                "Voice-controlled",
+                "Drawing-based"
+              ],
+              "answer": 1,
+              "explanation": "Both Scratch and Scratch Junior use visual coding blocks."
+            },
+            {
+              "question": "How does Scratch differ from Scratch Junior?",
+              "options": [
+                "Scratch has fewer blocks",
+                "Scratch is only for adults",
+                "Scratch has more blocks, features, and options",
+                "Scratch does not use blocks"
+              ],
+              "answer": 2,
+              "explanation": "Scratch offers more advanced blocks, features, and options."
+            },
+            {
+              "question": "What can you create in Scratch compared to Scratch Junior?",
+              "options": [
+                "Larger and more interactive projects",
+                "Only static images",
+                "Only audio recordings",
+                "Spreadsheets"
+              ],
+              "answer": 0,
+              "explanation": "Scratch enables bigger, more engaging, and interactive projects."
+            }
+          ]
+        },
+        {
+          "title": "Stage and Sprite Pane",
+          "start": 42,
+          "content": [
+            "Stage area shows the project background and sprite actions.",
+            "Sprite pane displays all sprites used in the project.",
+            "You can add, rename, and change size or direction of sprites."
+          ],
+          "activity": "Explore the stage and sprite pane in Scratch.",
+          "questions": [
+            {
+              "question": "What is the stage area used for in Scratch?",
+              "options": [
+                "Writing text notes",
+                "Showing project background and sprite actions",
+                "Choosing sound effects",
+                "Saving files"
+              ],
+              "answer": 1,
+              "explanation": "The stage area displays the visual output of the project."
+            },
+            {
+              "question": "What is any character or object in a Scratch project called?",
+              "options": [
+                "Stage",
+                "Backdrop",
+                "Sprite",
+                "Block"
+              ],
+              "answer": 2,
+              "explanation": "Characters or objects used in Scratch are called sprites."
+            },
+            {
+              "question": "What can you change for a sprite in the sprite pane?",
+              "options": [
+                "Name, size, and direction",
+                "Only the background color of the screen",
+                "The computer operating system",
+                "Internet speed"
+              ],
+              "answer": 0,
+              "explanation": "You can customize a sprite's name, size, and direction."
+            }
+          ]
+        },
+        {
+          "title": "Backdrops and Block Palette",
+          "start": 133,
+          "content": [
+            "Backdrops are the backgrounds used on the stage.",
+            "Block palette contains all coding blocks grouped by color and function.",
+            "Code area is where you snap blocks together to build projects."
+          ],
+          "activity": "Practice selecting backdrops and exploring coding blocks.",
+          "questions": [
+            {
+              "question": "What are backgrounds called in Scratch?",
+              "options": [
+                "Sprites",
+                "Backdrops",
+                "Palettes",
+                "Stages"
+              ],
+              "answer": 1,
+              "explanation": "Stage backgrounds in Scratch are known as backdrops."
+            },
+            {
+              "question": "Where do you find all coding blocks in Scratch?",
+              "options": [
+                "Sprite pane",
+                "Block palette",
+                "Stage area",
+                "File menu"
+              ],
+              "answer": 1,
+              "explanation": "The block palette houses all available coding blocks."
+            },
+            {
+              "question": "What do you do in the code area?",
+              "options": [
+                "Draw pictures",
+                "Connect coding blocks together",
+                "Record voiceovers",
+                "Select backdrops"
+              ],
+              "answer": 1,
+              "explanation": "The code area is where blocks are combined to build projects."
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "Explore Scratch Interface",
+        "intro": "Explore the Scratch interface and identify its key sections.",
+        "steps": [
+          "Open Scratch.",
+          "Locate the stage area, sprite pane, block palette, and code area."
+        ],
+        "answerLabel": "Description",
+        "placeholder": "Write your observations...",
+        "checklist": {
+          "stage": "Located stage",
+          "sprite": "Located sprite pane",
+          "palette": "Located block palette",
+          "code": "Located code area"
+        }
+      }
+    },
+    "hi": {
+      "title": "स्क्रैच प्रोग्रामिंग का परिचय",
+      "description": "स्क्रैच कोडिंग प्लेटफॉर्म, इसके इंटरफेस, स्प्राइट्स, बैकड्रॉप्स और कोडिंग ब्लॉक्स की मूल बातें सीखें।",
+      "summary": [
+        "स्क्रैच और स्क्रैच जूनियर",
+        "स्क्रैच इंटरफेस का अवलोकन",
+        "स्टेज, स्प्राइट पेन, ब्लॉक पैलेट और कोड एरिया"
+      ],
+      "lessons": [
+        {
+          "title": "स्क्रैच और स्क्रैच जूनियर",
+          "start": 0,
+          "content": [
+            "स्क्रैच और स्क्रैच जूनियर दोनों ब्लॉक-आधारित कोडिंग प्लेटफॉर्म हैं।",
+            "स्क्रैच में स्क्रैच जूनियर की तुलना में अधिक ब्लॉक्स, फीचर्स और विकल्प होते हैं।",
+            "स्क्रैच बड़े, अधिक रोचक और इंटरैक्टिव प्रोजेक्ट बनाने की अनुमति देता है।"
+          ],
+          "activity": "स्क्रैच और स्क्रैच जूनियर की विशेषताओं की तुलना करें।",
+          "questions": [
+            {
+              "question": "स्क्रैच और स्क्रैच जूनियर किस प्रकार के कोडिंग प्लेटफॉर्म हैं?",
+              "options": [
+                "टेक्स्ट-आधारित",
+                "ब्लॉक-आधारित",
+                "आवाज-नियंत्रित",
+                "ड्राइंग-आधारित"
+              ],
+              "answer": 1,
+              "explanation": "स्क्रैच और स्क्रैच जूनियर दोनों विजुअल कोडिंग ब्लॉक का उपयोग करते हैं।"
+            },
+            {
+              "question": "स्क्रैच, स्क्रैच जूनियर से कैसे अलग है?",
+              "options": [
+                "स्क्रैच में कम ब्लॉक होते हैं",
+                "स्क्रैच केवल वयस्कों के लिए है",
+                "स्क्रैच में अधिक ब्लॉक, फीचर्स और विकल्प होते हैं",
+                "स्क्रैच ब्लॉक का उपयोग नहीं करता"
+              ],
+              "answer": 2,
+              "explanation": "स्क्रैच अधिक उन्नत ब्लॉक, फीचर्स और विकल्प प्रदान करता है।"
+            },
+            {
+              "question": "स्क्रैच जूनियर की तुलना में आप स्क्रैच में क्या बना सकते हैं?",
+              "options": [
+                "बड़े और अधिक इंटरैक्टिव प्रोजेक्ट",
+                "केवल स्थिर छवियां",
+                "केवल ऑडियो रिकॉर्डिंग",
+                "स्प्रेडशीट"
+              ],
+              "answer": 0,
+              "explanation": "स्क्रैच बड़े, अधिक आकर्षक और इंटरैक्टिव प्रोजेक्ट्स को सक्षम बनाता है।"
+            }
+          ]
+        },
+        {
+          "title": "स्टेज और स्प्राइट पेन",
+          "start": 42,
+          "content": [
+            "स्टेज एरिया प्रोजेक्ट का बैकग्राउंड और पात्रों की गतिविधियां दिखाता है।",
+            "स्प्राइट पेन प्रोजेक्ट में उपयोग किए जाने वाले सभी स्प्राइट्स को प्रदर्शित करता है।",
+            "आप स्प्राइट्स का नाम, आकार (Size) और दिशा (Direction) बदल सकते हैं।"
+          ],
+          "activity": "स्क्रैच में स्टेज और स्प्राइट पेन का अन्वेषण करें।",
+          "questions": [
+            {
+              "question": "स्क्रैच में स्टेज एरिया का उपयोग किस लिए किया जाता है?",
+              "options": [
+                "टेक्स्ट नोट्स लिखने के लिए",
+                "प्रोजेक्ट का बैकग्राउंड और स्प्राइट गतिविधियां दिखाने के लिए",
+                "ध्वनि प्रभाव चुनने के लिए",
+                "फाइलें सहेजने के लिए"
+              ],
+              "answer": 1,
+              "explanation": "स्टेज एरिया प्रोजेक्ट का विजुअल आउटपुट प्रदर्शित करता है।"
+            },
+            {
+              "question": "स्क्रैच प्रोजेक्ट में उपयोग किए जाने वाले किसी भी पात्र या को क्या कहा जाता है?",
+              "options": [
+                "स्टेज",
+                "बैकड्रॉप",
+                "स्प्राइट",
+                "ब्लॉक"
+              ],
+              "answer": 2,
+              "explanation": "स्क्रैच में उपयोग किए जाने वाले पात्रों या वस्तुओं को स्प्राइट कहा जाता है।"
+            },
+            {
+              "question": "आप स्प्राइट पेन में किसी स्प्राइट के लिए क्या बदल सकते हैं?",
+              "options": [
+                "नाम, आकार और दिशा",
+                "केवल स्क्रीन का बैकग्राउंड रंग",
+                "कंप्यूटर ऑपरेटिंग सिस्टम",
+                "इंटरनेट की गति"
+              ],
+              "answer": 0,
+              "explanation": "आप किसी स्प्राइट का नाम, आकार और दिशा कस्टमाइज़ कर सकते हैं।"
+            }
+          ]
+        },
+        {
+          "title": "बैकड्रॉप्स और ब्लॉक पैलेट",
+          "start": 133,
+          "content": [
+            "बैकड्रॉप्स वे बैकग्राउंड हैं जो स्टेज पर उपयोग किए जाते हैं।",
+            "ब्लॉक पैलेट में रंग और कार्य के अनुसार सभी कोडिंग ब्लॉक उपलब्ध होते हैं।",
+            "कोड एरिया वह जगह है जहाँ हम प्रोजेक्ट बनाने के लिए ब्लॉक जोड़ते हैं।"
+          ],
+          "activity": "बैकड्रॉप चुनने और कोडिंग ब्लॉक देखने का अभ्यास करें।",
+          "questions": [
+            {
+              "question": "स्क्रैच में बैकग्राउंड को क्या कहा जाता है?",
+              "options": [
+                "स्प्राइट्स",
+                "बैकड्रॉप्स",
+                "पैलेट्स",
+                "स्टेजेस"
+              ],
+              "answer": 1,
+              "explanation": "स्क्रैच में स्टेज के बैकग्राउंड को बैकड्रॉप्स कहा जाता है।"
+            },
+            {
+              "question": "स्क्रैच में सभी कोडिंग ब्लॉक कहाँ मिलते हैं?",
+              "options": [
+                "स्प्राइट पेन",
+                "ब्लॉक पैलेट",
+                "स्टेज एरिया",
+                "फाइल मेनू"
+              ],
+              "answer": 1,
+              "explanation": "ब्लॉक पैलेट में सभी उपलब्ध कोडिंग ब्लॉक होते हैं।"
+            },
+            {
+              "question": "आप कोड एरिया में क्या करते हैं?",
+              "options": [
+                "चित्र बनाते हैं",
+                "कोडिंग ब्लॉक को आपस में जोड़ते हैं",
+                "वॉイスओवर रिकॉर्ड करते हैं",
+                "बैकड्रॉप चुनते हैं"
+              ],
+              "answer": 1,
+              "explanation": "कोड एरिया में प्रोजेक्ट बनाने के लिए ब्लॉक जोड़े जाते हैं।"
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "स्क्रैच इंटरफेस का अन्वेषण करें",
+        "intro": "स्क्रैच इंटरफेस का अन्वेषण करें और इसके मुख्य भागों की पहचान करें।",
+        "steps": [
+          "स्क्रैच खोलें।",
+          "स्टेज एरिया, स्प्राइट पेन, ब्लॉक पैलेट और कोड एरिया का पता लगाएं।"
+        ],
+        "answerLabel": "विवरण",
+        "placeholder": "अपने अवलोकन लिखें...",
+        "checklist": {
+          "stage": "स्टेज ढूंढ लिया",
+          "sprite": "स्प्राइट पेन ढूंढ लिया",
+          "palette": "ब्लॉक पैलेट ढूंढ लिया",
+          "code": "कोड एरिया ढूंढ लिया"
+        }
+      }
+    },
+    "youtube": "ohV6EuneSBo"
+  },
+  "108": {
+    "category": "Digital Teaching",
+    "minutes": 28,
+    "video": "none",
+    "en": {
+      "title": "Scratch Coordinates and Interactive Projects",
+      "description": "Learn how to teach Scratch coordinates and build interactive coordinate-based projects.",
+      "summary": [
+        "Understand grid systems and coordinate planes.",
+        "Explore X and Y axes values and positive/negative numbers.",
+        "Use new Scratch blocks: when this sprite clicked, broadcast message, go to x y, and glide to x y.",
+        "Create interactive projects involving sprite movement and coordinates."
+      ],
+      "lessons": [
+        {
+          "title": "Understanding Grid Systems and Coordinates",
+          "start": 118,
+          "content": [
+            "Use maps and grid systems to locate positions.",
+            "Identify horizontal (x-axis) and vertical (y-axis) lines.",
+            "Understand positive and negative values on x and y axes."
+          ],
+          "activity": "Help Pinky and Nikku find treasure locations on a map using coordinates.",
+          "questions": [
+            {
+              "question": "What is the horizontal line on a grid system called?",
+              "options": [
+                "y-axis",
+                "x-axis",
+                "Origin",
+                "Grid line"
+              ],
+              "answer": 1,
+              "explanation": "The horizontal line on a grid system is called the x-axis."
+            },
+            {
+              "question": "Where x and y axes meet, what are their values?",
+              "options": [
+                "(1, 1)",
+                "(0, 1)",
+                "(0, 0)",
+                "(-1, -1)"
+              ],
+              "answer": 2,
+              "explanation": "Where both axes meet at the center, both x and y are zero, written as (0, 0)."
+            },
+            {
+              "question": "How are coordinates written?",
+              "options": [
+                "y-axis first, then x-axis",
+                "x-axis first, then y-axis",
+                "Any order",
+                "Only x-axis"
+              ],
+              "answer": 1,
+              "explanation": "Coordinates are written by first counting the x-axis value and then the y-axis value, separated by a comma."
+            }
+          ]
+        },
+        {
+          "title": "Planning the Coordinate Project",
+          "start": 717,
+          "content": [
+            "Follow the coding checklist: Script, Backdrop, Sprite, Event.",
+            "Choose the XY-grid backdrop for coordinate projects.",
+            "Identify sprites: a boy character, two treasure items (crystal and gift), and two buttons."
+          ],
+          "activity": "Create the checklist and select the backdrop and sprites for the coordinate project.",
+          "questions": [
+            {
+              "question": "What is the first step in the coding checklist?",
+              "options": [
+                "Backdrop",
+                "Sprite",
+                "Script",
+                "Event"
+              ],
+              "answer": 2,
+              "explanation": "Script is the first item on the coding checklist: What is happening?"
+            },
+            {
+              "question": "Which backdrop is best suited for coordinate projects?",
+              "options": [
+                "Blue Sky",
+                "XY-grid",
+                "Galaxy",
+                "Chalkboard"
+              ],
+              "answer": 1,
+              "explanation": "The XY-grid backdrop shows coordinate axes clearly for grid-based projects."
+            },
+            {
+              "question": "Why are two separate buttons needed in this project?",
+              "options": [
+                "To make the screen colorful",
+                "Because there are two different treasure locations",
+                "Because Scratch requires two buttons",
+                "To play sounds"
+              ],
+              "answer": 1,
+              "explanation": "Two buttons are needed because there are two different treasures at separate coordinates."
+            }
+          ]
+        },
+        {
+          "title": "Coding Sprites and Buttons in Scratch",
+          "start": 1429,
+          "content": [
+            "Set up the boy sprite to start at (0,0) when the green flag is clicked.",
+            "Edit button costumes to display the coordinate values.",
+            "Use broadcast message, 'when this sprite clicked', and 'glide' blocks to move the boy to the treasure."
+          ],
+          "activity": "Build the complete Scratch project using new blocks for broadcasting messages and gliding to coordinates.",
+          "questions": [
+            {
+              "question": "Which block is used to make a sprite move smoothly to a specific coordinate?",
+              "options": [
+                "move 10 steps",
+                "glide 1 secs to x: y:",
+                "point towards",
+                "change x by"
+              ],
+              "answer": 1,
+              "explanation": "The glide block makes the sprite slide smoothly to the specified x and y coordinates."
+            },
+            {
+              "question": "What block is used to send a message when a button sprite is clicked?",
+              "options": [
+                "broadcast message",
+                "play sound",
+                "say hello",
+                "wait 1 secs"
+              ],
+              "answer": 0,
+              "explanation": "The broadcast block sends a message from the button to trigger movement in another sprite."
+            },
+            {
+              "question": "How does the boy sprite know which treasure to go to when a button is clicked?",
+              "options": [
+                "By guessing randomly",
+                "By receiving the specific broadcast message",
+                "By touching the mouse",
+                "By waiting for 5 seconds"
+              ],
+              "answer": 1,
+              "explanation": "The boy sprite uses 'when I receive [message]' to respond to the broadcast from the correct button."
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "Create a Coordinate Treasure Hunt Project",
+        "intro": "Apply what you learned by building a coordinate-based treasure hunt project in Scratch.",
+        "steps": [
+          "Open Scratch and select the XY-grid backdrop.",
+          "Add a character sprite and two treasure sprites at different coordinates.",
+          "Add two button sprites and edit their costumes to show the treasure coordinates.",
+          "Code the buttons to broadcast messages and the character to glide to the correct coordinates when clicked."
+        ],
+        "answerLabel": "Project Description",
+        "placeholder": "Describe your Scratch coordinate project...",
+        "checklist": {
+          "backdrop": "XY-grid backdrop added",
+          "sprites": "Character, treasures, and buttons added",
+          "costumes": "Button costumes edited with coordinates",
+          "code": "Broadcast and glide blocks programmed correctly"
+        }
+      }
+    },
+    "hi": {
+      "title": "Scratch कोऑर्डिनेट्स और इंटरएक्टिव प्रोजेक्ट्स",
+      "description": "सीखें कि Scratch कोऑर्डिनेट्स कैसे पढ़ाएं और इंटरएक्टिव कोऑर्डिनेट-आधारित प्रोजेक्ट्स कैसे बनाएं।",
+      "summary": [
+        "ग्रिड सिस्टम और कोऑर्डिनेट प्लेन को समझें।",
+        "X और Y अक्ष के मान और धनात्मक/ऋणात्मक संख्याओं को जानें।",
+        "नए Scratch ब्लॉक का उपयोग करें: जब यह स्प्राइट क्लिक हो, ब्रॉडकास्ट मैसेज, x y पर जाएं, और x y पर ग्लाइड करें।",
+        "स्प्राइट मूवमेंट और कोऑर्डिनेट्स वाले इंटरएक्टिव प्रोजेक्ट्स बनाएं।"
+      ],
+      "lessons": [
+        {
+          "title": "ग्रिड सिस्टम और कोऑर्डिनेट्स को समझना",
+          "start": 118,
+          "content": [
+            "स्थिति का पता लगाने के लिए मैप और ग्रिड सिस्टम का उपयोग करें।",
+            "क्षैतिज (x-अक्ष) और लंबवत (y-अक्ष) रेखाओं की पहचान करें।",
+            "x और y अक्ष पर धनात्मक और ऋणात्मक मानों को समझें।"
+          ],
+          "activity": "कोऑर्डिनेट्स का उपयोग करके पिंकी और निकू को मैप पर खजाने की सही जगह खोजने में मदद करें।",
+          "questions": [
+            {
+              "question": "ग्रिड सिस्टम पर क्षैतिज रेखा को क्या कहते हैं?",
+              "options": [
+                "y-अक्ष",
+                "x-अक्ष",
+                "मूल बिंदु",
+                "ग्रिड लाइन"
+              ],
+              "answer": 1,
+              "explanation": "ग्रिड सिस्टम पर क्षैतिज रेखा को x-अक्ष कहते हैं।"
+            },
+            {
+              "question": "जहाँ x और y अक्ष मिलते हैं, वहाँ उनके मान क्या होते हैं?",
+              "options": [
+                "(1, 1)",
+                "(0, 1)",
+                "(0, 0)",
+                "(-1, -1)"
+              ],
+              "answer": 2,
+              "explanation": "जहाँ दोनों अक्ष केंद्र में मिलते हैं, वहाँ x और y दोनों शून्य होते हैं, जिसे (0, 0) लिखा जाता है।"
+            },
+            {
+              "question": "कोऑर्डिनेट्स कैसे लिखे जाते हैं?",
+              "options": [
+                "पहले y-अक्ष, फिर x-अक्ष",
+                "पहले x-अक्ष, फिर y-अक्ष",
+                "किसी भी क्रम में",
+                "केवल x-अक्ष"
+              ],
+              "answer": 1,
+              "explanation": "कोऑर्डिनेट्स लिखने के लिए पहले x-अक्ष के मान को और फिर y-अक्ष के मान को अल्पविराम से अलग करके लिखा जाता है।"
+            }
+          ]
+        },
+        {
+          "title": "कोऑर्डिनेट प्रोजेक्ट की योजना बनाना",
+          "start": 717,
+          "content": [
+            "कोडिंग की चेकलिस्ट का पालन करें: स्क्रिप्ट, बैकड्रॉप, स्प्राइट, इवेंट।",
+            "कोऑर्डिनेट प्रोजेक्ट्स के लिए XY-grid बैकड्रॉप चुनें।",
+            "स्प्राइट्स पहचानें: एक लड़का, दो खजाने (क्रिस्टल और गिफ्ट), और दो बटन।"
+          ],
+          "activity": "कोऑर्डिनेट प्रोजेक्ट के लिए चेकलिस्ट बनाएं और बैकड्रॉप व स्प्राइट्स चुनें।",
+          "questions": [
+            {
+              "question": "कोडिंग चेकलिस्ट में पहला चरण क्या है?",
+              "options": [
+                "बैकड्रॉप",
+                "स्प्राइट",
+                "स्क्रिप्ट",
+                "इवेंट"
+              ],
+              "answer": 2,
+              "explanation": "स्क्रिप्ट कोडिंग चेकलिस्ट का पहला आइटम है: क्या हो रहा है?"
+            },
+            {
+              "question": "कोऑर्डिनेट प्रोजेक्ट के लिए कौन सा बैकड्रॉप सबसे उपयुक्त है?",
+              "options": [
+                "ब्लू स्काई",
+                "XY-grid",
+                "गैलेक्सी",
+                "चॉकबोर्ड"
+              ],
+              "answer": 1,
+              "explanation": "XY-grid बैकड्रॉप ग्रिड-आधारित प्रोजेक्ट्स के लिए कोऑर्डिनेट अक्षों को स्पष्ट रूप से दिखाता है।"
+            },
+            {
+              "question": "इस प्रोजेक्ट में दो अलग-अलग बटनों की आवश्यकता क्यों है?",
+              "options": [
+                "स्क्रीन को रंगीन बनाने के लिए",
+                "क्योंकि दो अलग-अलग स्थानों पर दो खजाने हैं",
+                "क्योंकि Scratch के लिए दो बटन जरूरी हैं",
+                "ध्वनि बजाने के लिए"
+              ],
+              "answer": 1,
+              "explanation": "दो बटनों की आवश्यकता इसलिए है क्योंकि दो अलग-अलग स्थानों पर दो अलग खजाने हैं जिन तक पहुँचने के लिए अलग कोऑर्डिनेट्स चाहिए।"
+            }
+          ]
+        },
+        {
+          "title": "Scratch में स्प्राइट्स और बटन्स की कोडिंग करना",
+          "start": 1429,
+          "content": [
+            "ग्रीन फ्लैग क्लिक होने पर लड़के के स्प्राइट को (0,0) से शुरू करने के लिए सेट करें.",
+            "बटन के कॉस्ट्यूम्स को एडिट करके कोऑर्डिनेट मान प्रदर्शित करें।",
+            "लड़के को खजाने तक ले जाने के लिए ब्रॉडकास्ट मैसेज, 'when this sprite clicked', और 'glide' ब्लॉकों का उपयोग करें।"
+          ],
+          "activity": "मैसेज भेजने और कोऑर्डिनेट्स पर ग्लाइड करने के लिए नए ब्लॉकों का उपयोग करके पूरा Scratch प्रोजेक्ट बनाएं।",
+          "questions": [
+            {
+              "question": "किसी स्प्राइट को किसी विशिष्ट कोऑर्डिनेट पर सुचारू रूप से ले जाने के लिए किस ब्लॉक का उपयोग किया जाता है?",
+              "options": [
+                "move 10 steps",
+                "glide 1 secs to x: y:",
+                "point towards",
+                "change x by"
+              ],
+              "answer": 1,
+              "explanation": "glide ब्लॉक स्प्राइट को निर्दिष्ट x और y कोऑर्डिनेट्स पर सरकते हुए जाने में मदद करता है।"
+            },
+            {
+              "question": "जब कोई बटन स्प्राइट क्लिक किया जाता है, तो संदेश भेजने के लिए किस ब्लॉक का उपयोग होता है?",
+              "options": [
+                "broadcast message",
+                "play sound",
+                "say hello",
+                "wait 1 secs"
+              ],
+              "answer": 0,
+              "explanation": "broadcast ब्लॉक बटन से दूसरे स्प्राइट को संदेश भेजने के लिए उपयोग किया जाता है।"
+            },
+            {
+              "question": "बटन क्लिक होने पर लड़के के स्प्राइट को कैसे पता चलता है कि किस खजाने तक जाना है?",
+              "options": [
+                "यादृच्छिक रूप से अनुमान लगाकर",
+                "विशिष्ट ब्रॉडकास्ट मैसेज प्राप्त करके",
+                "माउस को छूकर",
+                "5 सेकंड प्रतीक्षा करके"
+              ],
+              "answer": 1,
+              "explanation": "लड़के का स्प्राइट सही बटन से आए ब्रॉडकास्ट का जवाब देने के लिए 'when I receive [message]' का उपयोग करता है।"
+            }
+          ]
+        }
+      ],
+      "homework": {
+        "title": "कोऑर्डिनेट खजाना खोज प्रोजेक्ट बनाएं",
+        "intro": "Scratch में कोऑर्डिनेट-आधारित खजाना खोज प्रोजेक्ट बनाकर जो आपने सीखा उसे लागू करें।",
+        "steps": [
+          "Scratch खोलें और XY-grid बैकड्रॉप चुनें।",
+          "एक पात्र स्प्राइट और अलग-अलग कोऑर्डिनेट्स पर दो खजाना स्प्राइट जोड़ें।",
+          "दो बटन स्प्राइट जोड़ें और खजाने के कोऑर्डिनेट दिखाने के लिए उनके कॉस्ट्यूम एडिट करें।",
+          "बटनों को मैसेज ब्रॉडकास्ट करने और क्लिक करने पर पात्र को सही कोऑर्डिनेट्स पर ग्लाइड करने के लिए कोड करें।"
+        ],
+        "answerLabel": "प्रोजेक्ट का विवरण",
+        "placeholder": "अपने Scratch कोऑर्डिनेट प्रोजेक्ट का वर्णन करें...",
+        "checklist": {
+          "backdrop": "XY-grid बैकड्रॉप जोड़ा गया",
+          "sprites": "पात्र, खजाने और बटन जोड़े गए",
+          "costumes": "बटन कॉस्ट्यूम कोऑर्डिनेट्स के साथ एडिट किए गए",
+          "code": "ब्रॉडकास्ट और ग्लाइड ब्लॉक सही ढंग से प्रोग्राम किए गए"
+        }
+      }
+    },
+    "youtube": "j2JdsTF26UQ"
+  }
+}

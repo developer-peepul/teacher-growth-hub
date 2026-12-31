@@ -14,6 +14,7 @@ import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -115,6 +116,19 @@ HOMEWORK = {
         },
     },
 }
+
+# Modules written by generate_modules.py replace the built-in list above.
+_generated = Path(__file__).parent / "modules_content.json"
+_modules = json.loads(_generated.read_text("utf-8")) if _generated.exists() else {}
+if _modules:
+    HOMEWORK = {
+        number: {
+            "video": module["video"],
+            "task": module["en"]["homework"]["intro"],
+            "checklist": module["en"]["homework"]["checklist"],
+        }
+        for number, module in _modules.items()
+    }
 
 
 class SubmitRequest(BaseModel):

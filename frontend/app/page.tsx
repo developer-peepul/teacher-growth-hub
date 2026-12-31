@@ -308,7 +308,7 @@ const countMatches = (text: string, keywords: string[]) => {
 const getRecommendationReason = (
   course: (typeof courses)[number]
 ) => {
-  const keywords = courseKeywords[course.id] ?? [];
+  const keywords = courseKeywords[course.id] ?? [course.title, course.category];
 
   const challengeText = [
     learningProfile.challenges,
@@ -356,7 +356,7 @@ const recommendedCourses = useMemo(() => {
       return !alreadyStarted && !alreadyCompleted;
     })
     .map((course) => {
-      const keywords = courseKeywords[course.id] ?? [];
+      const keywords = courseKeywords[course.id] ?? [course.title, course.category];
 
       const score =
         countMatches(learningProfile.interests, keywords) * 4 +

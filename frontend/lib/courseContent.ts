@@ -2,7 +2,11 @@
 // Keep this file as the single source of truth for course text; the
 // catalog in lib/courses.ts derives lesson counts from it.
 
+import { hasModules, modules, type Question } from "./modules";
+
 export type Lesson = {
+  start?: number;
+  questions?: Question[];
   title: string;
   duration: string;
   content: string[];
@@ -10,6 +14,8 @@ export type Lesson = {
 };
 
 export type Course = {
+  youtube?: string;
+  summary?: string[];
   title: string;
   category: string;
   description: string;
@@ -19,6 +25,7 @@ export type Course = {
 };
 
 export type HindiCourse = {
+  summary?: string[];
   title: string;
   category: string;
   description: string;
@@ -27,6 +34,7 @@ export type HindiCourse = {
     title: string;
     content: string[];
     activity: string;
+    questions?: Question[];
   }[];
 };
 
@@ -508,3 +516,30 @@ export const hindiCourseData: Record<string, HindiCourse> = {
     ]
   }
 };
+
+// Modules made from the training videos replace the built-in courses.
+if (hasModules) {
+  for (const key of Object.keys(courseData)) {
+    delete courseData[key];
+    delete hindiCourseData[key];
+  }
+  for (const [id, m] of Object.entries(modules)) {
+    const shared = { category: m.category, duration: `${m.minutes} min`, level: "Beginner" };
+    courseData[id] = {
+      ...shared,
+      youtube: m.youtube,
+      title: m.en.title,
+      description: m.en.description,
+      summary: m.en.summary,
+      lessons: m.en.lessons.map((lesson) => ({ ...lesson, duration: "" })),
+    };
+    hindiCourseData[id] = {
+      category: m.category,
+      level: "शुरुआती",
+      title: m.hi.title,
+      description: m.hi.description,
+      summary: m.hi.summary,
+      lessons: m.hi.lessons,
+    };
+  }
+}

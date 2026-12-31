@@ -57,3 +57,27 @@ def test_latest_attempt_is_listed_and_latest_finished_one_is_counted():
     assert data["requirements"][0]["met"] == 1
     assert data["requirements"][0]["submissions"] == 1
     assert data["failed"] == 1
+
+
+def test_teacher_report_combines_profiles_progress_and_latest_homework():
+    import admin
+
+    report = admin.teacher_report(
+        [{"id": "t1", "full_name": "Asha", "state": "MP"}],
+        [{"teacher_id": "t1", "course_id": "101", "completed_lessons": ["0", "1"]}],
+        [
+            {"id": "a", "teacher_id": "t1", "course_id": "101", "status": "failed"},
+            {"id": "b", "teacher_id": "t1", "course_id": "101", "status": "done",
+             "analysis": {"met": 3, "total": 4}, "video_path": "t1/x.mp4"},
+        ],
+    )
+    assert report[0]["progress"] == {"101": 2}
+    assert report[0]["homework"]["101"] == {
+        "id": "b", "status": "done", "met": 3, "total": 4, "video": True,
+    }
+
+
+def test_progress_is_for_admins_only(monkeypatch):
+    monkeypatch.setenv("ADMIN_USER_IDS", "someone-else")
+    for path in ("/admin/progress", "/admin/homework/a/video"):
+        assert client.get(path, headers=AUTH).status_code in (401, 403)

@@ -1,6 +1,8 @@
 // Homework shown after the last lesson of each course. The course ids, checklist
 // ids and video settings are also in backend/homework.py, which does the checking.
 
+import { hasModules, modules } from "./modules";
+
 export const homeworkByCourse: Record<
   string,
   {
@@ -263,3 +265,16 @@ export type HomeworkText = {
   placeholder: string;
   checklist: Record<string, string>;
 };
+
+// Homework from the video modules replaces the built-in list.
+if (hasModules) {
+  for (const key of Object.keys(homeworkByCourse)) delete homeworkByCourse[key];
+  for (const [id, m] of Object.entries(modules)) {
+    homeworkByCourse[id] = {
+      video: m.video,
+      helpVideoUrl: "",
+      en: m.en.homework,
+      hi: m.hi.homework,
+    };
+  }
+}
