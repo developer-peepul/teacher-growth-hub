@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { courses, categories } from "../../lib/courses";
+import { useCustomModules } from "../../lib/customModules";
 import { courseData, hindiCourseData } from "../../lib/courseContent";
 import { API_URL, authHeaders, errorText } from "../../lib/api";
 import ReactMarkdown from "react-markdown";
@@ -62,6 +63,7 @@ export default function LearnPage() {
 	const [reflectionDataLoading, setReflectionDataLoading] = useState(true);
 	const [reflectionDataError, setReflectionDataError] = useState("");
 	const hi = language === "hi";
+	useCustomModules();
 
 
 	useEffect(() => {
@@ -375,7 +377,10 @@ const isCourseInProgress = (course: (typeof courses)[number]) =>
   getCompletedCount(course.id) > 0;
 
 // Identify courses already in progress.
-const continueCourses = filteredCourses.filter(isCourseInProgress);
+const continueWatching = courses.filter(
+  (course) =>
+    isCourseInProgress(course) && getCompletedCount(course.id) < course.lessons
+);
 
 // Recommend relevant courses that the teacher has not started.
 const recommendedCourses = filteredCourses
@@ -394,10 +399,6 @@ const exploreCourses = filteredCourses.filter(
 );
 
 const courseRows = [
-  {
-    title: hi ? "आपकी सीख जारी रखें" : "Continue Learning",
-    courses: continueCourses,
-  },
   {
     title: hi ? "आपकी आवश्यकताओं के अनुसार" : "Recommended for Your Needs",
     courses: recommendedCourses,
@@ -426,9 +427,13 @@ const courseRows = [
 				tabIndex={0}
 				className="min-w-[235px] max-w-[235px] sm:min-w-[260px] sm:max-w-[260px] bg-white border border-[#D3E6EA] rounded-xl overflow-hidden cursor-pointer hover:shadow-md transition focus:outline-none focus:ring-2 focus:ring-[#262671]"
 			>
-				<div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
-					<Icon name="book" className="w-10 h-10" />
-				</div>
+				{course.youtube ? (
+					<img src={`https://i.ytimg.com/vi/${course.youtube}/hqdefault.jpg`} alt="" loading="lazy" className="w-full aspect-video object-cover" />
+				) : (
+					<div className="h-28 bg-gradient-to-br from-[#CFF1F5] to-[#EAF4F6] text-[#0A7FA6] flex items-center justify-center">
+						<Icon name="book" className="w-10 h-10" />
+					</div>
+				)}
 
 				<div className="p-5">
 					<span className="text-xs font-semibold text-[#081849] bg-[#CFF1F5] border border-[#D3E6EA] px-2 py-1 rounded">
@@ -579,213 +584,38 @@ const courseRows = [
 				)}
 			</section>
 			
-			{/* MY REFLECTIONS */}
-
-<section className="mt-10 mb-10" id="my-reflections">
-
-  <div className="mb-5">
-    <p className="text-xs font-semibold text-[#5F3475]">
-      {hi ? "आपकी व्यक्तिगत सीखने की यात्रा" : "YOUR PERSONAL LEARNING JOURNEY"}
-    </p>
-
-    <h2 className="text-xl font-bold text-[#081849] mt-1">
-      {hi ? "मेरे चिंतन" : "My Reflections"}
-    </h2>
-
-    <p className="text-sm text-[#51607F] mt-2 max-w-2xl">
-      {hi
-        ? "आपके कक्षा के अनुभव हमें आपकी शिक्षण यात्रा समझने में मदद करते हैं। आपके अनुभवों के आधार पर आपकी व्यक्तिगत सीखने की जानकारी विकसित होती है।"
-        : "Your classroom experiences help us understand your teaching journey. Over time, your reflections build a personal learning profile that helps us recommend more relevant learning."}
-    </p>
-  </div>
-
-  {reflectionDataLoading ? (
-    <div className="bg-white border border-[#D3E6EA] rounded-xl p-5">
-      <p className="text-sm text-[#51607F]">
-        {hi ? "आपकी जानकारी लोड हो रही है..." : "Loading your reflections..."}
-      </p>
-    </div>
-  ) : reflectionDataError ? (
-    <div className="bg-white border border-[#D3E6EA] rounded-xl p-5">
-      <p className="text-sm text-red-600">{reflectionDataError}</p>
-    </div>
-  ) : (
-    <div className="space-y-5">
-
-      {/* AI GENERATED LEARNING PROFILE */}
-
-      {learningInsights && (
-        <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5 sm:p-6">
-
-          <div className="flex items-center gap-2 mb-4">
-            <Icon name="sparkles" className="w-5 h-5 text-[#5F3475]" />
-            <h3 className="font-bold text-[#081849]">
-              {hi ? "आपकी सीखने की जानकारी" : "Your Learning Insights"}
-            </h3>
-          </div>
-
-          {learningInsights.overall_insight && (
-            <p className="text-sm text-[#263653] leading-7 mb-5">
-              {learningInsights.overall_insight}
-            </p>
-          )}
-
-          <div className="grid sm:grid-cols-2 gap-4">
-
-            {[
-              {
-                title: hi ? "आपकी शिक्षण क्षमताएँ" : "Teaching Strengths",
-                items: learningInsights.strengths
-              },
-              {
-                title: hi ? "कक्षा की चुनौतियाँ" : "Classroom Challenges",
-                items: learningInsights.classroom_challenges
-              },
-              {
-                title: hi ? "सीखने की रुचियाँ" : "Learning Interests",
-                items: learningInsights.learning_interests
-              },
-              {
-                title: hi ? "सीखने की आवश्यकताएँ" : "Learning Needs",
-                items: learningInsights.learning_needs
-              },
-              {
-                title: hi ? "उपयोगी शिक्षण रणनीतियाँ" : "Preferred Strategies",
-                items: learningInsights.preferred_strategies
-              }
-            ].filter((group) => group.items?.length > 0).map((group) => (
-              <div
-                key={group.title}
-                className="bg-[#F4FAFB] border border-[#D3E6EA] rounded-lg p-4"
-              >
-                <h4 className="text-sm font-semibold text-[#081849] mb-3">
-                  {group.title}
-                </h4>
-
-                <ul className="space-y-2">
-                  {group.items.map((item, index) => (
-                    <li
-                      key={index}
-                      className="text-sm text-[#51607F] flex gap-2"
-                    >
-                      <span className="text-[#5F3475]">•</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-
-          </div>
-
-          <p className="text-xs text-[#7A849A] mt-4">
-            {hi
-              ? "ये जानकारी आपके सहेजे गए अनुभवों के आधार पर विकसित होती है।"
-              : "These insights evolve as you save more classroom experiences."}
-          </p>
-
-        </div>
-      )}
-
-      {/* REFLECTION HISTORY */}
-
-      <div className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-5 sm:p-6">
-
-        <div className="flex justify-between items-center gap-3 mb-4">
-          <h3 className="font-bold text-[#081849]">
-            {hi ? "आपके कक्षा के अनुभव" : "Your Classroom Experiences"}
-          </h3>
-
-          <span className="text-xs text-[#51607F]">
-            {reflections.length} {hi ? "अनुभव" : "reflections"}
-          </span>
-        </div>
-
-        {reflections.length === 0 ? (
-          <div className="py-5">
-            <p className="text-sm text-[#51607F] leading-6">
-              {hi
-                ? "अभी आपने कोई अनुभव साझा नहीं किया है। किसी पाठ्यक्रम के कक्षा में उपयोग वाले भाग में अपना अनुभव लिखकर सहेजें।"
-                : "You haven't shared a classroom experience yet. Visit a course and save your experience in its Classroom Application section."}
-            </p>
-
-            <button
-              onClick={() => {
-                document.getElementById("course-list")?.scrollIntoView({
-                  behavior: "smooth"
-                });
-              }}
-              className="mt-3 text-sm font-semibold text-[#262671]"
-            >
-              {hi ? "पाठ्यक्रमों से सीखना शुरू करें" : "Explore courses to get started"} →
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-4">
-
-            {reflections.slice(0, 5).map((item, index) => {
-              const selectedCourse = courseData[String(item.course_id)];
-              const selectedHindiCourse = hindiCourseData[String(item.course_id)];
-
-              const courseTitle = hi
-                ? selectedHindiCourse?.title || selectedCourse?.title
-                : selectedCourse?.title;
-
-              return (
-                <div
-                  key={`${item.course_id}-${item.lesson_index}`}
-                  className="border-b border-[#E5EEF0] last:border-0 pb-4 last:pb-0"
-                >
-                  <div className="flex flex-wrap justify-between gap-2 mb-2">
-                    <div>
-                      <h4 className="text-sm font-semibold text-[#081849]">
-                        {courseTitle || (hi ? "पाठ्यक्रम" : "Course")}
-                      </h4>
-
-                      <p className="text-xs text-[#51607F] mt-1">
-                        {hi ? "पाठ" : "Lesson"} {item.lesson_index + 1}
-                      </p>
-                    </div>
-
-                    <span className="text-xs text-[#7A849A]">
-                      {new Date(item.updated_at).toLocaleDateString(
-                        hi ? "hi-IN" : "en-IN",
-                        { day: "numeric", month: "short", year: "numeric" }
-                      )}
-                    </span>
-                  </div>
-
-                  <p className="text-sm text-[#51607F] leading-6 whitespace-pre-wrap">
-                    {item.reflection}
-                  </p>
-
-                  <button
-                    onClick={() => router.push(`/course/${item.course_id}`)}
-                    className="mt-2 text-xs font-semibold text-[#262671]"
-                  >
-                    {hi ? "पाठ्यक्रम खोलें" : "Open course"} →
-                  </button>
-                </div>
-              );
-            })}
-
-            {reflections.length > 5 && (
-              <p className="text-xs text-[#7A849A] pt-2">
-                {hi
-                  ? `आपके कुल ${reflections.length} अनुभव सहेजे गए हैं।`
-                  : `You have ${reflections.length} saved classroom experiences.`}
-              </p>
-            )}
-
-          </div>
-        )}
-
-      </div>
-
-    </div>
-  )}
-
-</section>
+			{/* CONTINUE WATCHING */}
+			{continueWatching.length > 0 && (
+				<section className="mt-10">
+					<h2 className="text-xl font-bold text-[#081849] mb-4">
+						{hi ? "देखना जारी रखें" : "Continue Watching"}
+					</h2>
+					<div className="flex gap-5 overflow-x-auto pb-4">
+						{continueWatching.map((course) => {
+							const percent = Math.min(100, Math.round((getCompletedCount(course.id) / course.lessons) * 100));
+							return (
+								<button
+									key={course.id}
+									type="button"
+									onClick={() => router.push(`/course/${course.id}`)}
+									className="w-64 shrink-0 text-left bg-white border border-[#D3E6EA] rounded-xl overflow-hidden hover:shadow-md"
+								>
+									{course.youtube && (
+										<img src={`https://i.ytimg.com/vi/${course.youtube}/hqdefault.jpg`} alt="" loading="lazy" className="w-full aspect-video object-cover" />
+									)}
+									<span className="block p-4">
+										<span className="block text-sm font-semibold text-[#081849] truncate">{hi ? course.hindi : course.title}</span>
+										<span className="block h-1.5 mt-3 rounded-full bg-[#DCEBEE]">
+											<span className="block h-1.5 rounded-full bg-[#262671]" style={{ width: `${percent}%` }} />
+										</span>
+										<span className="block text-xs text-[#51607F] mt-2">{percent}% {hi ? "पूरा" : "complete"}</span>
+									</span>
+								</button>
+							);
+						})}
+					</div>
+				</section>
+			)}
 
 			{/* AI COURSE SUMMARY */}
 
@@ -855,44 +685,6 @@ const courseRows = [
 					</div>
 				</section>
 			)}
-
-			{/* VIDEOS */}
-
-			<section className="mt-10 mb-10">
-				<div className="flex flex-wrap justify-between items-end gap-3 mb-5">
-					<div>
-						<h2 className="text-xl font-bold text-[#081849]">
-							{hi ? "वीडियो पाठ" : "Video Lessons"}
-						</h2>
-						<p className="text-sm text-[#51607F] mt-1">
-							{hi
-								? "प्लेयर की प्लेलिस्ट से कोई भी वीडियो चुनें।"
-								: "Pick any video from the playlist in the player."}
-						</p>
-					</div>
-
-					<a
-						href="https://www.youtube.com/@FoundationTraining-JigyasaAI"
-						target="_blank"
-						rel="noopener noreferrer"
-						className="text-sm font-semibold text-[#262671]"
-					>
-						{hi ? "YouTube पर चैनल देखें" : "View channel on YouTube"} →
-					</a>
-				</div>
-
-				<div className="max-w-3xl bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-3">
-					<iframe
-						src="https://www.youtube.com/embed/videoseries?list=UUTzOLK5-WFysjx0Mu8X_W8g"
-						title="Foundation Training videos"
-						className="w-full aspect-video rounded-lg"
-						loading="lazy"
-						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-						referrerPolicy="strict-origin-when-cross-origin"
-						allowFullScreen
-					/>
-				</div>
-			</section>
 		</DashboardShell>
 	);
 }

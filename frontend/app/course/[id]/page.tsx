@@ -13,6 +13,8 @@ import DashboardShell from "../../../components/DashboardShell";
 import PageBanner from "../../../components/PageBanner";
 import HomeworkSection from "../../../components/HomeworkSection";
 import LessonQuiz from "../../../components/LessonQuiz";
+import Icon from "../../../components/Icon";
+import { formLinks, useCustomModules } from "../../../lib/customModules";
 import { homeworkByCourse } from "../../../lib/homework";
 import { courses } from "../../../lib/courses";
 import { useLanguage } from "../../../lib/preferences";
@@ -37,6 +39,7 @@ function CourseContent() {
 
   const course = courseData[id];
   const hindiCourse = hindiCourseData[id];
+  const { loaded: modulesLoaded } = useCustomModules();
 
   const language = useLanguage();
 
@@ -200,6 +203,10 @@ if (!progressError && !data) {
       isMounted = false;
     };
   }, [teacherId, id, activeLesson, course]);
+
+  if ((!course || !hindiCourse) && !modulesLoaded) {
+    return <main className="font-sans min-h-screen bg-[#F4FAFB] flex items-center justify-center">Loading...</main>;
+  }
 
   if (!course || !hindiCourse) {
     return (
@@ -493,7 +500,7 @@ if (!progressError && !data) {
           {completedLessons.length} {t.of} {course.lessons.length} {t.completed}
         </p>
 
-        {homeworkByCourse[id] &&
+        {(homeworkByCourse[id] || formLinks[id]) &&
           (allLessonsDone ? (
             <a href="#homework" className="inline-block mt-3 text-sm font-semibold text-[#0A7FA6] underline">
               {language === "hi" ? "आपका गृहकार्य तैयार है ↓" : "Your homework is ready ↓"}
@@ -601,7 +608,7 @@ if (!progressError && !data) {
               {lesson.activity}
             </p>
 
-            {lesson.questions && (
+            {lesson.questions && lesson.questions.length > 0 && (
               <LessonQuiz
                 key={`${id}-${activeLesson}`}
                 questions={lesson.questions}
@@ -609,7 +616,24 @@ if (!progressError && !data) {
               />
             )}
 
+            <div className="mt-7 rounded-xl border border-[#D3E6EA] bg-[#F4FAFB] p-5">
+              <div className="flex items-start gap-3">
+                <span className="w-10 h-10 shrink-0 rounded-lg bg-[#CFF1F5] text-[#262671] flex items-center justify-center">
+                  <Icon name="chat" />
+                </span>
+                <div>
+                  <label htmlFor="experience" className="block font-bold">
+                    {language === "hi" ? "आपका कक्षा अनुभव" : "Your classroom experience"}
+                  </label>
+                  <p className="text-xs text-[#51607F] mt-1">
+                    {language === "hi"
+                      ? "आपने क्या आज़माया, क्या काम आया और आगे क्या बदलेंगे? यह My Growth में सहेजा जाता है।"
+                      : "What did you try, what worked and what will you change? It is saved in My Growth."}
+                  </p>
+                </div>
+              </div>
             <textarea
+              id="experience"
               value={reflection}
               onChange={(e) => {
                 setReflection(e.target.value);
@@ -651,12 +675,13 @@ if (!progressError && !data) {
               <button
                 onClick={saveReflection}
                 disabled={reflectionLoading || reflectionSaving}
-                className="px-4 py-2 bg-[#CFF1F5] border border-[#B9DCE3] text-[#081849] hover:bg-[#A8E6EE] rounded-lg text-sm disabled:opacity-50"
+                className="px-5 py-2.5 bg-[#262671] border border-[#262671] text-white font-semibold hover:bg-[#181850] rounded-lg text-sm shadow-sm disabled:opacity-50"
               >
                 {reflectionSaving
                   ? t.savingReflection
                   : t.saveReflection}
               </button>
+            </div>
             </div>
           </div>
 
@@ -695,6 +720,18 @@ if (!progressError && !data) {
           </div>
         </section>
       </div>
+
+      {allLessonsDone && formLinks[id] && (
+        <section id="homework" className="bg-white border border-[#D3E6EA] rounded-xl shadow-sm p-6 mt-6">
+          <h2 className="text-xl font-bold mb-2">{language === "hi" ? "गृहकार्य" : "Homework"}</h2>
+          <p className="text-sm mb-4">
+            {language === "hi" ? "Google Form में अपना गृहकार्य जमा करें।" : "Submit your homework in the Google Form."}
+          </p>
+          <a href={formLinks[id]} target="_blank" rel="noopener noreferrer" className="inline-block px-5 py-2.5 rounded-lg bg-[#262671] text-white text-sm font-semibold">
+            {language === "hi" ? "गृहकार्य फ़ॉर्म खोलें" : "Open homework form"} →
+          </a>
+        </section>
+      )}
 
       {allLessonsDone && (
         <HomeworkSection

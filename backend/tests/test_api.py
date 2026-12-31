@@ -194,6 +194,8 @@ class FakeDb:
 @pytest.fixture
 def homework_db(monkeypatch):
     db = FakeDb()
+    # Test against the fixed list, whatever modules have been generated.
+    monkeypatch.setattr(main.homework, "HOMEWORK", main.homework.BUILT_IN)
     monkeypatch.setattr(main, "supabase_admin", db)
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(

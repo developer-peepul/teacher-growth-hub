@@ -7,8 +7,10 @@ nobody has access.
 
 import logging
 import os
+import re
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from pydantic import BaseModel, Field
 
 from homework import BUCKET, HOMEWORK, TABLE
 
@@ -158,6 +160,33 @@ def teacher_report(profiles: list, progress: list, submissions: list) -> list[di
     return sorted(teachers.values(), key=lambda t: (not t["name"], t["name"].lower()))
 
 
+YOUTUBE = re.compile(
+    r"https://(?:www\.|m\.)?(?:youtu\.be/|youtube\.com/(?:watch\?v=|shorts/|embed/))([A-Za-z0-9_-]{11})"
+)
+FORM = ("https://docs.google.com/forms/", "https://forms.gle/")
+
+
+class NewModule(BaseModel):
+    title: str = Field(min_length=3, max_length=150)
+    title_hi: str = Field(default="", max_length=150)
+    description: str = Field(min_length=3, max_length=500)
+    category: str = Field(max_length=50)
+    youtube_url: str = Field(max_length=300)
+    form_url: str = Field(default="", max_length=500)
+
+
+def add_ai_content(db, module_id: int, video_id: str) -> None:
+    """Lessons, summary and questions. The module already works without them."""
+    try:
+        from generate_modules import generate
+
+        module = generate(video_id)
+        content = {key: module[key] for key in ("minutes", "en", "hi")}
+        db.table("custom_modules").update({"content": content}).eq("id", module_id).execute()
+    except Exception:
+        logger.exception("Could not write AI lessons for a new module.")
+
+
 def create_router(user_dependency, get_db) -> APIRouter:
     router = APIRouter()
 
@@ -213,5 +242,34 @@ def create_router(user_dependency, get_db) -> APIRouter:
         if not link:
             raise HTTPException(404, "No video for this submission.")
         return {"url": link.get("signedURL") or link.get("signedUrl")}
+
+    @router.post("/admin/modules", status_code=201)
+    def add_module(module: NewModule, background: BackgroundTasks, user_id: str = Depends(user_dependency)):
+        db = require_admin(user_id)
+        video = YOUTUBE.match(module.youtube_url.strip())
+        if not video:
+            raise HTTPException(400, "Please paste a YouTube video link.")
+        form = module.form_url.strip()
+        if form and not form.startswith(FORM):
+            raise HTTPException(400, "The homework link must be a Google Form.")
+        row = module.model_dump(exclude={"youtube_url", "form_url"})
+        row.update(youtube=video.group(1), form_url=form)
+        try:
+            saved = db.table("custom_modules").insert(row).execute().data[0]
+        except Exception:
+            logger.exception("Could not save a module.")
+            raise HTTPException(503, "The module could not be saved.")
+        background.add_task(add_ai_content, db, saved["id"], video.group(1))
+        return {"id": saved["id"]}
+
+    @router.delete("/admin/modules/{module_id}")
+    def remove_module(module_id: int, user_id: str = Depends(user_dependency)):
+        db = require_admin(user_id)
+        try:
+            db.table("custom_modules").delete().eq("id", module_id).execute()
+        except Exception:
+            logger.exception("Could not remove a module.")
+            raise HTTPException(503, "The module could not be removed.")
+        return {"removed": module_id}
 
     return router

@@ -8,6 +8,8 @@ import { API_URL, authHeaders, errorText } from "../../lib/api";
 import { courses } from "../../lib/courses";
 import { useLanguage } from "../../lib/preferences";
 import DashboardShell from "../../components/DashboardShell";
+import AdminModules from "../../components/AdminModules";
+import { useCustomModules } from "../../lib/customModules";
 
 type Teacher = {
   id: string;
@@ -27,6 +29,7 @@ export default function AdminPage() {
   const [teachers, setTeachers] = useState<Teacher[] | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  useCustomModules();
 
   useEffect(() => {
     let active = true;
@@ -107,6 +110,7 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
+          <AdminModules language={language} />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}

@@ -81,3 +81,13 @@ def test_progress_is_for_admins_only(monkeypatch):
     monkeypatch.setenv("ADMIN_USER_IDS", "someone-else")
     for path in ("/admin/progress", "/admin/homework/a/video"):
         assert client.get(path, headers=AUTH).status_code in (401, 403)
+
+
+def test_only_admins_add_modules_and_links_are_checked(monkeypatch):
+    body = {"title": "New module", "description": "About it", "category": "Digital Teaching",
+            "youtube_url": "https://youtu.be/D1oS45UdVAo", "form_url": "https://evil.example/x"}
+    monkeypatch.setenv("ADMIN_USER_IDS", "someone-else")
+    assert client.post("/admin/modules", json=body, headers=AUTH).status_code == 403
+    monkeypatch.setenv("ADMIN_USER_IDS", "teacher-1")
+    monkeypatch.setattr(main, "supabase_admin", object())
+    assert client.post("/admin/modules", json=body, headers=AUTH).status_code == 400

@@ -97,6 +97,15 @@ def create_router(user_dependency, get_db) -> APIRouter:
         db = get_db()
         if db is None:
             raise HTTPException(503, "Your profile could not be updated right now.")
+        # Modules added from the admin page are numbered from 1001.
+        number = request.course_id
+        if number not in MODULE_TOPICS and number.isdigit() and int(number) > 1000:
+            try:
+                found = db.table("custom_modules").select("title").eq("id", int(number)).limit(1).execute().data
+                if found:
+                    MODULE_TOPICS[number] = found[0]["title"]
+            except Exception:
+                logger.exception("Could not read a module title.")
         if request.course_id not in MODULE_TOPICS:
             raise HTTPException(404, "Module not found.")
         try:

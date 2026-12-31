@@ -118,6 +118,7 @@ HOMEWORK = {
 }
 
 # Modules written by generate_modules.py replace the built-in list above.
+BUILT_IN = HOMEWORK
 _generated = Path(__file__).parent / "modules_content.json"
 _modules = json.loads(_generated.read_text("utf-8")) if _generated.exists() else {}
 if _modules:

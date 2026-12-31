@@ -49,7 +49,7 @@ app.add_middleware(
     allow_origins=DEFAULT_ORIGINS + extra_origins,
     allow_origin_regex=origin_regex,
     allow_credentials=True,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
 

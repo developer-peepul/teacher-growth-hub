@@ -107,8 +107,9 @@ const list = hasModules
       duration: `${m.minutes} min`,
       level: "Beginner",
       tag: "New",
+      youtube: m.youtube,
     }))
-  : catalog;
+  : catalog.map((course) => ({ ...course, youtube: "" }));
 
 export const courses = list.map((course) => ({
   ...course,

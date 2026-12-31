@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
 import { API_URL, authHeaders, errorText } from "../../../lib/api";
 import { courses } from "../../../lib/courses";
+import { useCustomModules } from "../../../lib/customModules";
 import { useLanguage } from "../../../lib/preferences";
 import DashboardShell from "../../../components/DashboardShell";
 import PageBanner from "../../../components/PageBanner";
@@ -73,6 +74,7 @@ export default function AdminHomeworkPage() {
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState("");
   const [course, setCourse] = useState("");
+  useCustomModules();
 
   useEffect(() => {
     let active = true;

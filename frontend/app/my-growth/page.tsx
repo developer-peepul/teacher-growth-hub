@@ -11,6 +11,8 @@ import rehypeKatex from "rehype-katex";
 import { cleanGeneratedContent, formatMathContent } from "../../lib/markdown";
 import { supabase } from "../../lib/supabase";
 import { courses as catalogCourses } from "../../lib/courses";
+import { useCustomModules } from "../../lib/customModules";
+import LearningInsights from "../../components/LearningInsights";
 
 import DashboardShell from "../../components/DashboardShell";
 import PageBanner from "../../components/PageBanner";
@@ -47,14 +49,15 @@ type SavedResource = {
 };
 // Same catalog as the Learn page; ids are strings here because they are
 // stored as text in Supabase.
-const courses: Course[] = catalogCourses.map((course) => ({
-  id: String(course.id),
-  title: course.title,
-  hindi: course.hindi,
-  lessons: course.lessons,
-}));
 
 export default function MyGrowthPage() {
+  useCustomModules();
+  const courses: Course[] = catalogCourses.map((course) => ({
+    id: String(course.id),
+    title: course.title,
+    hindi: course.hindi,
+    lessons: course.lessons,
+  }));
   const router = useRouter();
 
   const language = useLanguage();
@@ -554,6 +557,8 @@ const coursesCompleted = activeCourses.filter(
           </div>
         )}
       </section>
+
+      <LearningInsights language={language} />
 
       {/* CLASSROOM REFLECTIONS */}
 

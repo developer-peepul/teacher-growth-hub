@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
 import { courses } from "../lib/courses";
+import { useCustomModules } from "../lib/customModules";
 import DashboardShell from "../components/DashboardShell";
 import PageBanner from "../components/PageBanner";
 import Icon from "../components/Icon";
@@ -75,6 +76,7 @@ const courseKeywords: Record<number, string[]> = {
 };
 
 export default function Home() {
+  const { version: modulesVersion } = useCustomModules();
   const router = useRouter();
 
   const language = useLanguage();
@@ -375,7 +377,7 @@ const recommendedCourses = useMemo(() => {
     .sort((a, b) => b.score - a.score || a.course.id - b.course.id)
     .slice(0, 3)
     .map((item) => item.course);
-}, [learningProfile, coursesStarted, progressRecords]);
+}, [learningProfile, coursesStarted, progressRecords, modulesVersion]);
 
 
   // Find the most useful next step.
@@ -406,7 +408,7 @@ const recommendedCourses = useMemo(() => {
     }
 
     return recommendedCourses[0] ?? null;
-  }, [coursesStarted, progressRecords, reflections, recommendedCourses]);
+  }, [coursesStarted, progressRecords, reflections, recommendedCourses, modulesVersion]);
   // Identify whether the next course has already been started.
 const nextCourseStarted = nextCourse
   ? coursesStarted.some((course) => course.id === nextCourse.id)
