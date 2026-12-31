@@ -7,18 +7,8 @@ import { API_URL, authHeaders, errorText } from "../../lib/api";
 import { courses } from "../../lib/courses";
 import { useLanguage } from "../../lib/preferences";
 import AdminShell from "../../components/AdminShell";
+import AdminAnalytics, { Bar, teacherStats, type Teacher } from "../../components/AdminAnalytics";
 import { useCustomModules } from "../../lib/customModules";
-
-type Teacher = {
-  id: string;
-  name: string;
-  state: string;
-  progress: Record<string, number>;
-  homework: Record<
-    string,
-    { id: string; status: string; met: number | null; total: number | null; video: boolean }
-  >;
-};
 
 export default function AdminPage() {
   const router = useRouter();
@@ -68,23 +58,9 @@ export default function AdminPage() {
     }
   }
 
-  const done = (teacher: Teacher, course: (typeof courses)[number]) =>
-    course.lessons > 0 && (teacher.progress[String(course.id)] ?? 0) >= course.lessons;
   const shown = (teachers ?? []).filter((t) =>
     `${t.name} ${t.state}`.toLowerCase().includes(search.toLowerCase())
   );
-  const stats = [
-    [hi ? "शिक्षक" : "Teachers", teachers?.length ?? 0],
-    [
-      hi ? "पूरे हुए मॉड्यूल" : "Modules completed",
-      (teachers ?? []).reduce((sum, t) => sum + courses.filter((c) => done(t, c)).length, 0),
-    ],
-    [
-      hi ? "गृहकार्य जमा" : "Homework submitted",
-      (teachers ?? []).reduce((sum, t) => sum + Object.keys(t.homework).length, 0),
-    ],
-  ];
-
   return (
     <AdminShell language={language} activePath="/admin">
       <div className="flex flex-wrap justify-between gap-3 mb-5">
@@ -97,14 +73,7 @@ export default function AdminPage() {
         <p className="text-sm text-[#51607F]">{hi ? "लोड हो रहा है..." : "Loading..."}</p>
       ) : (
         <>
-          <div className="grid sm:grid-cols-3 gap-4 mb-5">
-            {stats.map(([label, value]) => (
-              <div key={label} className="bg-white border border-[#D3E6EA] rounded-xl p-4">
-                <p className="text-xs text-[#51607F]">{label}</p>
-                <p className="text-2xl font-bold">{value}</p>
-              </div>
-            ))}
-          </div>
+          <AdminAnalytics teachers={teachers} language={language} />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -118,12 +87,19 @@ export default function AdminPage() {
                 <summary className="cursor-pointer text-sm">
                   <strong>{teacher.name || (hi ? "बिना नाम" : "No name")}</strong>
                   <span className="text-[#51607F]">
-                    {teacher.state && ` · ${teacher.state}`} ·{" "}
-                    {courses.filter((c) => done(teacher, c)).length}/{courses.length}{" "}
-                    {hi ? "मॉड्यूल पूरे" : "modules completed"} · {Object.keys(teacher.homework).length}{" "}
-                    {hi ? "गृहकार्य" : "homework"}
+                    {teacher.state && ` · ${teacher.state}`} · {teacherStats(teacher).progress}% {hi ? "प्रगति" : "progress"} ·{" "}
+                    {Object.keys(teacher.homework).length} {hi ? "गृहकार्य" : "homework"}
                   </span>
                 </summary>
+                <div className="grid sm:grid-cols-2 gap-4 mt-4 mb-2">
+                  {courses.map((course) => (
+                    <Bar
+                      key={course.id}
+                      label={hi ? course.hindi : course.title}
+                      value={course.lessons ? Math.round((Math.min(teacher.progress[String(course.id)] ?? 0, course.lessons) / course.lessons) * 100) : 0}
+                    />
+                  ))}
+                </div>
                 <div className="overflow-x-auto mt-3">
                   <table className="w-full text-sm text-left">
                     <thead>
