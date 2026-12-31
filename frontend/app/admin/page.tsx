@@ -83,7 +83,7 @@ export default function AdminPage() {
         <p className="text-sm text-[#51607F]">{hi ? "लोड हो रहा है..." : "Loading..."}</p>
       ) : (
         selected ? (
-          <TeacherDetail teacher={selected} teachers={teachers} language={language} onBack={() => select("")} onVideo={openVideo} />
+          <TeacherDetail teacher={selected} language={language} onBack={() => select("")} onVideo={openVideo} />
         ) : (
           <>
             <AdminAnalytics teachers={teachers} language={language} region={region} onRegion={setRegion} />
