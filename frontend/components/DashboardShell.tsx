@@ -11,6 +11,7 @@ import SettingsMenu from "./SettingsMenu";
 const navItems = [
   { icon: "home" as const, en: "Home", hi: "होम", path: "/" },
   { icon: "book" as const, en: "Learn", hi: "सीखें", path: "/learn" },
+  { icon: "worksheet" as const, en: "Homework", hi: "गृहकार्य", path: "/homework" },
   {
     icon: "sparkles" as const,
     en: "AI Teaching Assistant",
