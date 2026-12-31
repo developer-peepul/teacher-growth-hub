@@ -2,14 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { API_URL, authHeaders, errorText } from "../../lib/api";
 import { courses } from "../../lib/courses";
 import { useLanguage } from "../../lib/preferences";
-import DashboardShell from "../../components/DashboardShell";
-import AdminModules from "../../components/AdminModules";
-import AdminMedia from "../../components/AdminMedia";
+import AdminShell from "../../components/AdminShell";
 import { useCustomModules } from "../../lib/customModules";
 
 type Teacher = {
@@ -36,7 +33,7 @@ export default function AdminPage() {
     let active = true;
     async function load() {
       const { data } = await supabase.auth.getSession();
-      if (!data.session) return router.replace("/login");
+      if (!data.session) return router.replace("/admin/login");
       try {
         const response = await fetch(`${API_URL}/admin/progress`, {
           headers: await authHeaders({ required: true }),
@@ -89,12 +86,9 @@ export default function AdminPage() {
   ];
 
   return (
-    <DashboardShell language={language} title={hi ? "एडमिन" : "Admin"} activePath="/admin" showChatWidget={false}>
+    <AdminShell language={language} activePath="/admin">
       <div className="flex flex-wrap justify-between gap-3 mb-5">
         <h1 className="text-2xl font-bold">{hi ? "शिक्षकों की प्रगति" : "Teacher progress"}</h1>
-        <Link href="/admin/homework" className="text-sm font-semibold text-[#0A7FA6] underline">
-          {hi ? "गृहकार्य रिपोर्ट और CSV" : "Homework report and CSV"}
-        </Link>
       </div>
 
       {error ? (
@@ -111,8 +105,6 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
-          <AdminModules language={language} />
-          <AdminMedia language={language} />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -178,6 +170,6 @@ export default function AdminPage() {
           </div>
         </>
       )}
-    </DashboardShell>
+    </AdminShell>
   );
 }

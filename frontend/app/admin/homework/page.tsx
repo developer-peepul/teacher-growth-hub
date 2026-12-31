@@ -7,7 +7,7 @@ import { API_URL, authHeaders, errorText } from "../../../lib/api";
 import { courses } from "../../../lib/courses";
 import { useCustomModules } from "../../../lib/customModules";
 import { useLanguage } from "../../../lib/preferences";
-import DashboardShell from "../../../components/DashboardShell";
+import AdminShell from "../../../components/AdminShell";
 import PageBanner from "../../../components/PageBanner";
 
 type Submission = {
@@ -82,7 +82,7 @@ export default function AdminHomeworkPage() {
     async function load() {
       const { data } = await supabase.auth.getSession();
       if (!data.session) {
-        router.replace("/login");
+        router.replace("/admin/login");
         return;
       }
 
@@ -123,11 +123,7 @@ export default function AdminHomeworkPage() {
   };
 
   return (
-    <DashboardShell
-      language={language}
-      title={hi ? "गृहकार्य रिपोर्ट" : "Homework Report"}
-      activePath="/admin/homework"
-    >
+    <AdminShell language={language} activePath="/admin/homework">
       <PageBanner
         eyebrow={hi ? "व्यवस्थापक" : "ADMINISTRATOR"}
         title={hi ? "गृहकार्य रिपोर्ट" : "Homework Report"}
@@ -245,6 +241,6 @@ export default function AdminHomeworkPage() {
           </section>
         </>
       )}
-    </DashboardShell>
+    </AdminShell>
   );
 }
