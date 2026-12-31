@@ -206,3 +206,28 @@ html.dark textarea,
 html.dark select { background-color: #171c2e; color: #e8ecf8; }
 /* The logo has dark lettering, so give it a light backing. */
 html.dark img[src*="peepul-logo"] { background: #fff; border-radius: 6px; padding: 3px 6px; }
+
+/* Admin chart colours. Map steps run from low to high. */
+:root {
+  --viz-teacher: #4f46b8;
+  --viz-state: #1a93a6;
+  --viz-all: #c97a1e;
+  --map-none: #e5ebef;
+  --map-1: #c4e8ee;
+  --map-2: #86cbd6;
+  --map-3: #44a3b8;
+  --map-4: #1f6f93;
+  --map-5: #262671;
+}
+
+html.dark {
+  --viz-teacher: #7a73e0;
+  --viz-state: #1f9bb0;
+  --viz-all: #c07a28;
+  --map-none: #2e3752;
+  --map-1: #1f4552;
+  --map-2: #22687a;
+  --map-3: #2a93a8;
+  --map-4: #5cc0d4;
+  --map-5: #c4eef5;
+}
